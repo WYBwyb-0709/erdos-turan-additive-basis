@@ -29,8 +29,9 @@
 Lean 4.36.0 + mathlib4 v4.36.0。`AdditiveBasis.lean` **编译通过**，唯一 warning 是主定理的 `sorry`：
 
 - 定义：`repCount`（无序）、`repCountOrdered`（有序）、`IsAsymptoticBasis`、`IsBasis`、`IsBounded`。
-- **真证引理（无 sorry）4 条**：`repCount_le_ordered`、`repCountOrdered_le_two_mul_repCount`、
-  `repCount_bounded_iff_ordered`、`repCount_mono`。
+- **真证引理（无 sorry）6 条**：`repCount_le_ordered`、`repCountOrdered_le_two_mul_repCount`、
+  `repCount_bounded_iff_ordered`、`repCount_mono`、`repCount_union_le_add_card`、
+  `asymptotic_basis_bounded_to_basis`（闭合渐近基→基接口）。
 - 主定理 `erdos_turan_additive_basis` 以 `sorry` 陈述——**猜想未证明**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
