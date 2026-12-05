@@ -174,9 +174,31 @@ D4 无反例。有限区间上固定 M 的可行 N 有上限，与猜想一致�
   ⇒ ∃B⊇A，B 为全局基且 r_B 有界（上界 M+2(N+1)）。
   构造 F=[0,N]，B=A∪F：小 n<N 用 0+n 覆盖，大 n≥N 由 hA 覆盖。
   **这闭合了 D1 König 归约中"渐近基→基"的接口**，此前是明确标注的障碍。
+- `repCount_univ` 与 `univ_isBasis_and_unbounded`：r_{ℕ₀}(n)=⌊n/2⌋+1，
+  给出一个真正的无界性定理（具体基 ℕ₀），验证定义忠实。
 
-### 待推进
+### 第三轮攻坚新增（已编译通过）——精确恒等式族
+adversary 曾指出：只证 `r ≤ R ≤ 2r` 时，精确等式 `R = 2r − diag` 与强不等式
+`2r−1 ≤ R` 均"未在 Lean 中证明"。本轮把这一缺口**全部闭合**：
+
+- **`ordered_add_diag_eq_two_mul` 真证（核心恒等式）**：R_A(n) + diag_A(n) = 2·r_A(n)，
+  其中 diag_A(n)=1_{n 偶且 n/2∈A}。证明把有序集 S 按 a 与 n−a 大小三分：
+  Slo={a<n−a}、Seq={a=n−a}、Shi={n−a<a}；对合 a↦n−a 给出 Slo≃Shi 的双射，
+  故 |Slo|=|Shi|；又 r=|Slo|+|Seq|、R=|Slo|+|Seq|+|Shi|、diag=|Seq|，合并即得。
+  这是 Erdős–Turán 奇偶性论证的代数核心。
+- `diagCount_le_one`：对角计数 ≤1。
+- **`two_mul_repCount_sub_one_le_ordered` 真证**：r≥1 时 2r−1 ≤ R（补强此前缺失的强下界）。
+- `diagCount_odd_eq_zero`：奇数 n 无对角元。
+- **`repCountOrdered_odd_even` 真证（Erdős–Turán 奇偶性推论）**：奇数 n 时 R=2r 为偶数。
+
+**独立数值交叉验证**：用可计算 List 版对 6 个集合遍历 n 检验 `R+d=2r` 与奇数 `R=2r`，
+8 项检查全部 `true`（见 `lean/BUILD_LOG.md`）。排除"证明通过但定义理解错"的风险。
+
+### 仍未推进（精确障碍，非能力所及）
+- **猜想主定理本身**：以上全部是关于表示函数代数性质的定理，不涉及"任意渐近基 r 无界"。
+  真正的障碍仍是紧致性接口（见 D1 / literature.md）：需要"对每个 N 存在覆盖 [0,N]
+  且统一上界 K 的有限构造"，现有 Ruzsa/ℤ_m/BCC 构造均不满足。
 - D1 的 König 归约本身在 Lean 中形式化（需无限二叉树/König 引理，成本高）。
 - 更强界 r_{A∪F}(n) ≤ r_A(n) + |F|（当前证到 2|F|，足够但非最优）。
 
-（编译状态与 sorry 清单见 `lean/BUILD_LOG.md`，将在编译完成后回填。）
+（编译状态与 sorry 清单见 `lean/BUILD_LOG.md`；当前 435 行、13 条真证引理、1 个 sorry。）

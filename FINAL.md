@@ -32,21 +32,29 @@
 ## 2. 形式化交付（`lean/`，真实可编译）
 
 - 工具链：Lean 4.36.0 + mathlib4 v4.36.0（预编译缓存 9117 文件）。
-- 文件：`ErdosTuran/AdditiveBasis.lean`，**271 行**（持续攻坚后）；
+- 文件：`ErdosTuran/AdditiveBasis.lean`，**435 行**（第三轮攻坚后）；
   编译退出码 0，唯一 warning 为主定理的 `sorry`（预期）。
-- **真证引理（无 sorry）8 条**：
+- **真证引理（无 sorry）13 条**：
   1. `repCount_le_ordered`：r_A(n) ≤ R_A(n)
   2. `repCountOrdered_le_two_mul_repCount`：R_A(n) ≤ 2·r_A(n)
-  3. `repCount_bounded_iff_ordered`：两种表示函数的有界性等价
-  4. `repCount_mono`：A⊆B ⇒ r_A ≤ r_B
-  5. `repCount_union_le_add_card`（新增）：r_{A∪F}(n) ≤ r_A(n)+2|F|
-  6. `asymptotic_basis_bounded_to_basis`（核心）：渐近基+有界 ⇒ 补有限集得基+有界，
-     **闭合 D1 归约的渐近基→基接口**
-  7. `repCount_univ`：r_{ℕ₀}(n)=⌊n/2⌋+1
-  8. `univ_isBasis_and_unbounded`：**真正的无界性定理**（ℕ₀ 全基且 r 无界）
+  3. `ordered_add_diag_eq_two_mul`（**精确恒等式，第三轮核心**）：R+diag=2r，
+     用 Slo/Seq/Shi 三分 + 对合 a↦n−a 真证；闭合 adversary 指出的缺口
+  4. `diagCount_le_one`：对角计数 ≤1
+  5. `two_mul_repCount_sub_one_le_ordered`：r≥1 时 2r−1≤R（补强缺失的强下界）
+  6. `diagCount_odd_eq_zero`：奇数 n 无对角元
+  7. `repCountOrdered_odd_even`：**Erdős–Turán 奇偶性定理**（奇数 n 时 R=2r 为偶数）
+  8. `repCount_bounded_iff_ordered`：两种表示函数的有界性等价
+  9. `repCount_mono`：A⊆B ⇒ r_A ≤ r_B
+  10. `repCount_union_le_add_card`：r_{A∪F}(n) ≤ r_A(n)+2|F|
+  11. `asymptotic_basis_bounded_to_basis`（核心）：渐近基+有界 ⇒ 补有限集得基+有界，
+      **闭合 D1 归约的渐近基→基接口**
+  12. `repCount_univ`：r_{ℕ₀}(n)=⌊n/2⌋+1
+  13. `univ_isBasis_and_unbounded`：**真正的无界性定理**（ℕ₀ 全基且 r 无界）
 - **主定理（sorry）1 条**：`erdos_turan_additive_basis` —— 猜想本身，未证明。
 - 约定差异已写入代码头部注释：定义域 ℕ₀（ℤ 上为假）、无序/有序、渐近基/基。
 - 边界行为经 `#eval` 独立验证（n=0、对角元 n/2∈A 只计 1 次等）。
+- **精确等式与奇偶性推论另经 8 项 `#eval` 数值交叉验证**（6 个集合遍历 n，全为 true），
+  排除"证明通过但定义理解错"的风险。
 - 复现命令与全部编译迭代日志见 `lean/BUILD_LOG.md`。
 
 **强度**：这是可机器检验的确定成果（归约基础设施），但**不含猜想的证明**。
@@ -61,7 +69,7 @@
 | D2 均值→逐点 | 无进展 | Ruzsa Σr²=O(N) 排除均值法；Erdős–Fuchs 只排除累加近线性，不排除有界振荡 |
 | D3 结构刻画 | 无进展 | 所有必要条件（密度 O(√N)、差集、模分布）都被 Ruzsa 构造满足；ℤ_m 版本有界 |
 | D4 反例搜索 | 无反例 | 有限构造不能提升；ℕ₀ 的初始段不可环绕 |
-| D5 Lean 侧 | **6 条引理编译通过**（第二轮新增有限改动引理与渐近基→基引理） | König 归约本身未形式化（需无限树） |
+| D5 Lean 侧 | **13 条引理编译通过**（含精确恒等式 R+diag=2r、Erdős–Turán 奇偶性定理、有限改动引理、渐近基→基引理） | König 归约本身未形式化（需无限树）；猜想主定理仍是 sorry |
 
 **精确障碍总结**（文献核实，带 DOI 见 `literature.md`）：
 - Ruzsa (1990, doi:10.1007/BF01302934)：Σσ²=O(N)，固定阶矩方法全部失效。
@@ -107,18 +115,26 @@
   - A4：D1 等价命题补回覆盖前提 `[0,N] ⊆ A_N+A_N`（否则 A_N=∅ 使命题恒假）。
   - A6：`literature.md` 紧致性接口的覆盖由 "≤max A_N" 改为覆盖到端点 N
     （前者被 {0,1,2,3} 平凡满足，与 König 归约矛盾）。
-- **已修正的轻微问题**：A3（Lean 注释中 `2r−1≤R` 的归属，声明未形式化）、
+- **已修正的轻微问题**：A3（Lean 注释中 `2r−1≤R` 的归属，当时声明未形式化）、
   A5（König 树层级 N→N+1 错位）、A7（有限改动"每个 f 贡献 1 个"改为逐 n 计）。
 - 修正后重新编译仍通过；无一处涉及已证部分或改变结论。
+- **A3 后续（第三轮已彻底闭合）**：`2r−1≤R` 现已被 `two_mul_repCount_sub_one_le_ordered`
+  真证，且更强的精确恒等式 `R+diag=2r`（`ordered_add_diag_eq_two_mul`）与
+  Erdős–Turán 奇偶性定理（`repCountOrdered_odd_even`）均已编译通过。
+  adversary 当年"未形式化"的标注已成为历史；头部注释已同步更新。
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 6 条辅助引理与有限搜索结果。
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 13 条辅助引理与有限搜索结果。
 - 猜想主定理以 `sorry` 陈述；任何"数值上没找到反例"均未被表述为"已证明"。
-- 重复劳动已标注：D1 归约、Erdős–Fuchs 准确表述均为已知结果。
+- 以上 13 条引理虽含"无界性定理"（ℕ₀ 全基），但**针对具体基**，绝非猜想（猜想要求任意渐近基）。
+- 重复劳动已标注：D1 归约、Erdős–Fuchs 准确表述、奇偶性恒等式均为已知结果，
+  本工作是**独立形式化**而非声称发现新数学。
 - 自我发布的"证明"均标 `UNVERIFIED-CITATION`，未采信。
 - **第二轮攻坚成果**：有限改动引理与渐近基→基引理已真证（闭合 D1 接口）；
   SAT 独立复现 M=1,2 并把 M=3 下界从 210 推进到 250。
+- **第三轮攻坚成果**：精确恒等式 R+diag=2r、强不等式 2r−1≤R、Erdős–Turán
+  奇偶性定理共 5 条真证（闭合 adversary A3 缺口）；8 项 `#eval` 数值交叉验证全通过。
 - **下一步建议**：
   1. 形式化 König 引理本身（需无限二叉树/紧致性），完成 D1 全链的机器检验；
   2. 更强搜索：改进 SAT 编码或并行化，确定 N(3) 与 M=4 的可行区间；

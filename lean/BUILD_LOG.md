@@ -17,17 +17,17 @@ lake env lean ErdosTuran/AdditiveBasis.lean
 
 ## 最终编译结果（`build_final.log`）
 ```
-ErdosTuran/AdditiveBasis.lean:235:8: warning: declaration uses `sorry`
+ErdosTuran/AdditiveBasis.lean:431:8: warning: declaration uses `sorry`
 ```
 - 退出码：0（**编译通过**）
 - 唯一 warning 是主定理的 `sorry`（预期，猜想未证明）
 - 无 error
 
-## 代码统计（第二轮攻坚后）
-- 文件：`ErdosTuran/AdditiveBasis.lean`，共 **271 行**
+## 代码统计（第三轮攻坚后）
+- 文件：`ErdosTuran/AdditiveBasis.lean`，共 **435 行**
 - `sorry` 数量：**1 处真实 `sorry`**（主定理）；注释文字中的提及不计
-- 定义 5 个：`repCount`, `repCountOrdered`, `IsAsymptoticBasis`, `IsBasis`, `IsBounded`
-- 真证引理 **8 个**（**无 sorry**）：
+- 定义 6 个：`repCount`, `repCountOrdered`, `diagCount`, `IsAsymptoticBasis`, `IsBasis`, `IsBounded`
+- 真证引理 **13 个**（**无 sorry**）：
   1. `repCount_le_ordered`（无序 ≤ 有序计数）
   2. `repCountOrdered_le_two_mul_repCount`（有序 ≤ 2·无序；单射 a↦(a,false)/(n-a,true)）
   3. `repCount_bounded_iff_ordered`（有界性在两种表示函数间等价）
@@ -36,9 +36,27 @@ ErdosTuran/AdditiveBasis.lean:235:8: warning: declaration uses `sorry`
      用 TB⊆TA∪FF∪G 分解 + a↦n−a 单射）
   6. `asymptotic_basis_bounded_to_basis`（核心：渐近基+有界 ⇒ 存在基 B⊇A 且有界，
      构造 F=[0,N]，闭合 D1 的渐近基→基接口）
-  7. `repCount_univ`（**新增**：r_{ℕ₀}(n)=⌊n/2⌋+1，验证定义正确性）
-  8. `univ_isBasis_and_unbounded`（**新增，真正的无界性定理**：ℕ₀ 是全基且 r 无界）
+  7. `repCount_univ`（r_{ℕ₀}(n)=⌊n/2⌋+1，验证定义正确性）
+  8. `univ_isBasis_and_unbounded`（真正的无界性定理：ℕ₀ 是全基且 r 无界）
+  9. `ordered_add_diag_eq_two_mul`（**第三轮核心**：精确等式 R+diag=2r，
+     用有序集 Slo/Seq/Shi 三分 + 对合 a↦n−a 的双射真证；闭合了 adversary 指出的缺口）
+  10. `diagCount_le_one`（对角计数 ≤1）
+  11. `two_mul_repCount_sub_one_le_ordered`（**新增强不等式**：r≥1 时 2r−1≤R，
+      此前只证 r≤R≤2r，此为该缺口的补强）
+  12. `diagCount_odd_eq_zero`（奇数 n 无对角元）
+  13. `repCountOrdered_odd_even`（**Erdős–Turán 奇偶性定理**：奇数 n 时 R=2r 为偶数）
 - 主定理 1 个（**sorry，猜想本身**）：`erdos_turan_additive_basis`
+
+## 第三轮：精确等式的独立数值交叉验证（`/tmp/verify_exact.lean`）
+用可计算的 List 版表示函数对 6 个不同集合遍历 n 检验 `R+d=2r` 与奇数 `R=2r`，
+**8 项检查全部 `true`**：
+```
+check [0,1,3,5] 12 = true    check [0,1,2] 12 = true
+check [0,2,4,6,8] 16 = true  check [0,1,4,9,16] 20 = true
+check [] 10 = true           check [3] 10 = true
+checkOdd [0,1,3,5] 10 = true checkOdd [0,2,4,6,8] 10 = true
+```
+意义：定理证明通过且数值独立复核一致，排除"证明成功但定义理解错误"的风险。
 
 ## 编译迭代记录（诚实留痕）
 | 轮次 | 结果 | 主要问题 | 修复 |
@@ -49,6 +67,10 @@ ErdosTuran/AdditiveBasis.lean:235:8: warning: declaration uses `sorry`
 | attempt4 | error | `n-(n-a) ∈ A` 需 hsub 重写；filter 条件细节 | 加 `hsubA`；用 `hna_le` 匹配 filter 条件 |
 | attempt5 | error | filter 条件用错变量 | 改用 `hna_le` |
 | final | **通过** | 仅主定理 sorry 警告 | — |
+| 第三轮-1 | error | 嵌套 filter 使 membership 解构层次错乱 | 改用四个独立定义的 finset（Slo/Seq/Shi/S），全部从 range 完整过滤 |
+| 第三轮-2 | error | `phi` 未展开致 hmap 化简失败；hdisj1 的 omega 对 n−a 卡住 | `dsimp [phi]`+`Nat.sub_sub_self` 显式重写；hdisj1 用 `lt_irrefl` 反证 |
+| 第三轮-3 | error | 空集引理名记错（`Finset.not_mem_empty` / `Finset.mem_empty` 均不存在） | 用完整 `simp [D]` 化简 `a∈∅` |
+| 第三轮-final | **通过** | 仅主定理 sorry 警告 | — |
 
 ## 边界行为的独立数值验证（`check_eval`）
 用可计算的 List 版表示函数 `#eval` 验证（`/tmp/check_eval.lean`，与正式定义逻辑相同）：

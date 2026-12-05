@@ -21,17 +21,24 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean`，154 行） |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean`，435 行） |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
 
 Lean 4.36.0 + mathlib4 v4.36.0。`AdditiveBasis.lean` **编译通过**，唯一 warning 是主定理的 `sorry`：
 
-- 定义：`repCount`（无序）、`repCountOrdered`（有序）、`IsAsymptoticBasis`、`IsBasis`、`IsBounded`。
-- **真证引理（无 sorry）6 条**：`repCount_le_ordered`、`repCountOrdered_le_two_mul_repCount`、
-  `repCount_bounded_iff_ordered`、`repCount_mono`、`repCount_union_le_add_card`、
-  `asymptotic_basis_bounded_to_basis`（闭合渐近基→基接口）。
+- 定义：`repCount`（无序）、`repCountOrdered`（有序）、`diagCount`（对角）、
+  `IsAsymptoticBasis`、`IsBasis`、`IsBounded`。
+- **真证引理（无 sorry）13 条**，包括：
+  - 无序/有序不等式：`repCount_le_ordered`、`repCountOrdered_le_two_mul_repCount`；
+  - **精确恒等式** `ordered_add_diag_eq_two_mul`（R+diag=2r，Slo/Seq/Shi 三分 + 对合双射）；
+  - `diagCount_le_one`、强不等式 `two_mul_repCount_sub_one_le_ordered`（2r−1≤R）；
+  - **Erdős–Turán 奇偶性定理** `repCountOrdered_odd_even`（奇数 n 时 R=2r）；
+  - 有界性等价、单调性、有限改动 `repCount_union_le_add_card`、
+    `asymptotic_basis_bounded_to_basis`（闭合渐近基→基接口）；
+  - 具体基无界性 `repCount_univ`、`univ_isBasis_and_unbounded`。
+- 精确等式与奇偶性另经 8 项 `#eval` 数值交叉验证（全 true）。
 - 主定理 `erdos_turan_additive_basis` 以 `sorry` 陈述——**猜想未证明**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
