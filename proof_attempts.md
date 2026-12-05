@@ -165,13 +165,18 @@ D4 无反例。有限区间上固定 M 的可行 N 有上限，与猜想一致�
 - `repCountOrdered_le_two_mul_repCount`：R_A(n) ≤ 2·r_A(n)（单射 a↦(a,false)/(n-a,true)）。
 - `repCount_bounded_iff_ordered`：有界性在两种表示函数间等价。
 
+### 第二轮攻坚新增（已编译通过）
+- **`repCount_union_le_add_card` 真证**：r_{A∪F}(n) ≤ r_A(n) + 2·|F|。
+  证明用 TB ⊆ TA ∪ FF ∪ G，其中 FF=F∩[0,n]、G={a≤n : n−a∈F}；
+  FF.card≤|F|，G.card≤|F|（a↦n−a 单射）。这修正了 adversary A7 指出的
+  "逐 n 计"要求。
+- **`asymptotic_basis_bounded_to_basis` 真证（核心）**：渐近基 A + r_A 有界
+  ⇒ ∃B⊇A，B 为全局基且 r_B 有界（上界 M+2(N+1)）。
+  构造 F=[0,N]，B=A∪F：小 n<N 用 0+n 覆盖，大 n≥N 由 hA 覆盖。
+  **这闭合了 D1 König 归约中"渐近基→基"的接口**，此前是明确标注的障碍。
+
 ### 待推进
-- 有限改动引理 `asymptotic_basis_bounded_to_basis`：
-  渐近基 A + r_A 有界 ⇒ 补入有限集得基 B，r_B 有界。
-  证明要点：B=A∪F，对**每个固定的 n**，r_B(n) ≤ r_A(n) + |F|
-  （因每个 f∈F 对固定 n 至多贡献 1 个新表示 {f, n−f}；注意单个 f 全局可与 A 中
-  许多元素配对产生许多和，故"每个 f 至多贡献 1 个新和"的全局说法是错的，
-  必须逐 n 计。代码头部注释用的 M+2|F| 是更松但安全的界）。
-- D1 的 König 归约在 Lean 中形式化（成本高，作为 stretch goal）。
+- D1 的 König 归约本身在 Lean 中形式化（需无限二叉树/König 引理，成本高）。
+- 更强界 r_{A∪F}(n) ≤ r_A(n) + |F|（当前证到 2|F|，足够但非最优）。
 
 （编译状态与 sorry 清单见 `lean/BUILD_LOG.md`，将在编译完成后回填。）

@@ -32,13 +32,16 @@
 ## 2. 形式化交付（`lean/`，真实可编译）
 
 - 工具链：Lean 4.36.0 + mathlib4 v4.36.0（预编译缓存 9117 文件）。
-- 文件：`ErdosTuran/AdditiveBasis.lean`，**154 行**（含对抗复核后的注释修正）；
+- 文件：`ErdosTuran/AdditiveBasis.lean`，**239 行**（第二轮攻坚后）；
   编译退出码 0，唯一 warning 为主定理的 `sorry`（预期）。
-- **真证引理（无 sorry）4 条**：
+- **真证引理（无 sorry）6 条**：
   1. `repCount_le_ordered`：r_A(n) ≤ R_A(n)
   2. `repCountOrdered_le_two_mul_repCount`：R_A(n) ≤ 2·r_A(n)
   3. `repCount_bounded_iff_ordered`：两种表示函数的有界性等价
   4. `repCount_mono`：A⊆B ⇒ r_A ≤ r_B
+  5. `repCount_union_le_add_card`（新增）：r_{A∪F}(n) ≤ r_A(n)+2|F|
+  6. `asymptotic_basis_bounded_to_basis`（新增，核心）：渐近基+有界 ⇒ 补有限集得基+有界，
+     **闭合 D1 归约的渐近基→基接口**
 - **主定理（sorry）1 条**：`erdos_turan_additive_basis` —— 猜想本身，未证明。
 - 约定差异已写入代码头部注释：定义域 ℕ₀（ℤ 上为假）、无序/有序、渐近基/基。
 - 边界行为经 `#eval` 独立验证（n=0、对角元 n/2∈A 只计 1 次等）。
@@ -56,7 +59,7 @@
 | D2 均值→逐点 | 无进展 | Ruzsa Σr²=O(N) 排除均值法；Erdős–Fuchs 只排除累加近线性，不排除有界振荡 |
 | D3 结构刻画 | 无进展 | 所有必要条件（密度 O(√N)、差集、模分布）都被 Ruzsa 构造满足；ℤ_m 版本有界 |
 | D4 反例搜索 | 无反例 | 有限构造不能提升；ℕ₀ 的初始段不可环绕 |
-| D5 Lean 侧 | **4 条引理编译通过** | 有限改动引理的 r_B≤r_A+2\|F\| 证明思路已记录，未形式化 |
+| D5 Lean 侧 | **6 条引理编译通过**（第二轮新增有限改动引理与渐近基→基引理） | König 归约本身未形式化（需无限树） |
 
 **精确障碍总结**（文献核实，带 DOI 见 `literature.md`）：
 - Ruzsa (1990, doi:10.1007/BF01302934)：Σσ²=O(N)，固定阶矩方法全部失效。

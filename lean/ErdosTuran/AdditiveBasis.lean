@@ -132,10 +132,7 @@ lemma repCount_bounded_iff_ordered (A : Set ℕ) :
   · rintro ⟨M, hM⟩
     exact ⟨M, fun n => (repCount_le_ordered A n).trans (hM n)⟩
 
-/-! #### 单调性与有限改动（D5 的确定成果）
-
-    有限改动引理（渐近基+有界 ⇒ 补有限集得基+有界，r_B ≤ r_A + 2|F|）
-    的证明思路见 proof_attempts.md D5；此处先真证其基础：单调性。 -/
+/-! #### 单调性与有限改动（D5 的确定成果） -/
 
 /-- 单调性：A ⊆ B ⇒ r_A(n) ≤ r_B(n)（filter 的集包含关系）。 -/
 lemma repCount_mono {A B : Set ℕ} (hsub : ∀ x, x ∈ A → x ∈ B) (n : ℕ) :
@@ -145,6 +142,94 @@ lemma repCount_mono {A B : Set ℕ} (hsub : ∀ x, x ∈ A → x ∈ B) (n : ℕ
   intro a ha
   simp only [Finset.mem_filter] at ha ⊢
   exact ⟨ha.1, hsub a ha.2.1, hsub (n - a) ha.2.2.1, ha.2.2.2⟩
+
+/-- 有限改动引理（逐点版）：A ∪ F 的表示数 ≤ A 的 + 2·|F|。
+    证明：B 的任一表示 a ↦ (a, n-a) 要么两端都在 A（落入 TA），
+    要么用到 F：若 a∈F 落入 FF，若 n-a∈F 落入 G；
+    FF.card≤|F|，G.card≤|F|（因 a↦n-a 在 a≤n 上单射）。 -/
+lemma repCount_union_le_add_card (A : Set ℕ) (F : Finset ℕ) (n : ℕ) :
+    repCount ({x | x ∈ A ∨ x ∈ F} : Set ℕ) n ≤ repCount A n + 2 * F.card := by
+  let TB := (Finset.range (n+1)).filter (fun a => (a ∈ A ∨ a ∈ F) ∧ (n - a ∈ A ∨ n - a ∈ F) ∧ a ≤ n - a)
+  let TA := (Finset.range (n+1)).filter (fun a => a ∈ A ∧ n - a ∈ A ∧ a ≤ n - a)
+  let FF := F.filter (fun x => x ≤ n)
+  let G := (Finset.range (n+1)).filter (fun a => n - a ∈ F)
+  suffices hmain : TB.card ≤ TA.card + 2 * F.card by
+    simpa [repCount, TB, TA] using hmain
+  have hsub : TB ⊆ TA ∪ FF ∪ G := by
+    intro a ha
+    simp only [Finset.mem_union]
+    simp only [TB, Finset.mem_filter] at ha
+    have ha_le_n : a ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp ha.1)
+    rcases ha.2 with ⟨haAB, hnaAB, hale⟩
+    rcases haAB with haA | haF
+    · rcases hnaAB with hnaA | hnaF
+      · left; left; simp only [TA, Finset.mem_filter]; exact ⟨ha.1, haA, hnaA, hale⟩
+      · right; simp only [G, Finset.mem_filter]; exact ⟨ha.1, hnaF⟩
+    · left; right; simp only [FF, Finset.mem_filter]; exact ⟨haF, ha_le_n⟩
+  have hcardTB : TB.card ≤ (TA ∪ FF ∪ G).card := Finset.card_le_card hsub
+  have hcardUnion : (TA ∪ FF ∪ G).card ≤ TA.card + FF.card + G.card := by
+    calc
+      (TA ∪ FF ∪ G).card ≤ (TA ∪ FF).card + G.card := Finset.card_union_le _ _
+      _ ≤ (TA.card + FF.card) + G.card := Nat.add_le_add_right (Finset.card_union_le _ _) _
+      _ = TA.card + FF.card + G.card := by omega
+  have hFF : FF.card ≤ F.card := Finset.card_filter_le _ _
+  have hG : G.card ≤ F.card := by
+    let phi := fun a => n - a
+    have hmap : ∀ a ∈ G, phi a ∈ F := by
+      intro a ha
+      simp only [G, Finset.mem_filter] at ha
+      exact ha.2
+    have hinj : ∀ a ∈ G, ∀ b ∈ G, phi a = phi b → a = b := by
+      intro a ha b hb hab
+      have ha_le_n : a ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_filter.mp ha).1)
+      have hb_le_n : b ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_filter.mp hb).1)
+      dsimp [phi] at hab
+      omega
+    exact Finset.card_le_card_of_injOn phi hmap hinj
+  calc
+    TB.card ≤ (TA ∪ FF ∪ G).card := hcardTB
+    _ ≤ TA.card + FF.card + G.card := hcardUnion
+    _ ≤ TA.card + F.card + F.card := Nat.add_le_add (Nat.add_le_add_left hFF _) hG
+    _ = TA.card + 2 * F.card := by ring
+
+
+/-- 渐近基+有界 ⇒ 存在（全局）基 B⊇A 且有界。
+    构造 F=[0,N]，B=A∪F：小 n 用 0+n 覆盖，大 n 由 hN 覆盖；
+    有界性由 repCount_union_le_add_card 保持。 -/
+lemma asymptotic_basis_bounded_to_basis (A : Set ℕ) (hA : IsAsymptoticBasis A)
+    (hBdd : IsBounded A) : ∃ B : Set ℕ, IsBasis B ∧ IsBounded B := by
+  rcases hA with ⟨N, hN⟩
+  rcases hBdd with ⟨M, hM⟩
+  let F : Finset ℕ := Finset.range (N + 1)
+  let B : Set ℕ := {x | x ∈ A ∨ x ∈ F}
+  refine ⟨B, ?_, ?_⟩
+  · intro n
+    by_cases hn : n < N
+    · have hnF : n ∈ F := by
+        dsimp [F]
+        exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_of_lt hn))
+      have h0F : 0 ∈ F := by
+        dsimp [F]
+        exact Finset.mem_range.mpr (Nat.zero_lt_succ N)
+      unfold repCount
+      apply Finset.card_pos.mpr
+      refine ⟨0, ?_⟩
+      simp only [Finset.mem_filter, Finset.mem_range, B]
+      exact ⟨by omega, Or.inr h0F, Or.inr hnF, by omega⟩
+    · have hge : n ≥ N := Nat.le_of_not_gt hn
+      have hrA : 1 ≤ repCount A n := hN n hge
+      unfold repCount at hrA ⊢
+      -- 从 hrA 取出 A 的表示 a
+      have hpos : 0 < ((Finset.range (n+1)).filter (fun a => a ∈ A ∧ n - a ∈ A ∧ a ≤ n - a)).card := by omega
+      obtain ⟨a, ha⟩ := Finset.card_pos.mp hpos
+      simp only [Finset.mem_filter] at ha
+      apply Finset.card_pos.mpr
+      refine ⟨a, ?_⟩
+      simp only [Finset.mem_filter]
+      exact ⟨ha.1, Or.inl ha.2.1, Or.inl ha.2.2.1, ha.2.2.2⟩
+  · refine ⟨M + 2 * F.card, ?_⟩
+    intro n
+    exact (repCount_union_le_add_card A F n).trans (Nat.add_le_add_right (hM n) (2 * F.card))
 
 /-- 主定理（猜想）：二阶渐近加法基的表示函数无界。尚未证明。 -/
 theorem erdos_turan_additive_basis (A : Set ℕ) (hA : IsAsymptoticBasis A) :

@@ -17,21 +17,25 @@ lake env lean ErdosTuran/AdditiveBasis.lean
 
 ## 最终编译结果（`build_final.log`）
 ```
-ErdosTuran/AdditiveBasis.lean:148:8: warning: declaration uses `sorry`
+ErdosTuran/AdditiveBasis.lean:235:8: warning: declaration uses `sorry`
 ```
 - 退出码：0（**编译通过**）
 - 唯一 warning 是主定理的 `sorry`（预期，猜想未证明）
 - 无 error
 
-## 代码统计
-- 文件：`ErdosTuran/AdditiveBasis.lean`，共 **154 行**（含 adversary 复核后的注释修正）
-- `sorry` 数量：**1 处真实 `sorry`**（第 152 行，主定理）；注释文字中的提及不计
+## 代码统计（第二轮攻坚后）
+- 文件：`ErdosTuran/AdditiveBasis.lean`，共 **239 行**
+- `sorry` 数量：**1 处真实 `sorry`**（主定理）；注释文字中的提及不计
 - 定义 5 个：`repCount`, `repCountOrdered`, `IsAsymptoticBasis`, `IsBasis`, `IsBounded`
-- 真证引理 4 个（**无 sorry**）：
+- 真证引理 **6 个**（**无 sorry**）：
   1. `repCount_le_ordered`（无序 ≤ 有序计数）
   2. `repCountOrdered_le_two_mul_repCount`（有序 ≤ 2·无序；单射 a↦(a,false)/(n-a,true)）
   3. `repCount_bounded_iff_ordered`（有界性在两种表示函数间等价）
   4. `repCount_mono`（A⊆B ⇒ r_A ≤ r_B）
+  5. `repCount_union_le_add_card`（**新增**：r_{A∪F}(n) ≤ r_A(n) + 2·|F|，
+     用 TB⊆TA∪FF∪G 分解 + a↦n−a 单射）
+  6. `asymptotic_basis_bounded_to_basis`（**新增，核心**：渐近基+有界 ⇒ 存在基 B⊇A 且有界，
+     构造 F=[0,N]，闭合 D1 的渐近基→基接口）
 - 主定理 1 个（**sorry，猜想本身**）：`erdos_turan_additive_basis`
 
 ## 编译迭代记录（诚实留痕）
