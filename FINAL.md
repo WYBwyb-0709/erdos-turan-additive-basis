@@ -32,16 +32,18 @@
 ## 2. 形式化交付（`lean/`，真实可编译）
 
 - 工具链：Lean 4.36.0 + mathlib4 v4.36.0（预编译缓存 9117 文件）。
-- 文件：`ErdosTuran/AdditiveBasis.lean`，**239 行**（第二轮攻坚后）；
+- 文件：`ErdosTuran/AdditiveBasis.lean`，**271 行**（持续攻坚后）；
   编译退出码 0，唯一 warning 为主定理的 `sorry`（预期）。
-- **真证引理（无 sorry）6 条**：
+- **真证引理（无 sorry）8 条**：
   1. `repCount_le_ordered`：r_A(n) ≤ R_A(n)
   2. `repCountOrdered_le_two_mul_repCount`：R_A(n) ≤ 2·r_A(n)
   3. `repCount_bounded_iff_ordered`：两种表示函数的有界性等价
   4. `repCount_mono`：A⊆B ⇒ r_A ≤ r_B
   5. `repCount_union_le_add_card`（新增）：r_{A∪F}(n) ≤ r_A(n)+2|F|
-  6. `asymptotic_basis_bounded_to_basis`（新增，核心）：渐近基+有界 ⇒ 补有限集得基+有界，
+  6. `asymptotic_basis_bounded_to_basis`（核心）：渐近基+有界 ⇒ 补有限集得基+有界，
      **闭合 D1 归约的渐近基→基接口**
+  7. `repCount_univ`：r_{ℕ₀}(n)=⌊n/2⌋+1
+  8. `univ_isBasis_and_unbounded`：**真正的无界性定理**（ℕ₀ 全基且 r 无界）
 - **主定理（sorry）1 条**：`erdos_turan_additive_basis` —— 猜想本身，未证明。
 - 约定差异已写入代码头部注释：定义域 ℕ₀（ℤ 上为假）、无序/有序、渐近基/基。
 - 边界行为经 `#eval` 独立验证（n=0、对角元 n/2∈A 只计 1 次等）。

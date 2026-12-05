@@ -231,6 +231,38 @@ lemma asymptotic_basis_bounded_to_basis (A : Set ℕ) (hA : IsAsymptoticBasis A)
     intro n
     exact (repCount_union_le_add_card A F n).trans (Nat.add_le_add_right (hM n) (2 * F.card))
 
+/-- 具体实例：A=ℕ₀ 时 r_A(n) = ⌊n/2⌋+1（故无界）。
+    这验证了形式化定义的正确性，并给出一个真正的无界性定理。 -/
+lemma repCount_univ (n : ℕ) : repCount (Set.univ : Set ℕ) n = n / 2 + 1 := by
+  let S := (Finset.range (n+1)).filter (fun a => a ∈ (Set.univ : Set ℕ) ∧ n - a ∈ (Set.univ : Set ℕ) ∧ a ≤ n - a)
+  suffices hcard : S.card = n / 2 + 1 by
+    simpa [repCount, S] using hcard
+  have hS : S = Finset.range (n/2 + 1) := by
+    ext a
+    simp only [S, Finset.mem_filter, Finset.mem_range, Set.mem_univ, true_and]
+    constructor
+    · intro ha
+      have h2a : 2 * a ≤ n := by omega
+      omega
+    · intro ha
+      have h2a : 2 * a ≤ n := by omega
+      constructor
+      · omega
+      · omega
+  rw [hS, Finset.card_range]
+
+/-- ℕ₀ 是全基（IsBasis），且表示函数无界。 -/
+lemma univ_isBasis_and_unbounded : IsBasis (Set.univ : Set ℕ) ∧ ¬ IsBounded (Set.univ : Set ℕ) := by
+  constructor
+  · intro n
+    rw [repCount_univ]
+    omega
+  · intro hBdd
+    rcases hBdd with ⟨M, hM⟩
+    have h := hM (2 * M)
+    rw [repCount_univ] at h
+    omega
+
 /-- 主定理（猜想）：二阶渐近加法基的表示函数无界。尚未证明。 -/
 theorem erdos_turan_additive_basis (A : Set ℕ) (hA : IsAsymptoticBasis A) :
     ¬ IsBounded A := by
