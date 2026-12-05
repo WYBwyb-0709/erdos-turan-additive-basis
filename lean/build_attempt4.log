@@ -1,0 +1,23 @@
+ErdosTuran/AdditiveBasis.lean:103:32: error: Application type mismatch: The argument
+  haA
+has type
+  a ∈ A
+but is expected to have type
+  n - (n - a) ∈ A
+in the application
+  And.intro haA
+ErdosTuran/AdditiveBasis.lean:104:22: warning: This simp argument is unused:
+  f
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [U, hmemT, hle]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ErdosTuran/AdditiveBasis.lean:104:25: warning: This simp argument is unused:
+  hle
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [U, hmemT, f]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ErdosTuran/AdditiveBasis.lean:145:8: warning: declaration uses `sorry`

@@ -1,0 +1,67 @@
+ErdosTuran/AdditiveBasis.lean:36:3: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DecidablePred fun a => a ∈ A ∧ n - a ∈ A ∧ a ≤ n - a
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ErdosTuran/AdditiveBasis.lean:40:3: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  DecidablePred fun a => a ∈ A ∧ n - a ∈ A
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ErdosTuran/AdditiveBasis.lean:57:6: warning: declaration uses `sorry`
+ErdosTuran/AdditiveBasis.lean:61:2: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+ErdosTuran/AdditiveBasis.lean:62:2: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+ErdosTuran/AdditiveBasis.lean:63:2: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+ErdosTuran/AdditiveBasis.lean:60:2: warning: Unused tactic linter: `apply Finset.card_le_card` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+ErdosTuran/AdditiveBasis.lean:61:2: warning: Unused tactic linter: `intro a ha` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+ErdosTuran/AdditiveBasis.lean:62:2: warning: Unused tactic linter: `simp only [Finset.mem_filter] at ha ⊢` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+ErdosTuran/AdditiveBasis.lean:63:2: warning: Unused tactic linter: `exact ⟨ha.1, ha.2.1, ha.2.2.1⟩` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+ErdosTuran/AdditiveBasis.lean:88:40: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+  b ≥ 1
+where
+ b := ↑a
+ c := ↑n
+ErdosTuran/AdditiveBasis.lean:82:4: error: unsolved goals
+case neg
+A : Set ℕ
+n : ℕ
+S : Finset ℕ := {a ∈ Finset.range (n + 1) | a ∈ A ∧ n - a ∈ A}
+T : Finset ℕ := {a ∈ Finset.range (n + 1) | a ∈ A ∧ n - a ∈ A ∧ a ≤ n - a}
+f : ℕ → ℕ × Bool := fun a => if a ≤ n - a then (a, false) else (n - a, true)
+U : Finset (ℕ × Bool) := T.product Finset.univ
+a : ℕ
+harange : a ∈ Finset.range (n + 1)
+haA : a ∈ A
+hnaA : n - a ∈ A
+hle : ¬a ≤ n - a
+hna_le : n - a ≤ n - (n - a)
+hna_range : n - a ∈ Finset.range (n + 1)
+hsub : n - (n - a) = a
+⊢ n ≤ a + a
+ErdosTuran/AdditiveBasis.lean:95:12: error: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  hab
+has type `a = b` which has no fields.
+ErdosTuran/AdditiveBasis.lean:89:40: warning: This simp argument is unused:
+  hna_le
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [U, T, hna_range, hnaA, haA, hsub]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ErdosTuran/AdditiveBasis.lean:130:8: warning: declaration uses `sorry`

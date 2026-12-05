@@ -1,0 +1,7 @@
+E2 N=100 max_r=3 uncovered=0 |A|=23 iters=6400000 time=1.204s success=true timeout=false
+E2 N=200 max_r=4 uncovered=0 |A|=31 iters=11900000 time=2.836s success=true timeout=false
+E2 N=500 max_r=5 uncovered=0 |A|=54 iters=20000000 time=6.438s success=true timeout=false
+E2 N=1000 max_r=6 uncovered=0 |A|=76 iters=32500000 time=13.394s success=true timeout=false
+E2 N=2000 max_r=6 uncovered=0 |A|=131 iters=49000000 time=25.310s success=true timeout=false
+结果已追加: /workspace/REPORT/experiments/results.jsonl
+摘要已追加: /workspace/REPORT/experiments/summary.csv

@@ -1,0 +1,13 @@
+# Rust 编译产物
+experiments/target/
+
+# Lean 构建缓存（保留源码与 lake-manifest.json）
+lean/.lake/
+lean/build/
+*.olean
+*.ilean
+
+# 编辑器/系统
+.DS_Store
+*.swp
+__pycache__/

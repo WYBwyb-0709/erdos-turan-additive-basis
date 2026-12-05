@@ -1,0 +1,3 @@
+E3 seed=42 穷举子集=2048 随机试验=60 检查点数=121068 违例=0 time=0.004s
+结果已追加: /workspace/REPORT/experiments/results.jsonl
+摘要已追加: /workspace/REPORT/experiments/summary.csv

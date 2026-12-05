@@ -1,0 +1,70 @@
+# Erdős–Turán 加法基猜想：形式化、证明尝试与计算实验
+
+> 自主数学研究 Agent 的攻坚记录。**结论归类：`PARTIAL`**——猜想仍未证明、未证伪。
+> 红色底线：没有 Lean 编译通过的定理，一律不声称"已证明"。
+
+## 猜想
+
+设 $A\subseteq\mathbb N_0$，$r_A(n)=\#\{(a,a'):a,a'\in A,\ a\le a',\ a+a'=n\}$（无序、允许 $a=a'$）。
+若存在 $N_0$ 使所有 $n\ge N_0$ 有 $r_A(n)\ge1$，称 $A$ 为二阶渐近加法基。
+**猜想（Erdős–Turán, 1941）**：此时 $r_A$ 必无界，即 $\limsup_{n\to\infty}r_A(n)=\infty$。
+
+状态核查结论：**OPEN**（erdosproblems.com 条目 **#28**，`status="open"`）。详见 [`status.md`](status.md)。
+
+## 目录
+
+| 路径 | 内容 |
+|---|---|
+| [`FINAL.md`](FINAL.md) | 最终报告与结论归类 |
+| [`env.md`](env.md) | 阶段 0 环境与权限探测、资源决策 |
+| [`status.md`](status.md) | 状态核查（OPEN + 依据） |
+| [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
+| [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
+| [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean`，154 行） |
+| [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
+
+## 形式化（`lean/`）
+
+Lean 4.36.0 + mathlib4 v4.36.0。`AdditiveBasis.lean` **编译通过**，唯一 warning 是主定理的 `sorry`：
+
+- 定义：`repCount`（无序）、`repCountOrdered`（有序）、`IsAsymptoticBasis`、`IsBasis`、`IsBounded`。
+- **真证引理（无 sorry）4 条**：`repCount_le_ordered`、`repCountOrdered_le_two_mul_repCount`、
+  `repCount_bounded_iff_ordered`、`repCount_mono`。
+- 主定理 `erdos_turan_additive_basis` 以 `sorry` 陈述——**猜想未证明**。
+
+复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
+```bash
+cd lean
+lake update && lake exe cache get
+lake env lean ErdosTuran/AdditiveBasis.lean
+```
+编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
+
+## 计算实验（`experiments/`）
+
+零依赖 Rust，固定种子 42，4/4 单元测试通过：
+
+- **E1 精确**：M=1 最大可行 N=5、M=2 最大 N=55（穷尽，严格）；M=3 验证到 N=210（未穷尽）。
+- **E2 启发式**：N=100→2000 可达 max r 上界 3/4/5/6/6。
+- **E3**：121068 检查点，不等式 $2r-1\le R\le 2r$ 违例 0。
+
+```bash
+cd experiments
+cargo build --release && cargo test --release
+./target/release/e1 --M 1 --seed 42 --budget-sec 60 --node-cap 2000000000 --dir .
+./target/release/e2 --seed 42 --iters-scale 5 --restarts 3 --budget-sec 60 --dir .
+./target/release/e3 --seed 42 --trials 60 --dir .
+```
+
+完整说明与诚实性声明见 [`experiments/README.md`](experiments/README.md)。
+
+## 诚实性声明
+
+严格区分四种陈述：**定理（Lean 编译通过）/ 论证草稿（未验证）/ 数值证据 / 猜测**。
+"数值上没找到反例"不等于"已证明"；自我发布的证明均标 `UNVERIFIED-CITATION`；
+重复已知结果（König 归约、Erdős–Fuchs 准确表述）已明确标注。
+
+## 许可
+
+MIT License，详见 [`LICENSE`](LICENSE)。

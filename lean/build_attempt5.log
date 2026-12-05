@@ -1,0 +1,9 @@
+ErdosTuran/AdditiveBasis.lean:104:39: error: Application type mismatch: The argument
+  hle_n_aa
+has type
+  n ≤ a + a
+but is expected to have type
+  n - a ≤ n - (n - a)
+in the application
+  ⟨hsubA, hle_n_aa⟩
+ErdosTuran/AdditiveBasis.lean:146:8: warning: declaration uses `sorry`

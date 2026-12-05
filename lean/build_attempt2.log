@@ -1,0 +1,20 @@
+ErdosTuran/AdditiveBasis.lean:5:5: error: unexpected token 'attribute'; expected 'add_aesop_rules', 'allow_unused_tactic', 'binder_predicate', 'builtin_cbv_simproc', 'builtin_dsimproc', 'builtin_simproc', 'cbv_simproc', 'def_eval_config_item', 'dsimproc', 'elab', 'elab_rules', 'grind_pattern', 'infix', 'infixl', 'infixr', 'instance', 'macro', 'macro_rules', 'notation', 'notation3', 'postfix', 'prefix', 'simproc', 'syntax' or 'unif_hint'
+ErdosTuran/AdditiveBasis.lean:86:4: error: unsolved goals
+case neg
+A : Set ℕ
+n : ℕ
+S : Finset ℕ := {a ∈ Finset.range (n + 1) | a ∈ A ∧ n - a ∈ A}
+T : Finset ℕ := {a ∈ Finset.range (n + 1) | a ∈ A ∧ n - a ∈ A ∧ a ≤ n - a}
+f : ℕ → ℕ × Bool := fun a => if a ≤ n - a then (a, false) else (n - a, true)
+U : Finset (ℕ × Bool) := T.product Finset.univ
+a : ℕ
+harange : a ∈ Finset.range (n + 1)
+haA : a ∈ A
+hnaA : n - a ∈ A
+ha_le_n : a ≤ n
+hle : ¬a ≤ n - a
+hna_le : n - a ≤ n - (n - a)
+hna_range : n - a ∈ Finset.range (n + 1)
+hsub : n - (n - a) = a
+⊢ n ≤ a + a
+ErdosTuran/AdditiveBasis.lean:134:8: warning: declaration uses `sorry`

@@ -1,0 +1,155 @@
+# Erdős–Turán 加法基猜想：已知结果地图与障碍清单（文献核查）
+
+核查人：verifier-lit（子 Agent）｜核查日期：2026-12-05
+主题设定：$A\subseteq\mathbb N_0$，$r_A(n)=\#\{(a,a'):a,a'\in A,\ a\le a',\ a+a'=n\}$；若 $A$ 为二阶渐近基则 $r_A$ 无界。
+
+## 0. 记号陷阱（先声明，否则五条线索会互相矛盾）
+
+- 本任务用的是**无序**表示函数 $r_A(n)$（$a\le a'$）。
+- Ruzsa、Chen、Sándor–Yang、Borwein–Choi–Chu 用的是**有序**表示函数，记作 $\sigma_A(n)$ 或 $R_A(n)=\#\{(a,b)\in A^2:a+b=n\}$。
+- 二者关系：$\sigma_A(n)=2r_A(n)-\mathbf 1_{\{n\text{ 偶},\,n/2\in A\}}$，故恒有 $r_A(n)\le \sigma_A(n)\le 2r_A(n)$。因此 $\sum_{n\le N}\sigma_A(n)^2=O(N)\Rightarrow\sum_{n\le N}r_A(n)^2=O(N)$；反之亦然（差常数因子）。线索 1 可以安全翻译到本任务的记号。
+- 「基(basis)」= 所有 $n\ge0$ 可表示；「渐近基(asymptotic basis)」= 除有限多个 $n$ 外可表示。**这是两个不同假设**，下面会反复出问题。
+
+## 1. 核查方法与证据等级（诚实声明）
+
+- **A 级（我下载并逐页读了原文 PDF）**：Nathanson 2003；Sándor–Yang 2017；Sándor 2008；Lev–Sándor（有限群 Erdős–Fuchs）。
+- **B 级（读了出版社/权威数据库摘要 + 逐条核对的原文卡片 + zbMATH 评论； Springer/Math.Comp. 原文 PDF 因付费墙/字体编码未能逐字读取）**：Ruzsa 1990；Chen 2008；Borwein–Choi–Chu 2005/2006；Erdős–Fuchs 1956（读的是 zbMATH 原评论、Lev–Sándor 对两定理的逐字重述与参考文献表）。
+- **C 级（只读到摘要或书目）**：Ding–Zhao 2024；Sándor–Yang 2018；Montgomery–Vaughan 1990。
+- 凡未真正读到原文的地方均显式标注，不把二手转述冒充原文。
+
+---
+
+## 2. 逐条核实结果
+
+### 线索 1 — Ruzsa (1990)：平方均值有界 — **VERIFIED**（B 级证据）
+
+**准确表述**（Ruzsa 原文 Theorem 2, p.146）：
+
+> 存在 $A\subseteq\mathbb N_0$，使 $A$ 是 2 阶基（$\sigma_A(n)\ge1$ 对所有 $n\ge0$），且
+> $$\sum_{n\le N}\sigma_A(n)^2=O(N).$$
+
+原文 Theorem 1（pp.145–146）：对奇素数 $p$ 且 $\left(\frac2p\right)=-1$，存在 $A\subseteq[0,3p^2]$，$|A|\le12p$，$A+A\supseteq[2p^2,4p^2]$，$\sigma_A(n)\le288$ 对所有 $n$，$\delta_A(n)\le288$ 至多 11 个例外。
+Lemma 2.2（p.147）：在 $G=\mathbb Z_p^2$ 中取 $Q_k=\{(u,ku^2)\}$（$k=3,4,6$），则 $B=Q_3\cup Q_4\cup Q_6$ 满足 $B+B=G$，$\sigma_B(g)\le18$，$\delta_B(g)\le18$（$g\ne0$）。
+Remark 1.2（p.146）：$A+A$ 只覆盖一个**平移的**中间区间 $[2p^2,4p^2]$，不是初始段 $[0,cN]$；若为初始段则可拼成逐点有界基，但原文只得到较弱的 Theorem 2。
+
+**书目**：Imre Z. Ruzsa, *A Just Basis*, Monatshefte für Mathematik **109** (1990), no. 2, 145–151. DOI [10.1007/BF01302934](https://doi.org/10.1007/BF01302934)；Zbl 0713.11009。
+**出处**：出版社摘要 [NII-REO](https://reo.nii.ac.jp/oja/ART1000761429/en)；[MaRDI/zbMATH 条目](https://portal.mardi4nfdi.de/wiki/A_just_basis)（评论逐字给出 $\sum_{n\le N}\sigma(n)^2=O(N)$）；[erdosproblems 原文卡片](https://erdosproblems.ai/wiki/library/additive_bases/ruzsa_1990_just_basis) 与 [Theorem 2 卡片](https://erdosproblems.ai/wiki/library/additive_bases/ruzsa_1990_just_basis/theorem_2)（声明按印刷页逐句读过，并给出 Lemma 4.1 与证明定位 pp.149–151）。全文入口 https://eudml.org/doc/178465 对我返回 403，Springer 原文未逐字复核。
+
+**这对证明尝试意味着什么**：由 Markov 不等式，$\#\{n\le N:\sigma(n)>t\}\le O(N/t^2)$，所以「大表示数」只能出现在密度 0 的稀薄集合上——这与 $\limsup\sigma(n)=\infty$ 完全相容。因此**任何只依赖 $\sum_{n\le N}r_A(n)^2$（或任意固定阶矩）的均值型论证都无法推出逐点无界**；Ruzsa 构造正是这条死路的见证。更致命的是 Remark 1.2：他的有限块只覆盖平移区间，无法满足后面第 5 节所说的紧致性接口。
+
+---
+
+### 线索 2 — Borwein–Choi–Chu：常数 ≥ 8 — **VERIFIED**（但须附关键限定；B 级证据）
+
+**准确表述**（Theorem 1.1, pp.475–476）：设 $a_0,a_1,\dots$ 为非负整数，$f(z)=\sum_{i\ge0}a_iz^i$，$f(z)^2=\sum_{i\ge0}b_iz^i$。若 $b_i>0$ **对每个** $i\ge0$，则
+$$\sup_i b_i\ge8.$$
+原文自述："the maximum number of representations of any basis is $\ge8$"。这是有序表示数。
+
+**前驱**：Grekos, Haddad, Helou, Pihko, *On the Erdős–Turán conjecture*, J. Number Theory **102** (2003), 339–352，证明 $\ge6$。
+
+**计算细节**：Theorem 2.7（p.479）把问题归约到可行前缀多项式集合 $E(k)$ 的有限性；深度优先搜索 + Lemma 3.1 剪枝，分布在 **65 台机器约 1 个月**，得 $E(7)$ 有限且 $|E(7)|=1\,268\,361\,281\,038$，最长前缀长度 41，最大次数 328（Table 1, p.481）。
+
+**书目**：Peter Borwein, Stephen Choi, Frank Chu, *An old conjecture of Erdős–Turán on additive bases*, Mathematics of Computation **75** (2006), no. 253, 475–484；网络首发 2005-09-09。DOI [10.1090/S0025-5718-05-01777-1](https://doi.org/10.1090/S0025-5718-05-01777-1)；Zbl 1093.11018。
+**出处**：[作者公开 PDF](https://www.sfu.ca/~schoia/paper/erdos.pdf)（我下载了 PDF，但内嵌字体无 ToUnicode 映射，pdftotext/pypdf 输出乱码；定理文字经搜索索引正文片段核出）；[zbMATH](https://zbmath.org/1093.11018)；[erdosproblems 定理卡片](https://erdosproblems.ai/wiki/library/additive_bases/borwein_et_al_2005_old_conjecture_erdos_turan_additive_bases/theorem_1_1)。
+
+**⚠ 关键限定（线索原话容易过度延伸）**：原文结论是 $\sup_i b_i\ge8$，假设是「对所有 $i$（含 $i=0$）$b_i>0$」，即覆盖**全部** $\mathbb N_0$ 的基；卡片明确指出：*The theorem bounds the supremum of the $b_i$, not their limit superior, and the paper does not state it under positivity for all but finitely many $i$.* 二手文献（Sándor–Yang 2017；Ding–Wang 2026）普遍转述为 $\limsup_{n\to\infty}R_A(n)\ge8$，并把假设放宽到渐近基；**这一强化版我未能在原文核实**，故对「$\limsup$ 版」标 **UNVERIFIED-CITATION**。erdosproblems 的 [Problem 28](https://erdosproblems.ai/wiki/problems/additive_bases/E0028) 也明确说该定理「does not decide the problem」。
+
+**这对证明尝试意味着什么**：穷举法只能逐个排除小常数，且成本随 $k$ 爆炸（$k=7$ 已需 $10^{12}$ 量级前缀、65 机月）。它排除了「上界 ≤ 7」，**没有排除任何固定的 $K\ge8$**，更未处理渐近基与 $\limsup$。因此「把 8 再往上推」不是可规模化的证明路线。
+
+---
+
+### 线索 3 — Nathanson：$\mathbb Z$ 上唯一表示基 — **VERIFIED**（A 级证据，已读全文 PDF）
+
+**准确表述**（Theorem 1）：设 $f(x)$ 满足 $\lim_{x\to\infty}f(x)=\infty$。则存在 $\mathbb Z$ 的加法基 $A$，使
+$$r_A(n)=1\quad\text{对所有 }n\in\mathbb Z,\qquad A(-x,x)\le f(x)\quad\text{对所有充分大的 }x,$$
+其中 $A(-x,x)=|A\cap[-x,x]|$（这里 $r_A$ 是**无序**的，$a\le a'$）。即「任意稀疏」的唯一表示基。
+
+**构造**：$A_1=\{0,1\}$；归纳地 $|A_k|=2k$，$r_{A_k}(n)\le1\ (\forall n)$，$r_{A_k}(n)=1\ (|n|\le k)$。取 $b_k=\min\{|b|:b\notin2A_k\}$，选 $c_k\ge d_k=\max\{|a|:a\in A_k\}$，令 $A_{k+1}=A_k\cup\{b_k+3c_k,\,-3c_k\}$（或整体取相反数），则 $2A_{k+1}$ 是四个互不相交平移之并，故唯一表示性保持；$A=\bigcup_k A_k$。取贪心 $c_k=d_k$ 得 Theorem 2：
+$$\frac{2\log x}{\log5}+2\Bigl(1-\frac{\log3}{\log5}\Bigr)\le A(-x,x)\le \frac{2\log x}{\log3}+2\quad(x\ge1),$$
+即下界约 $(2/\log5)\log x+0.63$。Theorem 3：若 $r_A(n)\le r\ (\forall n)$ 则 $A(-x,x)\le\sqrt{8rx}$（$x\ge r$）。
+
+**书目**：Melvyn B. Nathanson, *Unique representation bases for the integers*, Acta Arithmetica **108** (2003), 1–8；Zbl 1154.11306。
+**出处**：[IMPAN 官方 PDF](https://www.impan.pl/shop/publication/transaction/download/product/83100)（已下载全文逐读）；[arXiv:math/0202137](https://arxiv.org/abs/math/0202137)。
+
+**为什么 $\mathbb N_0$ 限制是本质的**：在 $\mathbb N_0$ 上，奇偶性论证（Erdős–Turán 用复分析证明「$r_A(n)$ 不能最终为常数」，Dirac 1951 给出更简单的证明）表明 $r_A(n)$ 为奇数当且仅当 $n=2a,\,a\in A$；奇数 $n$ 的 $r_A(n)$ 必为偶数，故 $r_A(n)\equiv1$ 在 $\mathbb N_0$ 上不可能对所有大 $n$ 成立。而 $\mathbb Z$ 上归纳步总能找到 $|b_k|$ 很小的未表示整数，正负数成对加入即可。
+
+**这对证明尝试意味着什么**：任何不区分 $\mathbb Z$ 与 $\mathbb N_0$ 的论证（例如只用「$r_A$ 有界」这一抽象条件、或用群平移/环绕技巧）必然失败；必须使用 $\mathbb N_0$ 有最小元、无负数、初始段不可环绕这些半群性质。
+
+---
+
+### 线索 4 — 循环群 $\mathbb Z_m$：Ruzsa 数 $6\le R_m\le288$ — **VERIFIED**（归属需拆分；上界已被改进）
+
+**定义**（Sándor–Yang 2017 原文）：$R_m:=\min\{r:\exists A\subseteq\mathbb Z_m,\ 1\le R_A(n)\le r\ \forall n\in\mathbb Z_m\}$，其中 $R_A$ 为**有序**计数。这是「整个群被覆盖且逐点有界」的量。
+
+- **上界 288 属于 Chen（2008）**：Yong-Gao Chen, *The analogue of Erdős–Turán conjecture in $\mathbb Z_m$*, J. Number Theory **128** (2008), no. 9, 2573–2581. DOI [10.1016/j.jnt.2008.03.005](https://doi.org/10.1016/j.jnt.2008.03.005)；Zbl 1191.11006。结论 $R_m\le288$ 对**所有**正整数 $m$；另有 $R_{2p^2}\le48$（$p$ 素数）；关键引理 $m_1<m_2\le\frac32m_1\Rightarrow R_{m_1}\le6R_{m_2}$。译审明确指出 Ruzsa 早已证明 $R_m=O(1)$，Chen 给出显式常数。
+- **下界 6 属于 Sándor–Yang（2017）**：Csaba Sándor, Quan-Hui Yang, *A lower bound of Ruzsa's number related to the Erdős–Turán conjecture*, Acta Arithmetica **180** (2017), no. 2, 161–169. DOI [10.4064/aa161227-27-4](https://doi.org/10.4064/aa161227-27-4)；Zbl 1425.11023。结论：$R_m\ge6$ 对一切 $m\ge36$；并确定 $m\le35$ 的全部值（Thm 1：$R_m=2\iff m=2,3$；$R_m=3\iff m=4,5,7$；Thm 2：$R_m=4\iff m\in\{6,8,9,10,11,12,13,14,15,19\}$，$R_m=5\iff m\in\{16,17,18,20,21,22,23,24,25,27,28,35\}$；Remark 2：$m\le35$ 时 $R_m\le6$）。所以紧凑说法是：**$m\ge36$ 时 $6\le R_m\le288$**，且 $R_1=1$。
+- **上界已改进（重要更新）**：Yuchen Ding, Lilu Zhao, *A new upper bound on Ruzsa's numbers on the Erdős–Turán conjecture*, International Journal of Number Theory **20** (2024), no. 6, 1515–1523. DOI [10.1142/S179304212450074X](https://doi.org/10.1142/S179304212450074X)（**已读摘要**）：$R_m\le192$ 对所有 $m$。另有 2024 年平均版结果 $\limsup_{m\to\infty}\ell_m\le144$（Cambridge 摘要已读，作者名单未逐字核对，标 UNVERIFIED-CITATION）。
+- **配套结果**：Sándor–Yang (2018), *On some properties of representation functions related to the Erdős–Turán conjecture*, European J. Combin. **71** (2018), 222–228（[机构库摘要](https://real.mtak.hu/85708/) 已读）：若 $A\subseteq G$，$|G|=m$，$R_A(g)\le5\ (\forall g)$，则 $\#\{g:R_A(g)=0\}\ge \frac m4-\sqrt{5m}$（改进 Li–Chen）。
+
+**出处**：[Sándor–Yang 2017 原文 PDF](https://real.mtak.hu/64287/1/CsabaYang20161223.pdf)（A 级，已逐读）；[zbMATH Chen](https://zbmath.org/1191.11006)、[zbMATH Sándor–Yang](https://www.zbmath.org/1425.11023)。
+
+**这对证明尝试意味着什么**：有限循环群版本的猜想去**不成立**——表示函数可以一致有界（$R_m\le192$）。因此「先算 $R_m$ 再令 $m\to\infty$」不能逼近 $\mathbb N_0$ 猜想：$\mathbb Z_m$ 允许环绕，$A+A$ 容易覆盖整个群；$\mathbb N_0$ 必须覆盖**初始段**，二者不可直接过渡（见第 5 节紧致性卡点）。$R_m\ge6$ 只是大 $m$ 下界，与 $\mathbb N_0$ 的 $\ge8$ 是不同命题，不要混用。
+
+---
+
+### 线索 5 — Erdős–Fuchs 型定理 — **PARTIALLY VERIFIED**（核心精神正确；线索给出的 $\limsup-\liminf=\infty$ 公式不成立/无出处）
+
+**准确表述**（Erdős–Fuchs 原文两定理，按 Lev–Sándor 逐字重述 + zbMATH 原评论核对）：记 $f(n)=\#\{(i,j):a_i+a_j=n\}$（有序逐点表示数），$R(n)=\sum_{k\le n}f(k)$（累加表示数）。$A=\{a_1<a_2<\dots\}\subseteq\mathbb N_0$。
+
+- **Theorem A（通常称 Erdős–Fuchs 定理）**：对任意 $c>0$，
+  $$R(n)=cn+o\!\left(n^{1/4}\log^{-1/2}n\right)\quad\text{不可能成立。}$$
+- **Theorem B**：若 $c>0$，或 $c=0$ 且 $a_k<Ck^2$，则
+  $$\limsup_{n\to\infty}\frac1n\sum_{k=0}^{n}\bigl(f(k)-c\bigr)^2>0.$$
+
+**书目**：P. Erdős and W. H. J. Fuchs, *On a problem of additive number theory*, J. London Math. Soc. **31** (1956), 67–73. DOI [10.1112/jlms/s1-31.1.67](https://doi.org/10.1112/jlms/s1-31.1.67)；Zbl 0070.04104。
+**出处**：[zbMATH 原评论](https://zbmath.org/0070.04104)、[EMIS Erdős 文献库](https://www.maths.tcd.ie/EMIS/classics/Erdos/cit/07004104.htm)、[Lev–Sándor 有限群模拟 PDF](https://math.haifa.ac.il/seva/Papers/fef.pdf)（A 级，已读，逐字引用 Theorem A/B）。Montgomery–Vaughan 去掉 $\log$：*On the Erdős–Fuchs theorem*, in *A tribute to Paul Erdős*, Cambridge UP (1990), 331–338, doi:10.1017/CBO9780511983917.025（**仅读到书目**，C 级）。
+
+**逐项判定**：
+1. 「累加表示函数不能过于接近线性」— **VERIFIED**（Theorem A，注意对象是 $R(n)=\sum f(k)$，不是逐点 $f(n)$）。
+2. 「表示函数在均方意义下不能过于接近常数」— **VERIFIED**（Theorem B，结论是正的 limsup 平均平方偏差，不是 $\limsup-\liminf=\infty$）。
+3. 「$r_A(n)$ 不能最终为常数」— **VERIFIED**，但归属是 Erdős–Turán (1941) + Dirac (1951, J. London Math. Soc. 26, 312–313) 的奇偶性论证，不是 Erdős–Fuchs 定理本身。
+4. 「$\limsup_n r_A(n)-\liminf_n r_A(n)=\infty$」— **UNVERIFIED-CITATION**：我未在任何原文/权威评论中读到该式。最接近的已核实结果是 Sándor (2008), *A note on a conjecture of Erdős–Turán*, Integers **8** (2008) A30, Zbl 1210.11017（[PDF](https://www.math.bme.hu/~csandor/Publications/ErdosTuran.pdf)，A 级已读）：若 $\limsup_{n\to\infty}R(n)=A\in\mathbb Z_{>0}$，则
+   $$\liminf_{n\to\infty}R(n)\le A-2\sqrt A+1=(\sqrt A-1)^2,$$
+   即间隙至少 $2\sqrt A-1$，**有限而非无穷**。
+5. 有限群模拟（额外收获）：Lev–Sándor 证明若 $A\subseteq G$ 有限阿贝尔群、$\alpha=|A|/|G|$，则 $\sum_{g\in G}(r_A(g)-c)^2\ge(1-1/|G|)^{-1}\alpha^2(1-\alpha)^2|G|^2$，从而 $\max r_A-\min r_A\ge2(1-1/|G|)^{-1/2}\alpha(1-\alpha)|G|^{1/2}$，本质最优（二次差集、随机子集例子）。
+
+**这对证明尝试意味着什么**：Erdős–Fuchs 只排除「累加量近似线性」与「均方意义下近似常数」，**不排除逐点有界但振荡**的表示函数；Sándor 的结果只允许有限的 $\limsup-\liminf$ 下界。把「Erdős–Fuchs 说明表示函数不能接近常数」直接当成「证明无界」是无效推理。
+
+---
+
+## 3. 障碍清单
+
+### 3.1 已排除的路线
+
+| 路线 | 排除依据 | 排除到什么程度 |
+|---|---|---|
+| 固定阶矩/均值法（$\sum_{n\le N}r_A(n)^k=O(N)$） | Ruzsa 1990 Theorem 2 | 完全排除：存在二阶矩有界的基，均值控制与逐点无界相容 |
+| Erdős–Fuchs「近常数」法 | Erdős–Fuchs 1956 Theorem A/B | 只排除累加线性与均方近常数；不排除有界振荡 |
+| 奇偶性/Dirac 论证 | Erdős–Turán 1941；Dirac 1951 | 只排除「最终恒定」 |
+| 群论/模 $m$ 类比 | Chen 2008 $R_m\le288$；Ding–Zhao 2024 $R_m\le192$ | 完全排除：有限循环群版本有统一有界构造，不能迁移到 $\mathbb N_0$ |
+| $\mathbb Z$ 上的构造与平移技巧 | Nathanson 2003 $r_A\equiv1$ | 完全排除：必须利用 $\mathbb N_0$ 无负数的半群结构 |
+| 小常数穷举（$E(k)$ 有限性） | Borwein–Choi–Chu | 仅排除上界 $\le7$；不能排除任意固定 $K$，且只对覆盖全部 $\mathbb N_0$ 的基、$\sup$ 版本成立 |
+| 正上密度 + Szemerédi 型工具 | （二手，MathOverflow 讨论） | 仅对正上密度集合有效；有趣的情形是零密度基 |
+
+### 3.2 被卡住的量与接口
+
+1. **紧致性接口（最明确的卡点）**：Nathanson/König 引理把「存在一致有界基」归约为「对任意 $N$，存在有限集 $A_N\subseteq[0,N]$ 使 $1\le r_{A_N}(n)\le K$ 对所有 $0\le n\le N$（即覆盖到区间**端点** $N$，等价于 $[0,N]\subseteq A_N+A_N$）」，且 **$K$ 与 $N$ 无关**。⚠ **覆盖必须到 $N$，不能只到 $\max A_N$**：后者是平凡真命题（取固定集 $A_N=\{0,1,2,3\}$ 对一切 $N$，$\max A_N=3$ 恒有界，$r\le2$），无法支撑 König 引理产生任意大层（adversary A6 勘误）。现有构造均不满足真正接口：Ruzsa 的有限块只覆盖**平移区间** $[2p^2,4p^2]$；$\mathbb Z_m$ 构造靠**环绕**；BCC 只给出「每个整数被覆盖且 $\sup\le7$」，既非任意长初始段、也非统一 $K$ 的族。这就是目前最实质的障碍（来源：erdosproblems #28 Current assessment；精确表述见 `proof_attempts.md` D1）。
+2. **$\limsup r_A(n)$ 的已知最好下界**：$\ge8$（BCC，基 + $\sup$ 版本；$\limsup$/渐近基版本为二手转述）。再往上推需要新的穷举思想。
+3. **有界情形的振幅**：若 $\limsup R_A(n)=K<\infty$，则 $\liminf R_A(n)\le(\sqrt K-1)^2$（Sándor 2008）。这个间隙是有限量，离「$\limsup=\infty$」很远。
+4. **Ruzsa 数**：$6\le R_m\le192$（$m\ge36$），$m\le35$ 精确值已知；上界从 288→192 仅缓慢改进，无法趋近 1。
+5. **Erdős–Fuchs 误差项**：$n^{1/4}\log^{-1/2}n$（1956），Montgomery–Vaughan 去掉 $\log$（书目级证据）。这是该类解析方法目前的最优精度。
+
+### 3.3 已知最优常量（可直接引用）
+
+- $8$：基的最大表示数下界（Borwein–Choi–Chu 2006），计算穷举 $|E(7)|=1\,268\,361\,281\,038$。
+- $6$：先前下界（Grekos–Haddad–Helou–Pihko 2003）；也是 $R_m$（$m\ge36$）的下界（Sándor–Yang 2017）。
+- $288\to192$：$R_m$ 上界（Chen 2008 → Ding–Zhao 2024）。
+- $18$ / $288$：Ruzsa 1990 在 $\mathbb Z_p^2$ / 整数有限块中的表示数上界。
+- $2/\log5\approx1.243$：Nathanson 唯一表示基可达到的 $\log x$ 计数系数；上界 $\sqrt{8rx}$。
+- $1/4$：Erdős–Fuchs 误差项指数。
+
+### 3.4 未解决/不可声称的内容
+
+- 猜想本身仍为 OPEN（erdosproblems #28, 2026-09-04 访问）。
+- 未读原文、不得作为硬证据的项目：Borwein–Choi–Chu 原文逐字文本（字体编码问题）；Ruzsa 1990 Springer 原文；Chen 2008 原文全文；Montgomery–Vaughan 1990 章节正文；Sándor–Yang 2018 原文全文；$\limsup-\liminf=\infty$ 公式（无出处）。
+- 本报告未验证任何新证明，也未声称任何部分解决。

@@ -1,0 +1,19 @@
+ErdosTuran/AdditiveBasis.lean:85:4: error: unsolved goals
+case neg
+A : Set ℕ
+n : ℕ
+S : Finset ℕ := {a ∈ Finset.range (n + 1) | a ∈ A ∧ n - a ∈ A}
+T : Finset ℕ := {a ∈ Finset.range (n + 1) | a ∈ A ∧ n - a ∈ A ∧ a ≤ n - a}
+f : ℕ → ℕ × Bool := fun a => if a ≤ n - a then (a, false) else (n - a, true)
+U : Finset (ℕ × Bool) := T.product Finset.univ
+a : ℕ
+harange : a ∈ Finset.range (n + 1)
+haA : a ∈ A
+hnaA : n - a ∈ A
+ha_le_n : a ≤ n
+hle : ¬a ≤ n - a
+hsub : n - (n - a) = a
+hna_le : n - a ≤ n - (n - a)
+hna_range : n - a ∈ Finset.range (n + 1)
+⊢ n ≤ a + a
+ErdosTuran/AdditiveBasis.lean:135:8: warning: declaration uses `sorry`

@@ -1,0 +1,26 @@
+[package]
+name = "et_experiments"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "et_experiments"
+path = "src/lib.rs"
+
+[[bin]]
+name = "e1"
+path = "src/bin/e1.rs"
+
+[[bin]]
+name = "e2"
+path = "src/bin/e2.rs"
+
+[[bin]]
+name = "e3"
+path = "src/bin/e3.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
