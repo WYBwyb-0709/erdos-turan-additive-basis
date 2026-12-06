@@ -1,0 +1,2 @@
+{"experiment": "E1_local_search", "N": 55, "M": 2, "seed": 7, "steps": 8000000, "sat": true, "final_E": 0, "violations": 0, "max_r": 2, "time_sec": 2.99, "witness_A": [0, 1, 2, 4, 5, 7, 11, 16, 19, 24, 32, 40, 45, 53, 55]}
+{"experiment": "E1_local_search", "N": 250, "M": 3, "seed": 7, "steps": 15000000, "sat": false, "final_E": 4, "violations": 4, "max_r": 4, "time_sec": 50.34, "witness_A": null}

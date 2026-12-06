@@ -1,0 +1,9 @@
+  step=200000 E=17 best=3 T=1.347 t=0.4s
+  step=400000 E=15 best=3 T=1.209 t=0.8s
+  step=600000 E=9 best=2 T=1.085 t=1.2s
+  step=800000 E=9 best=2 T=0.974 t=1.6s
+  step=1000000 E=11 best=2 T=0.874 t=2.0s
+  step=1200000 E=8 best=2 T=0.785 t=2.4s
+  step=1400000 E=9 best=1 T=0.705 t=2.7s
+{"experiment": "E1_local_search", "N": 55, "M": 2, "seed": 7, "steps": 8000000, "sat": true, "final_E": 0, "violations": 0, "max_r": 2, "time_sec": 2.99, "witness_A": [0, 1, 2, 4, 5, 7, 11, 16, 19, 24, 32, 40, 45, 53, 55]}
+WITNESS VERIFIED: covers [0,55], max r=2

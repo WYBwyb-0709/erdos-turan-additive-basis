@@ -1,0 +1,16 @@
+  step=200000 E=41 best=27 T=1.125 t=2.3s
+  step=400000 E=27 best=21 T=0.843 t=4.3s
+  step=600000 E=35 best=15 T=0.633 t=6.5s
+  step=800000 E=19 best=12 T=0.474 t=8.5s
+  step=1000000 E=10 best=10 T=0.356 t=10.5s
+  step=1200000 E=11 best=10 T=0.267 t=12.4s
+  step=1400000 E=10 best=10 T=0.200 t=14.3s
+  step=1600000 E=10 best=10 T=0.150 t=15.0s
+  step=1800000 E=10 best=10 T=0.112 t=15.8s
+  step=2000000 E=10 best=10 T=0.084 t=16.5s
+  step=2200000 E=10 best=10 T=0.063 t=17.3s
+  step=2400000 E=10 best=10 T=0.047 t=18.1s
+  step=2600000 E=10 best=10 T=0.036 t=18.8s
+  step=2800000 E=10 best=10 T=0.027 t=19.6s
+  step=3000000 E=10 best=10 T=0.020 t=20.4s
+{"experiment": "E1_local_search", "N": 310, "M": 3, "seed": 1, "steps": 3000000, "sat": false, "final_E": 10, "violations": 10, "max_r": 4, "time_sec": 20.36, "witness_A": null}

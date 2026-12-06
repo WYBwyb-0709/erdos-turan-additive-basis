@@ -47,6 +47,19 @@ ErdosTuran/AdditiveBasis.lean:431:8: warning: declaration uses `sorry`
   13. `repCountOrdered_odd_even`（**Erdős–Turán 奇偶性定理**：奇数 n 时 R=2r 为偶数）
 - 主定理 1 个（**sorry，猜想本身**）：`erdos_turan_additive_basis`
 
+## 第六轮：ρ 单调性形式化（`Rho.lean` 扩至 182 行，`CheckRho.lean`，零 sorry）
+
+在第五轮 `Rho.lean` 基础上新增 3 条真证声明（Grekos et al. 2003 Lemma 1.2）：
+
+- `repCountOrdered_congr_on`：两集合在 [0,n] 成员资格一致 ⇒ 有序表示数相等。
+- `goodFinsetOrd_restrict`：A 覆盖 [0,N₂] 且 r≤K ⇒ A∩[0,N₁] 覆盖 [0,N₁] 且 r≤K（N₁≤N₂）。
+- `rhoVal_mono`：N₁≤N₂ ⇒ rhoVal(N₁)≤rhoVal(N₂)。
+
+编译迭代（`build_rho_mono_attempt{1,2}.log`）：第 1 次 3 处错误——Prop 相等需 `propext`、
+`rwa` 的 assumption 阶段过早（改 `rw` + 显式 `exact`）；第 2 次通过。
+`CheckRho.lean` 3 项 `#eval` 全 true（首次因 `Set` 成员不可计算 / `rhoVal` 为 `Nat.find`
+报错，改用可计算 `repCountOrderedFin` 后通过）。全量 `lake build` 通过，**30 条真证声明 + 1 sorry**。
+
 ## 第五轮：ρ 函数形式化（`ErdosTuran/Rho.lean`，127 行，零 sorry）
 
 新增文件对接 Grekos–Haddad–Helou–Pihko (2003) 的 ρ 函数（`literature.md` §3.6）。

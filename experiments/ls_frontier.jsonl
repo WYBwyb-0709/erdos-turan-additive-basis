@@ -1,0 +1,6 @@
+{"experiment": "E1_local_search", "N": 300, "M": 3, "seed": 2, "steps": 3000000, "sat": false, "final_E": 8, "violations": 8, "max_r": 4, "time_sec": 14.2, "witness_A": null}
+{"experiment": "E1_local_search", "N": 300, "M": 3, "seed": 1, "steps": 3000000, "sat": false, "final_E": 9, "violations": 9, "max_r": 4, "time_sec": 14.3, "witness_A": null}
+{"experiment": "E1_local_search", "N": 290, "M": 3, "seed": 1, "steps": 3000000, "sat": false, "final_E": 8, "violations": 8, "max_r": 4, "time_sec": 14.88, "witness_A": null}
+{"experiment": "E1_local_search", "N": 320, "M": 3, "seed": 1, "steps": 3000000, "sat": false, "final_E": 10, "violations": 10, "max_r": 4, "time_sec": 15.29, "witness_A": null}
+{"experiment": "E1_local_search", "N": 290, "M": 3, "seed": 2, "steps": 3000000, "sat": false, "final_E": 5, "violations": 4, "max_r": 5, "time_sec": 18.68, "witness_A": null}
+{"experiment": "E1_local_search", "N": 310, "M": 3, "seed": 1, "steps": 3000000, "sat": false, "final_E": 10, "violations": 10, "max_r": 4, "time_sec": 20.36, "witness_A": null}

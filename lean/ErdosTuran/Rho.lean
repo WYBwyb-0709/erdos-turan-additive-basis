@@ -21,6 +21,32 @@ D1 归约（`Koenig.lean`）的等价关系，把猜想重述为"ρ 无界"。
 
 namespace ErdosTuran
 
+/-- 有序表示数的一致性：若两集合在 [0,n] 上成员资格一致，则 repCountOrdered 相同。
+    因为表示 n 的 a 满足 a ≤ n 且 n-a ≤ n，只用到 [0,n] 内的信息。 -/
+lemma repCountOrdered_congr_on {A B : Set ℕ} {n : ℕ}
+    (h : ∀ a ≤ n, (a ∈ A) = (a ∈ B)) : repCountOrdered A n = repCountOrdered B n := by
+  unfold repCountOrdered
+  congr 1
+  ext a
+  simp only [Finset.mem_filter, Finset.mem_range]
+  constructor
+  · rintro ⟨har, haA, hnaA⟩
+    have ha_le_n : a ≤ n := Nat.lt_succ_iff.mp har
+    have hna_le_n : n - a ≤ n := Nat.sub_le _ _
+    refine ⟨har, ?_, ?_⟩
+    · rw [← h a ha_le_n]
+      exact haA
+    · rw [← h (n - a) hna_le_n]
+      exact hnaA
+  · rintro ⟨har, haB, hnaB⟩
+    have ha_le_n : a ≤ n := Nat.lt_succ_iff.mp har
+    have hna_le_n : n - a ≤ n := Nat.sub_le _ _
+    refine ⟨har, ?_, ?_⟩
+    · rw [h a ha_le_n]
+      exact haB
+    · rw [h (n - a) hna_le_n]
+      exact hnaB
+
 /-- 有序版 GoodFinset（对应 ρ 的定义）：A⊆[0,N] 覆盖 [0,N] 且有序表示数 ≤ K。 -/
 def GoodFinsetOrd (K : ℕ) (N : ℕ) (A : Finset ℕ) : Prop :=
   (∀ a ∈ A, a ≤ N) ∧
@@ -59,6 +85,35 @@ lemma rhoVal_spec (N : ℕ) : ∃ A : Finset ℕ, GoodFinsetOrd (rhoVal N) N A :
 /-- ρ 的最小性：若 GoodFinsetOrd K N A 成立，则 rhoVal N ≤ K。 -/
 lemma rhoVal_le {N K : ℕ} {A : Finset ℕ} (h : GoodFinsetOrd K N A) : rhoVal N ≤ K := by
   simpa [rhoVal] using (Nat.find_min' (exists_goodFinsetOrd N) (m := K) ⟨A, h⟩)
+
+/-- 截断封闭性：若 A 覆盖 [0,N₂] 且表示数 ≤ K，则 A∩[0,N₁] 覆盖 [0,N₁] 且表示数 ≤ K
+    （对 N₁ ≤ N₂）。原因：表示 n ≤ N₁ 的两个加数都 ≤ n ≤ N₁，故截断不影响。 -/
+lemma goodFinsetOrd_restrict {K N₁ N₂ : ℕ} {A : Finset ℕ} (hN : N₁ ≤ N₂)
+    (hA : GoodFinsetOrd K N₂ A) :
+    GoodFinsetOrd K N₁ (A.filter (fun a => a ≤ N₁)) := by
+  constructor
+  · intro a ha
+    exact (Finset.mem_filter.mp ha).2
+  · intro n hn
+    have hcongr : ∀ a ≤ n, (a ∈ (↑(A.filter (fun a => a ≤ N₁)) : Set ℕ)) = (a ∈ (↑A : Set ℕ)) := by
+      intro a ha_le_n
+      apply propext
+      constructor
+      · intro ha
+        exact (Finset.mem_filter.mp ha).1
+      · intro ha
+        exact Finset.mem_filter.mpr ⟨ha, le_trans ha_le_n hn⟩
+    have hrep := repCountOrdered_congr_on hcongr (n := n)
+    constructor
+    · rw [hrep]
+      exact (hA.2 n (le_trans hn hN)).1
+    · rw [hrep]
+      exact (hA.2 n (le_trans hn hN)).2
+
+/-- ρ 单调性（Grekos et al. 2003 Lemma 1.2）：N₁ ≤ N₂ ⇒ rhoVal N₁ ≤ rhoVal N₂。 -/
+lemma rhoVal_mono {N₁ N₂ : ℕ} (hN : N₁ ≤ N₂) : rhoVal N₁ ≤ rhoVal N₂ := by
+  rcases rhoVal_spec N₂ with ⟨A, hA⟩
+  exact rhoVal_le (goodFinsetOrd_restrict hN hA)
 
 /-- 桥接（无序→有序）：GoodFinset M N A ⇒ GoodFinsetOrd (2*M) N A。 -/
 lemma goodFinset_to_ord {M N : ℕ} {A : Finset ℕ} (h : GoodFinset M N A) :
