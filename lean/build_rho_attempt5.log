@@ -1,0 +1,23 @@
+⚠ [18250/18255] Replayed ErdosTuran.AdditiveBasis
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ErdosTuran/AdditiveBasis.lean:431:8: declaration uses `sorry`
+⚠ [18251/18255] Ran ErdosTuran.AdditiveBasis:irArts
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18252/18255] Replayed ErdosTuran.Koenig
+warning: ErdosTuran/Koenig.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18253/18255] Ran ErdosTuran.Koenig:irArts
+warning: ErdosTuran/Koenig.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✖ [18254/18255] Building ErdosTuran.Rho (47s)
+warning: ErdosTuran/Rho.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/workspace/REPORT/lean/.lake/packages/Cli/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/batteries/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/Qq/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/aesop/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/plausible/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/mathlib/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/build/lib/lean /workspace/.cache/lean4/lean-4.36.0-linux/bin/lean /workspace/REPORT/lean/ErdosTuran/Rho.lean -o /workspace/REPORT/lean/.lake/build/lib/lean/ErdosTuran/Rho.olean -i /workspace/REPORT/lean/.lake/build/lib/lean/ErdosTuran/Rho.ilean -c /workspace/REPORT/lean/.lake/build/ir/ErdosTuran/Rho.c --setup /workspace/REPORT/lean/.lake/build/ir/ErdosTuran/Rho.setup.json --json
+error: ErdosTuran/Rho.lean:44:22: synthesized type class instance is not definitionally equal to expression inferred by typing rules, synthesized
+  fun a =>
+    @instDecidableAnd (a ∈ ↑(Finset.range (N + 1))) (n - a ∈ ↑(Finset.range (N + 1)))
+      (Finset.decidableMem' a (Finset.range (N + 1))) (Finset.decidableMem' (n - a) (Finset.range (N + 1)))
+inferred
+  fun a =>
+    @instDecidableAnd (a ∈ ↑(Finset.range (N + 1))) (n - a ∈ ↑(Finset.range (N + 1)))
+      (propDecidable (a ∈ ↑(Finset.range (N + 1)))) (propDecidable (n - a ∈ ↑(Finset.range (N + 1))))
+Some required targets logged failures:
+- ErdosTuran.Rho
+error: build failed

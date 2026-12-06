@@ -47,6 +47,22 @@ ErdosTuran/AdditiveBasis.lean:431:8: warning: declaration uses `sorry`
   13. `repCountOrdered_odd_even`（**Erdős–Turán 奇偶性定理**：奇数 n 时 R=2r 为偶数）
 - 主定理 1 个（**sorry，猜想本身**）：`erdos_turan_additive_basis`
 
+## 第五轮：ρ 函数形式化（`ErdosTuran/Rho.lean`，127 行，零 sorry）
+
+新增文件对接 Grekos–Haddad–Helou–Pihko (2003) 的 ρ 函数（`literature.md` §3.6）。
+真证声明 8 条：`exists_goodFinsetOrd`、`rhoVal_spec`、`rhoVal_le`、
+`goodFinset_to_ord`、`goodFinsetOrd_to_unord`、`rhoVal_le_two_mul_of_good`、
+`good_of_rhoVal_le`、`conjecture_iff_rho_unbounded`（猜想 ⟺ ρ 无界）。
+
+编译迭代留痕（Rho）：
+| 轮次 | 结果 | 主要问题 | 修复 |
+|---|---|---|---|
+| attempt1 | error | `Nat.find_spec`/`find_min'` 参数形态；有序→无序的 `1≤r` 方向 | `simpa [rhoVal]`；用 R≤2r + omega 证 `1≤R⇒1≤r` |
+| attempt2-5 | error | `calc`/`change` 的集合强制转换；`card_filter_le` 的 decidable 实例不匹配 | 用 `card_le_card` + `simp only [Finset.mem_filter] at ha` |
+| final | **通过** | 仅 import Mathlib 的 module 提示（非错误） | — |
+
+Lean 三文件合计 **27 条真证声明 + 1 个 sorry（主定理）**。
+
 ## 第四轮：D1 归约的完整形式化（`ErdosTuran/Koenig.lean`，226 行，零 sorry）
 
 新增 `[[lean_lib]] name = "ErdosTuran"` 到 lakefile 以支持模块互相 import。

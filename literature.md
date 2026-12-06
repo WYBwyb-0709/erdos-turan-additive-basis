@@ -169,3 +169,32 @@ $$\frac{2\log x}{\log5}+2\Bigl(1-\frac{\log3}{\log5}\Bigr)\le A(-x,x)\le \frac{2
   不涉及无界性判定，标 `UNVERIFIED-CITATION / 侧面证据`。
 - 检索确认：2024 年后正式收录的仍只有 Ding–Zhao（差基）、Fang（Ruzsa 数上界）等**部分结果**，
   无任何被接受的"证明"。猜想状态未变。
+
+### 3.6 新增线索 6 — Grekos–Haddad–Helou–Pihko (2003) 的 ρ/τ/σ 函数（第五轮，已读原文节选）
+
+**来源**：G. Grekos, L. Haddad, C. Helou, J. Pihko, *On the Erdős–Turán conjecture*,
+J. Number Theory（ScienceDirect S0022314X03001082，2003）。DOI 见该 PII。
+**这是与本项目 D1 有限归约直接对应的经典文献，此前遗漏，本轮补入。**
+
+- 记 $P[x]=P\cap[0,x]$，$P$ 是 $[0,x]$ 的基若 $[0,x]\subseteq P+P$（即我们 `GoodFinset` 的覆盖前提）。
+  用**有序**表示数 $r(P,n)=\#\{(p,q)\in P^2:p+q=n\}$。定义
+  $\rho(P,x)=\max_{n\le x}r(P,n)$，$\rho(x)=\min\{\rho(P,x):P\in B(x)\}$。
+- **原文 6.4 的数值表**（用 Maple 穷举，注意其 ρ 为有序计数）：
+  $\rho(0)=1$；$\rho(x)=2$ for $1\le x\le5$；$=3$ for $6\le x\le12$；
+  $=4$ for $13\le x\le55$；$=5$ for $56\le x\le69$；**$=6$ for $70\le x\le233$**。
+  原文 6.10："已知 ρ 的断点是 x=1,6,13,56,70"；并明确 6.8 注记："给出最大值的 x 上界**不一定是**该函数取该值的最大 x"（即 233 只是其计算终点，非证明的断点）。
+- **等价性**：原文 §2 证明 (ET) ⟺ $\lim\rho(x)=\infty$；且 $\Lambda:=\inf_{B\in B(\mathbb N)}s(B)$（ET-lub）
+  满足 $\Lambda\ge\lim\rho(x)$。这与我们 Lean 中 `conjecture_iff_finite_threshold` 是**同一归约的有序计数版本**，
+  原文用 König 型紧致性，我们用 `exists_seq_forall_proj_of_forall_finite`。
+- **对应到本项目**：我们的无序 $r\le3$ ⟺ 有序 $R\le6$（由 `ordered_add_diag_eq_two_mul`，
+  $R=2r-\mathrm{diag}\le2r\le6$；反方向 $R\le6\Rightarrow r\le R\le6$ 但需 $\rho\le6$ 精确值）。
+  故我们的 E1 M=3 可行性上界即为 $\rho(N)\le6$ 的下界证据。
+- **本项目的新贡献（第五轮，2026-12-06）**：用三个独立 SAT 求解器
+  （Cadical195 / Glucose4 / Cadical153）从零判定并给出见证，把 $\rho\le6$（有序）/ M=3（无序）
+  的已知前沿从文献记录的 **x=233 推进到 N=265**：
+  - N=255（Cadical195, 222.6s）、N=260（Glucose4, 183.4s）、N=265（Cadical153, 580.1s）均 SAT，
+    见证经独立 Python 复核覆盖 [0,N]、max 无序 r=3、max 有序 R=6（见 `experiments/SAT_E1.md`）。
+  - **诚实标注**：这是**增量式计算进展（文献数据的延伸），非理论突破，也不证明/证伪猜想**。
+    原文 6.8 已声明 233 非证明断点，故"推进前沿"不等于"推翻文献"。N=270/275/280 正在判定中。
+  - 意义：为 D1 归约中的阈值函数 $N(M)$ 提供具体数据点（$N(1){+}1=6,\ N(2){+}1=56,\ N(3){+}1\ge266$），
+    与文献 ρ 断点 $\{1,6,13,56,70,\ldots\}$ 对齐。

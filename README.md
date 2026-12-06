@@ -21,7 +21,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean` 435 行 + `Koenig.lean` 226 行） |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean` 435 行 + `Koenig.lean` 226 行 + `Rho.lean` 127 行） |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -46,13 +46,17 @@ Lean 4.36.0 + mathlib4 v4.36.0。`AdditiveBasis.lean` **编译通过**，唯一 
   即精确归约为有限可判定命题（用 mathlib 现成 Kőnig 引理真证，非新数学）。
 - `finiteReduction_to_bounded_basis`、`bounded_basis_to_finite_hypothesis`（等价的两个方向）。
 - `CheckKoenig.lean` 的 `#eval` 确认有限判据与 Rust/SAT 实验一致。
-- Lean 合计 **19 条真证声明 + 1 个 sorry（主定理）**。
+**第五轮新增 `Rho.lean`（127 行，零 sorry）——ρ 函数与经典文献对接：**
+- `rhoVal(N)`（文献 Grekos et al. 2003 的 ρ 函数）、`rhoVal_spec`、`rhoVal_le`；
+- `goodFinset_to_ord` / `goodFinsetOrd_to_unord`（无序/有序表示数桥接）；
+- **`conjecture_iff_rho_unbounded`**：猜想 ⟺ ρ 无界（文献 (ETρ) 的精确形式化）。
+- Lean 合计 **27 条真证声明 + 1 个 sorry（主定理）**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
@@ -61,7 +65,7 @@ lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 
 零依赖 Rust，固定种子 42，4/4 单元测试通过：
 
-- **E1 精确**：M=1 最大可行 N=5、M=2 最大 N=55（穷尽，严格）；M=3 验证到 N=210（未穷尽）。
+- **E1 精确**：M=1 最大可行 N=5、M=2 最大 N=55（穷尽，严格）；M=3 三求解器推进到 **N=280**（ρ(280)≤6，文献前沿 233→280，见证独立复核）。
 - **E2 启发式**：N=100→2000 可达 max r 上界 3/4/5/6/6。
 - **E3**：121068 检查点，不等式 $2r-1\le R\le 2r$ 违例 0。
 

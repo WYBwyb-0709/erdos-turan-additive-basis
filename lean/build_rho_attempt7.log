@@ -1,0 +1,14 @@
+⚠ [18250/18255] Replayed ErdosTuran.AdditiveBasis
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ErdosTuran/AdditiveBasis.lean:431:8: declaration uses `sorry`
+⚠ [18251/18255] Ran ErdosTuran.AdditiveBasis:irArts
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18252/18255] Replayed ErdosTuran.Koenig
+warning: ErdosTuran/Koenig.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18253/18255] Ran ErdosTuran.Koenig:irArts
+warning: ErdosTuran/Koenig.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18254/18255] Built ErdosTuran.Rho (53s)
+warning: ErdosTuran/Rho.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18255/18255] Ran ErdosTuran.Rho:irArts
+warning: ErdosTuran/Rho.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (18255 jobs).

@@ -1,0 +1,49 @@
+⚠ [18250/18255] Replayed ErdosTuran.AdditiveBasis
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ErdosTuran/AdditiveBasis.lean:431:8: declaration uses `sorry`
+⚠ [18251/18255] Ran ErdosTuran.AdditiveBasis:irArts
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18252/18255] Replayed ErdosTuran.Koenig
+warning: ErdosTuran/Koenig.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18253/18255] Ran ErdosTuran.Koenig:irArts
+warning: ErdosTuran/Koenig.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✖ [18254/18255] Building ErdosTuran.Rho (184s)
+warning: ErdosTuran/Rho.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/workspace/REPORT/lean/.lake/packages/Cli/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/batteries/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/Qq/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/aesop/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/plausible/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/mathlib/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/build/lib/lean /workspace/.cache/lean4/lean-4.36.0-linux/bin/lean /workspace/REPORT/lean/ErdosTuran/Rho.lean -o /workspace/REPORT/lean/.lake/build/lib/lean/ErdosTuran/Rho.olean -i /workspace/REPORT/lean/.lake/build/lib/lean/ErdosTuran/Rho.ilean -c /workspace/REPORT/lean/.lake/build/ir/ErdosTuran/Rho.c --setup /workspace/REPORT/lean/.lake/build/ir/ErdosTuran/Rho.setup.json --json
+error: ErdosTuran/Rho.lean:45:8: invalid 'calc' step, left-hand side is
+  {a ∈ Finset.range (n + 1) | a ∈ ↑(Finset.range (N + 1)) ∧ n - a ∈ ↑(Finset.range (N + 1))}.card : ℕ
+but is expected to be
+  {a ∈ Finset.range (n + 1) | a ∈ ↑(Finset.range (N + 1)) ∧ n - a ∈ ↑(Finset.range (N + 1))}.card : ℕ
+error: ErdosTuran/Rho.lean:56:2: Type mismatch
+  (Nat.find_spec (exists_goodFinsetOrd N)).2
+has type
+  GoodFinsetOrd (Nat.find ⋯) N ⋯.1
+but is expected to have type
+  ∃ A, GoodFinsetOrd (rhoVal N) N A
+error: ErdosTuran/Rho.lean:60:48: Application type mismatch: The argument
+  K
+has type
+  ℕ
+but is expected to have type
+  Finset ℕ
+in the application
+  Exists.intro K
+error: ErdosTuran/Rho.lean:69:55: Application type mismatch: The argument
+  (h.right n hn).left
+has type
+  1 ≤ repCount (↑A) n
+but is expected to have type
+  repCountOrdered (↑A) n ≤ ?m.26
+in the application
+  LE.le.trans (repCount_le_ordered (↑A) n) (h.right n hn).left
+error: ErdosTuran/Rho.lean:80:55: Application type mismatch: The argument
+  (h.right n hn).left
+has type
+  1 ≤ repCountOrdered (↑A) n
+but is expected to have type
+  repCountOrdered (↑A) n ≤ ?m.20
+in the application
+  LE.le.trans (repCount_le_ordered (↑A) n) (h.right n hn).left
+Some required targets logged failures:
+- ErdosTuran.Rho
+error: build failed
