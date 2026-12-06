@@ -214,3 +214,27 @@ J. Number Theory（ScienceDirect S0022314X03001082，2003）。DOI 见该 PII。
 **意义与边界**：这是论文 Theorem 5.7 递归上界 ρ(xy+x+y)≤α(x)ρ(y)（进而 ρ(3x+2)≤2ρ(x)）的基石，
 该上界解释了 ρ 的断点结构（文献 §6 用它在 x=233 后继续推进）。** Lemma 5.4 是文献已知结果，
 本工作为独立形式化，非新数学；Theorem 5.7 本身尚未形式化，不证明/证伪猜想。**
+（注：这是第七轮时点的记录；Theorem 5.7 已于第八轮形式化，见下节 §3.8。）
+
+### 3.8 第八轮：Theorem 5.7 递归上界的机器检验（2026-12-06）
+
+在 Lemma 5.4 之上独立形式化论文 §5 的 Theorem 5.7（ρ 版本）与 Remark 5.10（`lean/ErdosTuran/Theorem57.lean`，
+零 sorry，12 条真证声明）。已核对论文原文（JNT 102(2) 2003, pp. 339–352；erdosproblems.ai 逐条卡片）：
+
+- **α 函数**（原文 §3.6）：α(P,x)=max_{n≤x}(r(P,n)+r(P,n+x+1))，α(x)=min_{P∈B(x)} α(P,x)。
+  原文 3.6 指出 α(·,x) 对 P 单调递增、α(x) 对 x 非单调；本工作形式化 αOf/alphaVal。
+- **Lemma 5.5(1)**（原文 p.347）：ρ(C,z)≤α(A,d−1)ρ(B,⌊z/d⌋)，C=A+d*B, d>max A。
+  形式化为 `rhoOf_mixRadix_le`：q=n/d=0 分支用 `repPairs_mixRadix_q0`，q≥1 分支用 Lemma 5.4
+  + 乘法单调性，得 r(C,n)≤(r(A,e)+r(A,d+e))ρ(B,y)，再对 e≤d−1 取 max = α(A,d−1)。
+- **Lemma 5.6(1)**（原文 p.348）：A∈B(x), B∈B(y), d=x+1 ⇒ C∈B(xy+x+y)。形式化为 `isBasis_mixRadix`：
+  元素 c=a+db≤x+(x+1)y=z；覆盖 n=dq+e≤z 时 q≤y, e≤x，由 r(A,e)≥1,r(B,q)≥1 得 r(C,n)≥1。
+- **Theorem 5.7(1)**（原文 p.348）：`rhoVal(xy+x+y) ≤ alphaVal x · rhoVal y`。取 α、ρ 的极小见证 A、B，
+  组装 C，用 `rhoVal_le_rhoOf` 与 Lemma 5.5/5.6 得证。
+- **Remark 5.10（a=3）**（原文 p.348）：由 α(2)=2（P={0,1} 见证）与 Theorem 5.7 取 x=2 得
+  `rhoVal(3x+2) ≤ 2·rhoVal x`，形式化为 `rho_three_mul_two`。
+
+**意义与边界**：Theorem 5.7 把 ρ 的断点结构变为可递推的上界（原文 §6 用它在 x=233 后继续推进），
+是 ρ 增长的关键结构定理。**诚实标注：Theorem 5.7 与 Remark 5.10 均为文献已知结果，本工作为独立形式化，
+非新数学，不证明/证伪猜想。** Theorem 5.7(2) 的 τ 版本依赖 s(P)=sup_n r(P,n)（无限集上确界，ℕ∞ 值），
+超出当前有限集框架，**未形式化，诚实标注为下一步**。`CheckTheorem57.lean` 8 项 `#eval` 全 true；
+`lake build ErdosTuran.Theorem57` 通过（零 sorry）。

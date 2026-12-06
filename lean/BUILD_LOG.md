@@ -57,7 +57,7 @@ ErdosTuran/AdditiveBasis.lean:431:8: warning: declaration uses `sorry`
 编译迭代（`lake env lean` 快速路径，约 25 轮）：主要是 Finset membership 展开（Quot.lift 问题，
 改用 `mem_repPairsSet`/`mem_mixRadix` 刻画引理）、Nat 乘法交换的 omega 处理（用 `rw [Nat.mul_comm]`
 + `Nat.le_add_left`/`Nat.lt_add_of_pos_left`）、card_bij' 的正逆映射对齐。
-`CheckMixRadix.lean` 7 项 `#eval` 全 true。全量 `lake build` 通过，**39 条真证声明 + 1 sorry**。
+`CheckMixRadix.lean` 7 项 `#eval` 全 true。全量 `lake build` 通过，**39 条真证声明 + 1 sorry**（第七轮时点；第八轮后累计 51 条，见文末）。
 
 ## 第六轮：ρ 单调性形式化（`Rho.lean` 扩至 182 行，`CheckRho.lean`，零 sorry）
 
@@ -157,3 +157,25 @@ repCount(∅, 0) = 0            repCount({1}, 0) = 0
 - 无序/有序两种表示函数分别定义，证明有界性等价，声明猜想用无序版本。
 - 渐近基/基分别定义；有限改动归约思路写入 `proof_attempts.md` D5。
 - 与 DeepMind `formal-conjectures` 的 `erdos_28` 是**独立形式化**：对方用 `limsup (sumRep A n : ℕ∞) = ⊤` 陈述，本文件用 `¬ IsBounded A` 陈述，定义方式（Finset filter）亦不同；两者均为 sorry 陈述，无证明。
+
+## 第八轮：Theorem57.lean（2026-12-06）
+
+文件 `ErdosTuran/Theorem57.lean`（约 250 行，零 sorry，12 条真证声明），
+在 MixRadix（Lemma 5.4）之上形式化 Grekos et al. 2003 Theorem 5.7 的 ρ 版本。
+
+编译方式：`lake env lean ErdosTuran/Theorem57.lean`（快速迭代）+ `lake build ErdosTuran.Theorem57`（生成 olean）。
+两者均通过；`lake build` 仅警告 AdditiveBasis 主定理的 1 个预期 sorry。
+
+编译迭代（约 4 轮 `lake env lean`）：
+| 轮次 | 结果 | 问题 | 修正 |
+|---|---|---|---|
+| 1 | error | `mem_repPairsSet` 在展开的 filter 上 rw 失败；branch1_card 的 repPairs 未展开对不上；`div_add_mod` 方向反；`alphaOf_spec` 给和式而非单项；`hceq: a+d*b=c` 的乘法 omega 不解；`Nat.add_le_add_left` 缺参 | `rw [mem_repPairsSet]` 前不 unfold；calc 重写 q0 特例；对称式直接用；`le_trans (Nat.le_add_right _ _) h`；`rw [hd] at h1` 后 nlinarith；`le_trans ... (Nat.le_add_right _ _)` |
+| 2 | error | 该版本 `Nat.div_add_mod` 已是 `d*(n/d)+n%d=n`；`rw [hd,hz] at h1 ⊢` 在目标找不到 d；hn_lt 的 z 未替换 | 直接用 `.symm`；分开 `rw [hd] at h1` 与 `rw [hz]`（或 nlinarith [hn_le_z, hz]） |
+| 3 | error | rhoOf/alphaOf 标 noncomputable 致 native_decide 失败 | 去掉显式 `noncomputable`（改 `def`） |
+| final | **通过** | — | — |
+
+数值验证 `CheckTheorem57.lean` 8 项全 true（α({0,1},2)=2、ρ({0,1},5)=2、5 个基判据、3 个链判据）。
+因 import 链传递依赖主定理 sorry，rhoOf/alphaOf 的值与链判据用 `#eval!` 强制求值；
+基判据用本地可计算 `checkBasisFin`（展开 Finset/Nat 结构，避免 Classical Decidable 传播）普通 `#eval`。
+
+累计：51 条真证声明 + 1 个 sorry（主定理），分布 6 个形式化文件 + 4 个验证文件。

@@ -21,7 +21,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean` 435 行 + `Koenig.lean` 226 行 + `Rho.lean` 182 行 + `MixRadix.lean` 436 行 + 3 个验证文件） |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean` 435 行 + `Koenig.lean` 226 行 + `Rho.lean` 182 行 + `MixRadix.lean` 436 行 + `Theorem57.lean` ~250 行 + 4 个验证文件） |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -59,16 +59,24 @@ Lean 4.36.0 + mathlib4 v4.36.0。`AdditiveBasis.lean` **编译通过**，唯一 
 - **`repPairs_mixRadix`**：r(A+d*B, dq+e)=r(A,e)·r(B,q)+r(A,d+e)·r(B,q−1)（有序表示数）；
 - `CheckMixRadix.lean` 7 项 `#eval` 全 true。这是 Theorem 5.7 递归上界的基石（已知结果的独立形式化）。
 
-Lean 合计 **39 条真证声明 + 1 个 sorry（主定理）**。
+**第八轮新增 `Theorem57.lean`（~250 行，零 sorry）——Theorem 5.7 递归上界（ρ 版本）：**
+- `alphaOf P x = max_{n≤x}(r(P,n)+r(P,n+x+1))`、`alphaVal x = min_{P∈B(x)} alphaOf P x`；
+- `rhoOf_mixRadix_le`（= Lemma 5.5(1)）、`isBasis_mixRadix`（= Lemma 5.6(1)，覆盖性）；
+- **`theorem_5_7`**：`rhoVal(xy+x+y) ≤ alphaVal x · rhoVal y`；
+- **`rho_three_mul_two`**：`rhoVal(3x+2) ≤ 2·rhoVal x`（论文 Remark 5.10 的 a=3 特例，α(2)=2）；
+- `CheckTheorem57.lean` 8 项 `#eval` 全 true（τ 版本因 s(P)=sup_n r(P,n) 无限集 sup 未形式化）。
+
+Lean 合计 **51 条真证声明 + 1 个 sorry（主定理）**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证
+lake env lean ErdosTuran/CheckTheorem57.lean # Theorem 5.7 链数值交叉验证
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
 
