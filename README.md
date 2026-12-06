@@ -21,7 +21,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean` 435 行 + `Koenig.lean` 226 行 + `Rho.lean` 182 行 + `MixRadix.lean` 436 行 + `Theorem57.lean` ~250 行 + `Tau.lean` ~190 行 + `AlphaBounds.lean` ~230 行 + `LimitEquiv.lean` ~170 行 + `Theorem69.lean` ~130 行 + 7 个验证文件） |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean` 435 行 + `Koenig.lean` 226 行 + `Rho.lean` 182 行 + `MixRadix.lean` 436 行 + `Theorem57.lean` ~250 行 + `Tau.lean` ~190 行 + `AlphaBounds.lean` ~230 行 + `LimitEquiv.lean` ~170 行 + `Theorem69.lean` ~130 行 + `CardLowerBound.lean` ~200 行 + 8 个验证文件） |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）

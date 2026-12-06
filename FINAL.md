@@ -1,6 +1,6 @@
 # 最终报告：Erdős–Turán 加法基猜想
 
-日期：2026-12-06（第十一轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
+日期：2026-12-06（第十二轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
 
 ## 结论归类
 
@@ -21,7 +21,8 @@
 计算前沿 M=3（ρ≤6）从文献记录的 x=233 **推进到 N=280**（三个独立求解器见证）。
 第六轮局部搜索实验为阴性结果（未推进前沿），已如实记录；
 第七至十轮形式化论文 §3–§5 核心代数恒等式、递归上界及其全部显式推论（ρ 与 τ 双版本）；
-第十一轮形式化 §3/§6 的极限等价链（Lemma 3.3/3.2、Cor 3.4）与 Theorem 6.9（Λ≥6，ℕ∞ 框架）（详见 §2）。
+第十一轮形式化 §3/§6 的极限等价链（Lemma 3.3/3.2、Cor 3.4）与 Theorem 6.9（Λ≥6，ℕ∞ 框架）；
+  第十二轮形式化 Lemma 3.15（有限基元素数下界 |P|≥(√(8x+9)−1)/2，零 sorry 零 axiom，10 条真证）（详见 §2）。
 这些都是重大进展，但均非猜想的证明，详见 §2 与 §7。）
 
 为依据分四节说明：状态核查、形式化交付、证明尝试与障碍、计算实验。
@@ -223,7 +224,7 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 | D2 均值→逐点 | 无进展 | Ruzsa Σr²=O(N) 排除均值法；Erdős–Fuchs 只排除累加近线性，不排除有界振荡 |
 | D3 结构刻画 | 无进展 | 所有必要条件（密度 O(√N)、差集、模分布）都被 Ruzsa 构造满足；ℤ_m 版本有界 |
 | D4 反例搜索 | 无反例 | 有限构造不能提升；ℕ₀ 的初始段不可环绕 |
-| D5 Lean 侧 | **94 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本 + 22 `AlphaBounds.lean` 含 Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 + 9 `LimitEquiv.lean` 含 Lemma 3.3/3.2、Cor 3.4 + 4 `Theorem69.lean` 含 Theorem 6.9 Λ≥6） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；Theorem 6.9 的 ρ(70)≥6 由外部 SAT 计算以 axiom 接入（非 Lean 内核穷举）；猜想主定理仍是 sorry |
+| D5 Lean 侧 | **104 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本 + 22 `AlphaBounds.lean` 含 Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 + 9 `LimitEquiv.lean` 含 Lemma 3.3/3.2、Cor 3.4 + 4 `Theorem69.lean` 含 Theorem 6.9 Λ≥6 + 10 `CardLowerBound.lean` 含 Lemma 3.15） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；Theorem 6.9 的 ρ(70)≥6 由外部 SAT 计算以 axiom 接入（非 Lean 内核穷举）；猜想主定理仍是 sorry |
 
 **精确障碍总结**（文献核实，带 DOI 见 `literature.md`）：
 - Ruzsa (1990, doi:10.1007/BF01302934)：Σσ²=O(N)，固定阶矩方法全部失效。
@@ -279,9 +280,9 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 94 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 104 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
   6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`、
-  22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、4 条 `Theorem69.lean`）与有限搜索结果。
+  22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、4 条 `Theorem69.lean`、10 条 `CardLowerBound.lean`）与有限搜索结果。
   另有 1 个**明确标注的外部计算 axiom** `rho_70_ge_six`（ρ(70)≥6，三求解器 SAT 复现论文 Maple 穷举，
   非 Lean 内核证明），仅用于 Theorem 6.9；猜想主定理本身仍以 `sorry` 陈述。
 - 猜想主定理以 `sorry` 陈述；任何"数值上没找到反例"均未被表述为"已证明"。
@@ -352,15 +353,24 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
   `CheckLimitEquiv.lean` 6 项 `#eval` 全 true。**诚实标注：均为文献已知结果，本轮为独立形式化，
   非新数学，不证明/证伪猜想**；Theorem 6.9 的下界依赖外部 SAT 计算，非纯 Lean 证明。
 
+- **第十二轮攻坚成果（2026-12-06）**：完成论文 §3 遗留的 **Lemma 3.15（有限基元素数下界）**
+  （`CardLowerBound.lean`，零 sorry、零 axiom，10 条真证）。以纯有限组合证明：无序和集 S(F)⊆无序对集 T(F)，
+  覆盖 [0,x] ⇒ range(x+1)⊆S(F)；对换 (a,b)↦(b,a) 与并/交计数给出 2|T(F)|≤|F|²+|F|；
+  合并得无根号形式 **8x+9≤(2|F|+1)²**（`card_lower_sq`），再以 `Real.sqrt_le_iff` 取平方根得论文原表述
+  **|P|≥(√(8x+9)−1)/2**（`card_lower_sqrt`）。附 `goodFinset_cover` 与 GoodFinset 两版下界对接。
+  `CheckCardLowerBound.lean` 9 项 `#eval!` 全 true（覆盖/非覆盖判据、无序对数上界、三个具体下界）。
+  **诚实标注：文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想**；Lemma 3.15 至此形式化完毕。
+
 - **下一步建议（更新）**：
   1. ~~形式化 König 引理 / D1 全链~~ **已完成**；~~ρ 函数对接~~ **已完成**；~~ρ 单调性~~ **已完成**；
      ~~Lemma 5.4 混合基数恒等式~~ **已完成**；~~Theorem 5.7 ρ 版本 + ρ(3x+2)≤2ρ(x)~~ **已完成**；
      ~~Theorem 5.7 τ 版本 + τ(3x+2)≤2τ(x)（截断论证化解 ℕ∞）~~ **已完成**；
      ~~Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 一般形式~~ **已完成**；
      ~~Lemma 3.3/3.2、Cor 3.4（ρ 有界⟺τ 有界）与 Theorem 6.9（Λ≥6，ℕ∞ 框架）~~ **已完成**；
+     ~~Lemma 3.15（有限基元素数下界 |P|≥(√(8x+9)−1)/2）~~ **已完成**；
   2. **把 ρ(70)≥6 的 SAT 判定接入 Lean 内核**（消除唯一 axiom）：用 DRAT/证明日志可检查编码，
      或对 [0,70] 基做对称性约简后 `native_decide`；这是当前唯一非逻辑输入的去公理化；
-     另可形式化 Cor 3.17（σ(n)→Λ）、Lemma 3.15（|P|≥(√(8x+9)−1)/2）与 Proposition 6.15（ρ 跳变⇒τ>ρ）；
+     另可形式化 Cor 3.17（σ(n)→Λ）与 Proposition 6.15（ρ 跳变⇒τ>ρ）；
   3. 更强搜索：改进 SAT 编码或并行化，确定 N(3) 与 M=4 的可行区间；
   4. 研究紧致性接口的核心困难：构造（或证明不存在）统一的有限覆盖族——
      现在已知这正是 `conjecture_iff_finite_threshold` 中 ∀M∃N 的 N(M) 增长问题；
@@ -369,4 +379,4 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 交付物清单
 `env.md` · `status.md` · `literature.md` · `proof_attempts.md` · `FINAL.md` ·
-`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean`/`LimitEquiv.lean`/`Theorem69.lean` + 7 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令，含 `sat_rho_ordered.py` 有序计数 SAT）· `adversary.md`（对抗复核）
+`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean`/`LimitEquiv.lean`/`Theorem69.lean`/`CardLowerBound.lean` + 8 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令，含 `sat_rho_ordered.py` 有序计数 SAT）· `adversary.md`（对抗复核）

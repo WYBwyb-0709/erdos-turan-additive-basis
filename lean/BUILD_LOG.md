@@ -251,3 +251,23 @@ K=6 全 SAT（19 元素见证，独立复核 max ordered R=6）。以 axiom `rho
 7 个 Check 文件（含新增 CheckLimitEquiv）全 0 error，CheckLimitEquiv 6 项 #eval 全 true。
 累计：**94 条真证声明 + 1 个 sorry（主定理）+ 1 个外部计算 axiom（ρ(70)≥6，已标注）**，
 分布 10 个形式化文件 + 7 个验证文件。
+
+## 第十二轮：CardLowerBound.lean（2026-12-06）
+
+`ErdosTuran/CardLowerBound.lean`（零 sorry、零 axiom，10 条真证）：形式化 Grekos et al. 2003
+Lemma 3.15（有限基元素数下界 |P|≥(√(8x+9)−1)/2）。
+核心链：无序和集 S(F)⊆对集 T(F)，覆盖 ⇒ range(x+1)⊆S(F)；
+对换 (a,b)↦(b,a) 证 2|T|≤|F|²+|F|；合并得 8x+9≤(2|F|+1)²；
+用 Real.sqrt_le_iff 取平方根得论文根号原表述。附 GoodFinset 对接（无序版）。
+
+编译迭代：
+| 文件 | 轮次 | 问题 | 修正 |
+|---|---|---|---|
+| CardLowerBound | 1 | 无根号/根号版证明一次通过；仅 GoodFinset 提取覆盖处 `simp only` 未把 `1≤card` 规约为存在 | 改 `rw [Nat.succ_le_iff]; rw [Finset.card_pos]` |
+| CardLowerBound | 2 | `Finset.mem_product` 记法为 `×ˢ`，`.product` 不触发 simp；`simp only` 把 filter membership 展开成 Quot，多套 `mem_filter.mp` 报错；对角单射方向写反 | 统一用 `simp [D] at hp` 直接得合取 `((p.1∈F∧p.2∈F)∧p.1=p.2)`；单射第二分量 `rw [←hp.2, ←hq.2]; exact h` |
+| CheckCardLowerBound | 1 | covers Prop 的 Decidable 实例 noncomputable；Finset.all 不存在 | 改用 filter.card 计数的纯 Bool 判据 coverBool；`#eval!` 绕过传递 sorry |
+
+最终全量确认：`lake build ErdosTuran.CardLowerBound` OK；
+`CheckCardLowerBound.lean` 9 项 `#eval!` 全 true。
+累计：**104 条真证声明 + 1 个 sorry（主定理）+ 1 个外部计算 axiom**，
+分布 11 个形式化文件 + 8 个验证文件。

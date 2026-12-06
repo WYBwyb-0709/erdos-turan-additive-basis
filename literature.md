@@ -309,3 +309,24 @@ Theorem 5.7：ρ(xy+x+y)≤α(x)ρ(y) 且 τ(xy+x+y)≤α(x)τ(y)；Remark 5.10�
 **诚实标注：均为文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想；Theorem 6.9 的下界
 依赖外部 SAT 计算（axiom），非纯 Lean 内核证明。** 仍未形式化的是 Cor 3.17（σ(n)→Λ）、
 Lemma 3.15（|P|≥(√(8x+9)−1)/2）与 Proposition 6.15（ρ 跳变⇒τ>ρ），诚实标注为下一步。
+
+### 3.12 第十二轮：Lemma 3.15 有限基元素数下界的形式化（2026-12-06）
+
+在 LimitEquiv/Theorem69 之上形式化论文 §3 的 **Lemma 3.15**（`lean/ErdosTuran/CardLowerBound.lean`，
+零 sorry、零 axiom，10 条真证）。核实原文（p. 344）：若 P 是 [0,x] 的基（[0,x]⊆P+P），则
+$|P|\ge(\sqrt{8x+9}-1)/2$。等价无根号形式 $8x+9\le(2|P|+1)^2$、$x+1\le|P|(|P|+1)/2$。
+
+**证明结构（纯有限组合）**：
+- 无序和集 `sumsetUnord(F)={a+b:a,b∈F,a≤b}`，无序对集 `unordPairs(F)={(a,b)∈F²:a≤b}`；
+  `card_sumsetUnord_le`（image 不增 card）。
+- 覆盖 ⇒ `range(x+1)⊆sumsetUnord(F)`（`range_subset_sumsetUnord`，逐 n 取表示并对换排序）。
+- 对换 (a,b)↦(b,a) 是 T 与上三角 U 的双射（`swap_mem_upper`/`swap_inj_on_unord`），
+  T∪U=F×F、T∩U=对角、对角 card≤|F| ⇒ `two_mul_card_unordPairs_le`: 2|T|≤|F|²+|F|。
+- 合并 + `nlinarith` 得 `card_lower_sq`: 8x+9≤(2|F|+1)²；`Real.sqrt_le_iff` 得 `card_lower_sqrt`
+  （论文根号原表述）。另附 `goodFinset_cover` 与 GoodFinset 的无序/根号两版下界对接。
+
+`CheckCardLowerBound.lean` 9 项 `#eval!` 全 true（覆盖/非覆盖判据、无序对数上界、三个具体下界）。
+**意义与边界**：论文 §3 遗留的 Lemma 3.15（元素数下界）至此形式化，给出 ρ/τ 框架的另一条定量约束
+（任何 [0,x] 基至少约 √(2x) 个元素）。**诚实标注：文献已知结果，本轮为独立形式化，非新数学，
+不证明/证伪猜想。** 仍未形式化的是 Cor 3.17（σ(n)→Λ）与 Proposition 6.15（ρ 跳变⇒τ>ρ），
+诚实标注为下一步。
