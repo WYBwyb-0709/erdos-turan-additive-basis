@@ -1,6 +1,6 @@
 # 最终报告：Erdős–Turán 加法基猜想
 
-日期：2026-12-06（第十三轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
+日期：2026-12-06（第十四轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
 
 ## 结论归类
 
@@ -24,7 +24,8 @@
 第七至十轮形式化论文 §3–§5 核心代数恒等式、递归上界及其全部显式推论（ρ 与 τ 双版本）；
 第十一轮形式化 §3/§6 的极限等价链（Lemma 3.3/3.2、Cor 3.4）与 Theorem 6.9（Λ≥6，ℕ∞ 框架）；
   第十二轮形式化 Lemma 3.15（有限基元素数下界 |P|≥(√(8x+9)−1)/2，零 sorry 零 axiom，10 条真证）；
-  第十三轮消除唯一 axiom：ρ(70)≥6 由 Lean 内核 `native_decide` 真证（详见 §2）。
+  第十三轮消除唯一 axiom：ρ(70)≥6 由 Lean 内核 `native_decide` 真证；
+  第十四轮形式化 σ 函数与 Lemma 3.16 / Cor 3.17（详见 §2）。
   **至此整个形式化体系仅剩主定理 1 个 sorry，零 axiom。**
 这些都是重大进展，但均非猜想的证明，详见 §2 与 §7。）
 
@@ -227,7 +228,7 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 | D2 均值→逐点 | 无进展 | Ruzsa Σr²=O(N) 排除均值法；Erdős–Fuchs 只排除累加近线性，不排除有界振荡 |
 | D3 结构刻画 | 无进展 | 所有必要条件（密度 O(√N)、差集、模分布）都被 Ruzsa 构造满足；ℤ_m 版本有界 |
 | D4 反例搜索 | 无反例 | 有限构造不能提升；ℕ₀ 的初始段不可环绕 |
-| D5 Lean 侧 | **113 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本 + 22 `AlphaBounds.lean` 含 Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 + 9 `LimitEquiv.lean` 含 Lemma 3.3/3.2、Cor 3.4 + 5 `Theorem69.lean` 含 Theorem 6.9 Λ≥6 + 10 `CardLowerBound.lean` 含 Lemma 3.15 + 8 `NativeRho70.lean` 含 ρ(70)≥6 去公理化） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；Theorem 6.9 的 ρ(70)≥6 已由逐位 DFS + `native_decide` 在 Lean 内核真证（第十三轮，零 axiom）；猜想主定理仍是唯一 sorry |
+| D5 Lean 侧 | **138 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本 + 22 `AlphaBounds.lean` 含 Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 + 9 `LimitEquiv.lean` 含 Lemma 3.3/3.2、Cor 3.4 + 5 `Theorem69.lean` 含 Theorem 6.9 Λ≥6 + 10 `CardLowerBound.lean` 含 Lemma 3.15 + 8 `NativeRho70.lean` 含 ρ(70)≥6 去公理化 + 25 `Sigma.lean` 含 Lemma 3.16/Cor 3.17） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；Theorem 6.9 的 ρ(70)≥6 已由逐位 DFS + `native_decide` 在 Lean 内核真证（第十三轮，零 axiom）；猜想主定理仍是唯一 sorry |
 
 **精确障碍总结**（文献核实，带 DOI 见 `literature.md`）：
 - Ruzsa (1990, doi:10.1007/BF01302934)：Σσ²=O(N)，固定阶矩方法全部失效。
@@ -283,9 +284,10 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 104 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 138 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
   6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`、
-  22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、4 条 `Theorem69.lean`、10 条 `CardLowerBound.lean`）与有限搜索结果。
+  22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、8 条 `NativeRho70.lean`、5 条 `Theorem69.lean`、
+  10 条 `CardLowerBound.lean`、25 条 `Sigma.lean`）与有限搜索结果。
   第十三轮起 ρ(70)≥6 已由 `NativeRho70.lean` 在 Lean 内核用 `native_decide` 真证
   （逐位 DFS，零 axiom），Theorem 6.9 不再依赖外部计算；**全仓库零 axiom**。
   猜想主定理本身仍以唯一的 `sorry` 陈述。
@@ -377,6 +379,15 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
   **至此整个形式化体系仅剩主定理 1 个 sorry，零 axiom。** 诚实标注：文献已知结果的独立机器检验，
   非新数学，不证明/证伪猜想。
 
+- **第十四轮攻坚成果（2026-12-06）**：完成论文 §3.12–3.18 的 **σ 函数与 Lemma 3.16、Corollary 3.17**
+  （`Sigma.lean`，零 sorry、零 axiom，25 条真证）。σ(n)=min{s(P):P 为恰 n 元素的有限基}（有限基=有限非空且覆盖 [0,max P]）。
+  **Lemma 3.16**：τ(n−1)≤σ(n)≤τ(n(n+1)/2−1)——下界由 n 元素基 sup≥n−1 + 截断 [0,n−1]；
+  上界由 τ(x) 最优基经 Lemma 3.15 + 算术恒等式 8x+9=(2n+1)² 得 |Q|≥n，再用 `orderIsoOfFin` 取 Q 的 n 个最小元素，
+  由顺序反映证其覆盖 [0,max]。**Cor 3.17**：σ 有界⟺τ 有界，进而 (ETσ) lim σ(n)=∞ ⟺ 猜想。
+  `CheckSigma.lean` 验证可计算环节 + 9 定理 #check 就位；全仓库 12 模块 + 10 Check 全通过。
+  **诚实标注：文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想。** 至此文献地图清单中
+  全部可纯组合真证的结果已形式化，仅剩 Proposition 6.15（依赖 Lemma 6.11–6.14）。
+
 - **下一步建议（更新）**：
   1. ~~形式化 König 引理 / D1 全链~~ **已完成**；~~ρ 函数对接~~ **已完成**；~~ρ 单调性~~ **已完成**；
      ~~Lemma 5.4 混合基数恒等式~~ **已完成**；~~Theorem 5.7 ρ 版本 + ρ(3x+2)≤2ρ(x)~~ **已完成**；
@@ -385,7 +396,8 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
      ~~Lemma 3.3/3.2、Cor 3.4（ρ 有界⟺τ 有界）与 Theorem 6.9（Λ≥6，ℕ∞ 框架）~~ **已完成**；
      ~~Lemma 3.15（有限基元素数下界 |P|≥(√(8x+9)−1)/2）~~ **已完成**；
   2. ~~把 ρ(70)≥6 的判定接入 Lean 内核（消除唯一 axiom）~~ **已完成**（第十三轮：逐位 DFS + `native_decide`，
-     零 axiom）；剩余可形式化 Cor 3.17（σ(n)→Λ）与 Proposition 6.15（ρ 跳变⇒τ>ρ）；
+     零 axiom）；~~Cor 3.17（σ(n)→Λ）~~ **已完成**（第十四轮：Lemma 3.16 + σ 有界⟺τ 有界）；
+     剩余可形式化 Proposition 6.15（ρ 跳变⇒τ>ρ，依赖 Lemma 6.11–6.14）；
   3. 更强搜索：改进 SAT 编码或并行化，确定 N(3) 与 M=4 的可行区间；
   4. 研究紧致性接口的核心困难：构造（或证明不存在）统一的有限覆盖族——
      现在已知这正是 `conjecture_iff_finite_threshold` 中 ∀M∃N 的 N(M) 增长问题；
@@ -394,4 +406,4 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 交付物清单
 `env.md` · `status.md` · `literature.md` · `proof_attempts.md` · `FINAL.md` ·
-`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean`/`LimitEquiv.lean`/`Theorem69.lean`/`CardLowerBound.lean`/`NativeRho70.lean` + 9 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令，含 `sat_rho_ordered.py` 有序计数 SAT）· `adversary.md`（对抗复核）
+`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean`/`LimitEquiv.lean`/`Theorem69.lean`/`CardLowerBound.lean`/`NativeRho70.lean`/`Sigma.lean` + 10 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令，含 `sat_rho_ordered.py` 有序计数 SAT）· `adversary.md`（对抗复核）

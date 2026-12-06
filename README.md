@@ -95,7 +95,10 @@ Lean 4.36.0 + mathlib4 v4.36.0。`AdditiveBasis.lean` **编译通过**，唯一 
 + `NativeRho70.lean`（~200 行，ρ(70)≥6 去公理化，零 sorry 零 axiom）
 + `CheckCardLowerBound.lean`/`CheckNativeRho70.lean`。**
 
-Lean 合计 **113 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
+**第十四轮新增 `Sigma.lean`（~410 行，σ 函数 + Lemma 3.16/Cor 3.17，零 sorry 零 axiom）
++ `CheckSigma.lean`。** 至此文献地图清单中全部可纯组合真证的结果已形式化。
+
+Lean 合计 **138 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash

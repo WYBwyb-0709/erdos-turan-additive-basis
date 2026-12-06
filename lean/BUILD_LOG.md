@@ -301,3 +301,32 @@ Theorem 6.9（Λ≥6）现在纯 Lean 内核真证。
 `CheckNativeRho70` 中 `#eval! noSmallBasis70=false`，三个定理 #check 全部就位。
 累计：**113 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，
 分布 12 个形式化文件 + 9 个验证文件。**这是把外部 SAT 计算完全内化的里程碑**。
+
+## 第十四轮：Sigma.lean——Lemma 3.16 / Corollary 3.17（2026-12-06）
+
+`ErdosTuran/Sigma.lean`（零 sorry、零 axiom，25 条真证）：形式化 Grekos et al. 2003
+§3.12–3.18 的 σ 函数与 Lemma 3.16（τ(n−1)≤σ(n)≤τ(n(n+1)/2−1)）、
+Corollary 3.17（lim σ=lim τ=Λ，即 σ 有界⟺τ 有界⟺(ETσ)）。至此文献地图清单中
+**全部可纯组合真证的结果已形式化**，仅剩 Proposition 6.15（ρ 跳变⇒τ>ρ，依赖 Lemma 6.11–6.14）。
+
+核心构造：
+- σ(n)=min{s(P):P 恰 n 元素的有限基}（有限基=有限非空且覆盖 [0,P.sup id]），Nat.find 实现。
+- 下界：n 元素有限基 P 有 P.card=n≤P.sup id+1 ⇒ sup≥n−1；截断 P∩[0,n−1] 是 [0,n−1] 基，s 不增。
+- 上界：τ(x) 最优基 Q（x=n(n+1)/2−1）由 card_lower_sq + 算术恒等式 8x+9=(2n+1)² 得 |Q|≥n；
+  用 `iso : Fin Q.card ≃o Q`（orderIsoOfFin）取 Q 的 n 个最小元素 firstMin，
+  证其覆盖 [0,max]（m≤max 的表示只用 ≤m 元素，由 orderIso.le_iff_le 顺序反映），s 不增。
+- 算术：8(n(n+1)/2−1)+9=(2n+1)² 用 even_iff_two_dvd + Nat.even_mul_succ_self + ring。
+
+编译迭代：
+| 文件 | 轮次 | 问题 | 修正 |
+|---|---|---|---|
+| Sigma | 1 | sup_range_id 不存在；Finset.Nonempty 记法；card_le_card_of_injOn 用 coe 成员 | 自证 sup_range_id_le；range_isBasisCard 显式构造；change 转 Finset 成员 |
+| Sigma | 2 | Prod.ext 第二分量 omega 失败（heq 函数形式未识别） | `have heq' : p.1=q.1 := by simpa using heq` 后 exact Prod.ext |
+| Sigma | 3/4 | firstMin_isFiniteBasis 需 IsBasisFinset 但 σ 见证是 IsFiniteBasis；重复 end | 改 firstMin_isFiniteBasis 接受 IsFiniteBasis；加 basisFinset_to_finiteBasis 转换；删重复 end |
+| Sigma | 5 | 上界 hQfb placeholder；IsBasisFinset→IsFiniteBasis 非空；hm_le_card omega | 写 basisFinset_to_finiteBasis 真证；repPairsSet 非空提取；rw [hPcard.2] |
+| CheckSigma | 1 | sigmaVal/tauVal 用 Nat.find 不可 #eval；Finset.all 不存在 | 验证可计算环节（sOf/rhoOf/截断覆盖/算术恒等式）+ #check 定理；filter.card 计数 |
+
+最终全量确认：12 个模块 `lake build` 全 OK；10 个 Check 文件 0 error；
+`CheckSigma` 全部检查通过（含 1 项预期阴性测试 {0,2,5,9} 截断到 [0,4] 非覆盖）。
+累计：**138 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，
+分布 13 个形式化文件 + 10 个验证文件。
