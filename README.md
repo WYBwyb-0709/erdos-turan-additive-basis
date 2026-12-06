@@ -21,7 +21,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean`，435 行） |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean` 435 行 + `Koenig.lean` 226 行） |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -41,11 +41,19 @@ Lean 4.36.0 + mathlib4 v4.36.0。`AdditiveBasis.lean` **编译通过**，唯一 
 - 精确等式与奇偶性另经 8 项 `#eval` 数值交叉验证（全 true）。
 - 主定理 `erdos_turan_additive_basis` 以 `sorry` 陈述——**猜想未证明**。
 
+**第四轮新增 `Koenig.lean`（226 行，零 sorry）——D1 归约完整机器检验：**
+- `conjecture_iff_finite_threshold`：**猜想成立 ⟺ (∀M)(∃N)(∀F⊆[0,N]) `GoodFinset M N F → False`**，
+  即精确归约为有限可判定命题（用 mathlib 现成 Kőnig 引理真证，非新数学）。
+- `finiteReduction_to_bounded_basis`、`bounded_basis_to_finite_hypothesis`（等价的两个方向）。
+- `CheckKoenig.lean` 的 `#eval` 确认有限判据与 Rust/SAT 实验一致。
+- Lean 合计 **19 条真证声明 + 1 个 sorry（主定理）**。
+
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake env lean ErdosTuran/AdditiveBasis.lean
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig
+lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
 

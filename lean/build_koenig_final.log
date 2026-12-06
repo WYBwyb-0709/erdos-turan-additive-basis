@@ -1,0 +1,13 @@
+⚠ [18250/18253] Replayed ErdosTuran.AdditiveBasis
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ErdosTuran/AdditiveBasis.lean:431:8: declaration uses `sorry`
+⚠ [18251/18253] Ran ErdosTuran.AdditiveBasis:irArts
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [18252/18253] Built ErdosTuran.Koenig (4.0s)
+warning: ErdosTuran/Koenig.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ErdosTuran/Koenig.lean:220:4: Try this: intro hfin A hAsym hBdd
+
+Note: This linter can be disabled with `set_option linter.tacticAnalysis.introMerge false`
+⚠ [18253/18253] Ran ErdosTuran.Koenig:irArts
+warning: ErdosTuran/Koenig.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (18253 jobs).

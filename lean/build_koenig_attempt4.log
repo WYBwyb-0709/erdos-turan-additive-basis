@@ -1,0 +1,45 @@
+⚠ [18250/18253] Replayed ErdosTuran.AdditiveBasis
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ErdosTuran/AdditiveBasis.lean:431:8: declaration uses `sorry`
+⚠ [18251/18253] Ran ErdosTuran.AdditiveBasis:irArts
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✖ [18252/18253] Building ErdosTuran.Koenig (4.5s)
+warning: ErdosTuran/Koenig.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/workspace/REPORT/lean/.lake/packages/Cli/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/batteries/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/Qq/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/aesop/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/plausible/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/mathlib/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/build/lib/lean /workspace/.cache/lean4/lean-4.36.0-linux/bin/lean /workspace/REPORT/lean/ErdosTuran/Koenig.lean -o /workspace/REPORT/lean/.lake/build/lib/lean/ErdosTuran/Koenig.olean -i /workspace/REPORT/lean/.lake/build/lib/lean/ErdosTuran/Koenig.ilean -c /workspace/REPORT/lean/.lake/build/ir/ErdosTuran/Koenig.c --setup /workspace/REPORT/lean/.lake/build/ir/ErdosTuran/Koenig.setup.json --json
+warning: ErdosTuran/Koenig.lean:91:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: ErdosTuran/Koenig.lean:92:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+error: ErdosTuran/Koenig.lean:143:62: Application type mismatch: The argument
+  hc
+has type
+  π hai (f i) = f a
+but is expected to have type
+  ?m.364 = ?m.365
+in the application
+  congrArg
+    (fun s => ↑s ⟨a, Decidable.byContradiction fun a_1 => finiteReduction_to_bounded_basis._proof_1_2 i a hai a_1⟩) hc
+error: ErdosTuran/Koenig.lean:150:62: Application type mismatch: The argument
+  hc
+has type
+  π hai (f i) = f a
+but is expected to have type
+  ?m.415 = ?m.416
+in the application
+  congrArg
+    (fun s => ↑s ⟨a, Decidable.byContradiction fun a_1 => finiteReduction_to_bounded_basis._proof_1_2 i a hai a_1⟩) hc
+Some required targets logged failures:
+- ErdosTuran.Koenig
+error: build failed

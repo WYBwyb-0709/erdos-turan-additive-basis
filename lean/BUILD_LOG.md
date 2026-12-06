@@ -47,6 +47,35 @@ ErdosTuran/AdditiveBasis.lean:431:8: warning: declaration uses `sorry`
   13. `repCountOrdered_odd_even`（**Erdős–Turán 奇偶性定理**：奇数 n 时 R=2r 为偶数）
 - 主定理 1 个（**sorry，猜想本身**）：`erdos_turan_additive_basis`
 
+## 第四轮：D1 归约的完整形式化（`ErdosTuran/Koenig.lean`，226 行，零 sorry）
+
+新增 `[[lean_lib]] name = "ErdosTuran"` 到 lakefile 以支持模块互相 import。
+核心工具：mathlib `Mathlib/Order/KonigLemma.lean` 的
+`exists_seq_forall_proj_of_forall_finite`（逆向系统 Kőnig 引理）。
+
+真证声明（6 条，无 sorry）：
+1. `repCount_congr_on`：两集合在 [0,n] 一致 ⇒ r 相等。
+2. `setOfBits_of_finset`：Finset ↔ bit 串编码一致。
+3. `finiteReduction_to_bounded_basis`：有界有限覆盖族 ⇒ 全局有界基。
+4. `erdos_turan_implies_finite_threshold`：猜想 ⇒ 有限阈值（逆否方向）。
+5. `bounded_basis_to_finite_hypothesis`：有界渐近基 ⇒ 有界有限覆盖族。
+6. `conjecture_iff_finite_threshold`（完整等价，机器检验）。
+
+`CheckKoenig.lean` 的 `#eval`（`GoodFinset` 与实验一致性）：
+```
+existsGood 1 5 = true    existsGood 1 6 = false
+existsGood 2 10 = true   repCountFin({0,1,3,5},5) = 1
+```
+
+编译迭代留痕（König）：
+| 轮次 | 结果 | 主要问题 | 修复 |
+|---|---|---|---|
+| attempt1 | error | 模块未 build，import 找不到 | 加 `[[lean_lib]]`，先 `lake build ErdosTuran.AdditiveBasis` |
+| attempt2 | error | Prop 相等用 `constructor` 失败；push_neg 多出 ∧True | `apply propext`；手写反证避免 push_neg |
+| attempt3 | error | `congrArg` 的 Fin 索引用 a<a+1 应为 a<i+1；B 未展开 | 修 Fin 索引；改 `heq ▸ hval` |
+| attempt4 | error | `hf hai` 落在 α a 而非 α i | `congrArg` 域改为 `α a` |
+| final | **通过** | 仅 linter 提示（已清理） | — |
+
 ## 第三轮：精确等式的独立数值交叉验证（`/tmp/verify_exact.lean`）
 用可计算的 List 版表示函数对 6 个不同集合遍历 n 检验 `R+d=2r` 与奇数 `R=2r`，
 **8 项检查全部 `true`**：

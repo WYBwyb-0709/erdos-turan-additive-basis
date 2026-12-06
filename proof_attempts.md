@@ -57,12 +57,32 @@
   这一步在正式证明中必须单独处理（边界：n = |s|-1 时恰好用满前缀）。
 
 ### 结论
-D1 产出一个**确定的归约定理（草稿级）**，把猜想等价化为 ∀M∃N 的有限命题。
+D1 产出一个**确定的归约定理**，把猜想等价化为 ∀M∃N 的有限命题。
 **诚实标注：此为已知结果，非新贡献。** 文献核查（`literature.md` §3.2）
 确认 Nathanson / König 引理已有同一归约，erdosproblems #28 的
 "Current assessment"亦明确记录该紧致性接口。本工作只是独立复述该归约，
-未在其上增加新内容。它也未形式化进 Lean（成本高）。
-数值侧交由 builder 实验 E1/E2 探测 N(M)。
+未在其上增加新数学内容。数值侧交由 builder 实验 E1/E2 探测 N(M)。
+
+**第四轮更新（2026-12-06）——归约已机器检验，草稿状态终结：**
+上述"未形式化"的标注已过时。新增 `lean/ErdosTuran/Koenig.lean`（226 行，**零 sorry**），
+用 mathlib 的 `exists_seq_forall_proj_of_forall_finite`（`Mathlib/Order/KonigLemma.lean`
+的逆向系统 Kőnig 引理）真证：
+
+- `repCount_congr_on`：两集合在 [0,n] 一致 ⇒ r 相等（表示 n 只用 ≤n 元素）。
+- `setOfBits_of_finset`：Finset 与 bit 串编码一致。
+- `finiteReduction_to_bounded_basis`（核心）：若 (∃M)(∀N)(∃A_N⊆[0,N]) 覆盖 [0,N]
+  且 r≤M，则存在全局有界基 B（⇒ 猜想为假）。这是逆系统上 Kőnig 引理的直接应用，
+  比手写无限二叉树更简洁。
+- `bounded_basis_to_finite_hypothesis`（反方向）：有界渐近基 ⇒ (∃M)(∀N)(∃F)
+  `GoodFinset M N`，构造 F=B∩[0,N] 并用 `repCount_congr_on`。
+- **`conjecture_iff_finite_threshold`（完整等价，机器检验）**：
+  猜想成立 ⟺ (∀M)(∃N)(∀F⊆[0,N]) `GoodFinset M N F → False`。
+
+这把 D1 从"论证草稿"升级为**经 Lean 编译检验的等价定理**，闭合报告原"下一步建议 #1"。
+注意：这**仍是已知归约的独立形式化**，不是新数学；且归约不降低难度
+（有限命题 ∀A⊆[0,N] 穷举复杂度 O(2^{N+1})，见实验 E1）。
+数值侧：`CheckKoenig.lean` 的 `#eval` 确认 `GoodFinset` 与 Rust/SAT 一致
+（M=1 最大 N=5、N=6 不可行、见证 {0,1,3,5} 的 r=1）。
 
 ---
 
@@ -198,7 +218,10 @@ adversary 曾指出：只证 `r ≤ R ≤ 2r` 时，精确等式 `R = 2r − dia
 - **猜想主定理本身**：以上全部是关于表示函数代数性质的定理，不涉及"任意渐近基 r 无界"。
   真正的障碍仍是紧致性接口（见 D1 / literature.md）：需要"对每个 N 存在覆盖 [0,N]
   且统一上界 K 的有限构造"，现有 Ruzsa/ℤ_m/BCC 构造均不满足。
-- D1 的 König 归约本身在 Lean 中形式化（需无限二叉树/König 引理，成本高）。
+- ~~D1 的 König 归约本身在 Lean 中形式化（需无限二叉树/König 引理，成本高）。~~
+  **第四轮已闭合**：`Koenig.lean` 用 mathlib 现成的逆向系统 Kőnig 引理真证完整等价
+  `conjecture_iff_finite_threshold`（无需手写无限二叉树，故成本远低于预期）。
 - 更强界 r_{A∪F}(n) ≤ r_A(n) + |F|（当前证到 2|F|，足够但非最优）。
+- 有限命题本身的可判定但不可行复杂度（O(2^{N+1})）无法通过形式化消除。
 
 （编译状态与 sorry 清单见 `lean/BUILD_LOG.md`；当前 435 行、13 条真证引理、1 个 sorry。）

@@ -150,6 +150,22 @@ $$\frac{2\log x}{\log5}+2\Bigl(1-\frac{\log3}{\log5}\Bigr)\le A(-x,x)\le \frac{2
 
 ### 3.4 未解决/不可声称的内容
 
-- 猜想本身仍为 OPEN（erdosproblems #28, 2026-09-04 访问）。
+- 猜想本身仍为 OPEN（erdosproblems #28, **2026-12-06 复核**：erdosproblemaday.com/#28 记录数据库状态 `OPEN`、database updated 2025-08-31、`Solution in Lean: no`；MathWorld 原文 "The problem remains open"）。
 - 未读原文、不得作为硬证据的项目：Borwein–Choi–Chu 原文逐字文本（字体编码问题）；Ruzsa 1990 Springer 原文；Chen 2008 原文全文；Montgomery–Vaughan 1990 章节正文；Sándor–Yang 2018 原文全文；$\limsup-\liminf=\infty$ 公式（无出处）。
 - 本报告未验证任何新证明，也未声称任何部分解决。
+
+### 3.5 2026 年新增相关结果（第四轮核查，均不解决本猜想）
+
+- **Asaka (2026-12-03), *An Additive Basis with Sublogarithmic Representation Counts***，Palomar 登记
+  `PALOMAR-2026-12-03-000117-v1`，status `registered`、review `neutral`，经 Lean 4 v4.37.0-rc1 核验。
+  给出 $\mathbb N$ 上的渐近基 $A$ 满足 $r_A(n)=O(\log n/\log\log n)$，并同时满足
+  $\limsup r_A(n)=\infty$。这**否定**了 Erdős 1989 的"对数下界"猜想，但**不否定也不证明**无界性
+  （同一构造同时有无界 limsup）。对本题：与猜想相容，标 `VERIFIED-BOUND / 不解决主猜想`。
+  MathWorld 2026 条目已收录并明确 "The unboundedness question above remains open."
+- **Táfula (2026-09-11), *Bounded asymptotic bases for linear forms***，arXiv 预印本（可能未同行评审）。
+  证明：对所有本原二元线性形式，除全幺形式 $x_1+x_2$ 外，对数的表示数增长下界都不成立
+  （Moser/Nathanson 的幂形式已有 r≡1 的反例）。讨论中指出：对称情形 $(1,1)$ 是唯一可能成立的阈值，
+  需要结构化构造或更精细的随机模型。对本题：从侧面印证 $\mathbb N_0$ 上 $x_1+x_2$ 的特殊困难，
+  不涉及无界性判定，标 `UNVERIFIED-CITATION / 侧面证据`。
+- 检索确认：2024 年后正式收录的仍只有 Ding–Zhao（差基）、Fang（Ruzsa 数上界）等**部分结果**，
+  无任何被接受的"证明"。猜想状态未变。

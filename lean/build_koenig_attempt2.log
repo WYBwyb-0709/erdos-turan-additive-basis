@@ -1,0 +1,75 @@
+⚠ [18250/18253] Replayed ErdosTuran.AdditiveBasis
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ErdosTuran/AdditiveBasis.lean:431:8: declaration uses `sorry`
+⚠ [18251/18253] Ran ErdosTuran.AdditiveBasis:irArts
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✖ [18252/18253] Building ErdosTuran.Koenig (25s)
+warning: ErdosTuran/Koenig.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/workspace/REPORT/lean/.lake/packages/Cli/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/batteries/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/Qq/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/aesop/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/plausible/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/mathlib/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/build/lib/lean /workspace/.cache/lean4/lean-4.36.0-linux/bin/lean /workspace/REPORT/lean/ErdosTuran/Koenig.lean -o /workspace/REPORT/lean/.lake/build/lib/lean/ErdosTuran/Koenig.olean -i /workspace/REPORT/lean/.lake/build/lib/lean/ErdosTuran/Koenig.ilean -c /workspace/REPORT/lean/.lake/build/ir/ErdosTuran/Koenig.c --setup /workspace/REPORT/lean/.lake/build/ir/ErdosTuran/Koenig.setup.json --json
+warning: ErdosTuran/Koenig.lean:91:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: ErdosTuran/Koenig.lean:92:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+error: ErdosTuran/Koenig.lean:107:8: Tactic `constructor` failed: no applicable constructor found
+
+M : ℕ
+h : ∀ (N : ℕ), ∃ A, GoodFinset M N A
+α : ℕ → Type := fun i => { s // GoodBits M i s }
+this✝ : Finite (α 0)
+this : ∀ (i : ℕ), Nonempty (α i)
+i j : ℕ
+hij : i ≤ j
+s : α j
+n : ℕ
+hn : n ≤ i
+a : ℕ
+ha : a ≤ n
+hai : a ≤ i
+⊢ (a ∈ setOfBits i (truncBits hij ↑s)) = (a ∈ setOfBits j ↑s)
+error: ErdosTuran/Koenig.lean:136:4: Tactic `constructor` failed: no applicable constructor found
+
+M : ℕ
+h : ∀ (N : ℕ), ∃ A, GoodFinset M N A
+α : ℕ → Type := fun i => { s // GoodBits M i s }
+this✝ : Finite (α 0)
+this : ∀ (i : ℕ), Nonempty (α i)
+π : {i j : ℕ} → i ≤ j → α j → α i := fun {i j} hij s => ⟨truncBits hij ↑s, ⋯⟩
+hpi_refl : ∀ ⦃i : ℕ⦄ (a : α i), π ⋯ a = a
+hpi_trans : ∀ ⦃i j k : ℕ⦄ (hij : i ≤ j) (hjk : j ≤ k) (a : α k), π hij (π hjk a) = π ⋯ a
+hpi_fin : ∀ (i : ℕ) (a : α i), {b | π ⋯ b = a}.Finite
+f : (i : ℕ) → α i
+hf : ∀ ⦃i j : ℕ⦄ (hij : i ≤ j), π hij (f j) = f i
+B : Set ℕ := {a | ↑(f a) ⟨a, ⋯⟩ = true}
+i a : ℕ
+hai : a ≤ i
+⊢ (a ∈ B) = (a ∈ setOfBits i ↑(f i))
+warning: ErdosTuran/Koenig.lean:171:2: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+error: ErdosTuran/Koenig.lean:172:67: Application type mismatch: The argument
+  hno
+has type
+  ∀ (N : ℕ), ∃ A, GoodFinset M N A ∧ True
+but is expected to have type
+  ∀ (N : ℕ), ∃ A, GoodFinset M N A
+in the application
+  finiteReduction_to_bounded_basis M hno
+Some required targets logged failures:
+- ErdosTuran.Koenig
+error: build failed

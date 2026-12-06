@@ -1,0 +1,66 @@
+⚠ [18250/18253] Replayed ErdosTuran.AdditiveBasis
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: ErdosTuran/AdditiveBasis.lean:431:8: declaration uses `sorry`
+⚠ [18251/18253] Ran ErdosTuran.AdditiveBasis:irArts
+warning: ErdosTuran/AdditiveBasis.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✖ [18252/18253] Building ErdosTuran.Koenig (8.4s)
+warning: ErdosTuran/Koenig.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+trace: .> LEAN_PATH=/workspace/REPORT/lean/.lake/packages/Cli/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/batteries/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/Qq/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/aesop/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/plausible/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/packages/mathlib/.lake/build/lib/lean:/workspace/REPORT/lean/.lake/build/lib/lean /workspace/.cache/lean4/lean-4.36.0-linux/bin/lean /workspace/REPORT/lean/ErdosTuran/Koenig.lean -o /workspace/REPORT/lean/.lake/build/lib/lean/ErdosTuran/Koenig.olean -i /workspace/REPORT/lean/.lake/build/lib/lean/ErdosTuran/Koenig.ilean -c /workspace/REPORT/lean/.lake/build/ir/ErdosTuran/Koenig.c --setup /workspace/REPORT/lean/.lake/build/ir/ErdosTuran/Koenig.setup.json --json
+warning: ErdosTuran/Koenig.lean:91:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+warning: ErdosTuran/Koenig.lean:92:2: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+error: ErdosTuran/Koenig.lean:143:51: Application type mismatch: The argument
+  Nat.lt_succ_self a
+has type
+  a < a.succ
+but is expected to have type
+  a < i + 1
+in the application
+  ⟨a, ⋯⟩
+error: ErdosTuran/Koenig.lean:150:51: Application type mismatch: The argument
+  Nat.lt_succ_self a
+has type
+  a < a.succ
+but is expected to have type
+  a < i + 1
+in the application
+  ⟨a, ⋯⟩
+error: ErdosTuran/Koenig.lean:152:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑(f a) ⟨a, ⋯⟩
+in the target expression
+  a ∈ B
+
+case mpr
+M : ℕ
+h : ∀ (N : ℕ), ∃ A, GoodFinset M N A
+α : ℕ → Type := fun i => { s // GoodBits M i s }
+this✝ : Finite (α 0)
+this : ∀ (i : ℕ), Nonempty (α i)
+π : {i j : ℕ} → i ≤ j → α j → α i := fun {i j} hij s => ⟨truncBits hij ↑s, ⋯⟩
+hpi_refl : ∀ ⦃i : ℕ⦄ (a : α i), π ⋯ a = a
+hpi_trans : ∀ ⦃i j k : ℕ⦄ (hij : i ≤ j) (hjk : j ≤ k) (a : α k), π hij (π hjk a) = π ⋯ a
+hpi_fin : ∀ (i : ℕ) (a : α i), {b | π ⋯ b = a}.Finite
+f : (i : ℕ) → α i
+hf : ∀ ⦃i j : ℕ⦄ (hij : i ≤ j), π hij (f j) = f i
+B : Set ℕ := {a | ↑(f a) ⟨a, ⋯⟩ = true}
+i a : ℕ
+hai w✝ : a ≤ i
+hval : ↑(f i) ⟨a, ⋯⟩ = true
+heq : ↑(f i) ⟨a, ⋯⟩ = ↑(f a) ⟨a, ⋯⟩
+⊢ a ∈ B
+Some required targets logged failures:
+- ErdosTuran.Koenig
+error: build failed
