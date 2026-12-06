@@ -178,4 +178,31 @@ repCount(∅, 0) = 0            repCount({1}, 0) = 0
 因 import 链传递依赖主定理 sorry，rhoOf/alphaOf 的值与链判据用 `#eval!` 强制求值；
 基判据用本地可计算 `checkBasisFin`（展开 Finset/Nat 结构，避免 Classical Decidable 传播）普通 `#eval`。
 
-累计：51 条真证声明 + 1 个 sorry（主定理），分布 6 个形式化文件 + 4 个验证文件。
+累计：51 条真证声明 + 1 个 sorry（主定理），分布 6 个形式化文件 + 4 个验证文件（第八轮时点；第九轮后累计 59 条，见下一节）。
+
+## 第九轮：Tau.lean（2026-12-06）
+
+文件 `ErdosTuran/Tau.lean`（约 190 行，零 sorry，8 条真证声明），
+在 Theorem57（ρ 版本）之上形式化 Grekos et al. 2003 Theorem 5.7 的 τ 版本。
+
+关键设计：论文 τ(x)=min_{P∈B(x)} s(P) 允许无限集 P、s(P)=sup_n r(P,n)∈ℕ∞。
+本轮用截断论证证明 τ 极小可由有限集达到（P 覆盖 [0,x] ⇒ P'=P∩[0,x] 仍覆盖且 s 不增），
+故在有限集框架内以 `sOf`/`tauVal` 实现 τ，避免引入 ℕ∞。
+`sOf_mixRadix_le`（Prop 5.6(3)）中 q=n/d 无上界，用 `repPairs_le_sOf B q` 代替 ρ 版本的 `rhoOf_spec`。
+
+编译方式：`lake env lean ErdosTuran/Tau.lean`（快速迭代）+ `lake build ErdosTuran.Tau`（生成 olean）。
+
+编译迭代（约 4 轮 `lake env lean`）：
+| 轮次 | 结果 | 问题 | 修正 |
+|---|---|---|---|
+| 1 | error | `Finset.eq_empty_iff_forall_not_mem` 不存在 | 用 `Finset.not_nonempty_iff_eq_empty.mp` + `rintro ⟨p,hp⟩` |
+| 2 | error | 方向反（`.mpr` 需 s=∅）；`unfold repPairsSet` 致 `mem_repPairsSet` 无法匹配 | 改 `.mp`；只 `unfold repPairs` 保留 `repPairsSet` |
+| 3 | error | `Finset.le_sup hp1` 无法推断 f=id | 显式 `Finset.le_sup (f := id) hp1` |
+| final | **通过** | — | — |
+
+数值验证 `CheckTau.lean` 9 项全 true（α({0,1},2)=2、4 个 s(P)=rho(P,2x) 一致性、4 个 Prop 5.6(3) 链判据）。
+sOf/rhoOf/alphaOf 经传递依赖主定理 sorry，求值用 `#eval!`（底层定义不含 sorry）。
+
+最终全量确认：6 个模块（AdditiveBasis/Koenig/Rho/MixRadix/Theorem57/Tau）`lake build` 全 OK；
+5 个 Check 文件（CheckKoenig/CheckRho/CheckMixRadix/CheckTheorem57/CheckTau）全 0 error。
+累计：**59 条真证声明 + 1 个 sorry（主定理）**，分布 7 个形式化文件 + 5 个验证文件。

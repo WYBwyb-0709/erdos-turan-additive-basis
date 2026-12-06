@@ -235,6 +235,28 @@ J. Number Theory（ScienceDirect S0022314X03001082，2003）。DOI 见该 PII。
 
 **意义与边界**：Theorem 5.7 把 ρ 的断点结构变为可递推的上界（原文 §6 用它在 x=233 后继续推进），
 是 ρ 增长的关键结构定理。**诚实标注：Theorem 5.7 与 Remark 5.10 均为文献已知结果，本工作为独立形式化，
-非新数学，不证明/证伪猜想。** Theorem 5.7(2) 的 τ 版本依赖 s(P)=sup_n r(P,n)（无限集上确界，ℕ∞ 值），
-超出当前有限集框架，**未形式化，诚实标注为下一步**。`CheckTheorem57.lean` 8 项 `#eval` 全 true；
-`lake build ErdosTuran.Theorem57` 通过（零 sorry）。
+非新数学，不证明/证伪猜想。**（注：这是第八轮时点的记录；τ 版本已于第九轮形式化，见下节 §3.9。）
+`CheckTheorem57.lean` 8 项 `#eval` 全 true；`lake build ErdosTuran.Theorem57` 通过（零 sorry）。
+
+### 3.9 第九轮：Theorem 5.7 τ 版本与截断论证（2026-12-06）
+
+独立形式化 Theorem 5.7 的第二个结论（τ 版本）及 Prop 5.6(3)（`lean/ErdosTuran/Tau.lean`，
+零 sorry，8 条真证声明）。核实原文 Proposition 5.6(3)：C=A+(x+1)*B ⇒ s(C)≤α(A,x)s(B)；
+Theorem 5.7：ρ(xy+x+y)≤α(x)ρ(y) 且 τ(xy+x+y)≤α(x)τ(y)；Remark 5.10：两版本均有 ρ(ax+a−1)/τ(ax+a−1)≤([a/2]+1)·对应值。
+
+- **截断论证（化解 ℕ∞ 障碍）**：论文 τ(x)=min_{P∈B(x)} s(P) 允许无限集 P、s(P)=sup_n r(P,n)∈ℕ∞。
+  但极小总可由有限集达到：若 P 覆盖 [0,x]，令 P'=P∩[0,x]，则 n≤x 的表示 p+q=n 满足 p,q≤x，
+  故 P' 仍覆盖 [0,x]；且 P'⊆P ⇒ r(P',n)≤r(P,n) ⇒ s(P')≤s(P)。因此 τ 可在有限集框架内实现，
+  无需引入 ℕ∞。`sOf_eq_rhoOf_two_mul` 进一步证实有限 P⊆[0,x] 时 s(P)=rhoOf(P,2x)，与论文有限值一致。
+- `sOf P=sup_{n≤2·sup P} r(P,n)`（有限集上确界）、`repPairs_le_sOf`（任意 n 的 r≤s）。
+- `sOf_mixRadix_le`（= Prop 5.6(3)/Lemma 5.5(2)）：`s(A+d*B)≤alphaOf A (d−1)·s(B)`。
+  与 ρ 版本 `rhoOf_mixRadix_le` 的关键差异：此处 q=n/d 无上界约束，故用 `repPairs_le_sOf B q`
+  代替 `rhoOf_spec B y q`（后者依赖 q≤y）。
+- **`theorem_5_7_tau`**：`tauVal(xy+x+y)≤alphaVal x·tauVal y`；
+  **`tau_three_mul_two`**：`tauVal(3x+2)≤2·tauVal x`（Remark 5.10 的 a=3 τ 版本，复用 α(2)=2）。
+
+`CheckTau.lean` 9 项 `#eval` 全 true（α({0,1},2)=2、4 个 s(P)=rho(P,2x) 一致性、4 个 Prop 5.6(3) 链判据）；
+`lake build ErdosTuran.Tau` 通过（零 sorry）。**意义与边界**：至此 Theorem 5.7 的 ρ 与 τ 两版本全部形式化。
+**诚实标注：均为文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想。**
+仍未形式化的是 ET-lub Λ=inf_{B∈B(ℕ)} s(B)（无限基下确界）与 Corollary 3.4 极限等式（需 ℕ∞ 框架），
+已诚实标注为下一步。
