@@ -1,6 +1,6 @@
 # 最终报告：Erdős–Turán 加法基猜想
 
-日期：2026-12-06（第九轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
+日期：2026-12-06（第十轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
 
 ## 结论归类
 
@@ -12,10 +12,12 @@
   第八轮：**Theorem 5.7 递归上界 ρ(xy+x+y)≤α(x)ρ(y) 及 α(x)=min_P max_{n≤x}(r(P,n)+r(P,n+x+1)) 的完整形式化**（零 sorry，12 条真证），
   并真证推论 ρ(3x+2)≤2ρ(x)（论文 Remark 5.10）；
   第九轮：**Theorem 5.7 的 τ 版本 τ(xy+x+y)≤α(x)τ(y) 及 τ(3x+2)≤2τ(x) 的完整形式化**（零 sorry，8 条真证），
-  用有限集上确界 s(P) 实现论文 τ（截断论证说明二者相等），无需引入 ℕ∞）；
+  用有限集上确界 s(P) 实现论文 τ（截断论证说明二者相等），无需引入 ℕ∞；
+  第十轮：**Lemma 3.9（τ≤α≤2τ）、Lemma 5.1（α≤⌊(x+1)/2⌋+1）及 Theorem 5.7 全部推论族
+  （Cor 5.8/5.9/5.11、Remark 5.10 一般形式，ρ 与 τ 双版本）的完整形式化**（零 sorry，22 条真证））；
 计算前沿 M=3（ρ≤6）从文献记录的 x=233 **推进到 N=280**（三个独立求解器见证）。
 第六轮局部搜索实验为阴性结果（未推进前沿），已如实记录；
-第七、八、九轮形式化论文 §5 核心代数恒等式及其递归上界推论（ρ 与 τ 双版本）（详见 §2）。
+第七至十轮形式化论文 §3–§5 核心代数恒等式、递归上界及其全部显式推论（ρ 与 τ 双版本）（详见 §2）。
 这些都是重大进展，但均非猜想的证明，详见 §2 与 §7。）
 
 为依据分四节说明：状态核查、形式化交付、证明尝试与障碍、计算实验。
@@ -160,8 +162,28 @@ Tau 模块 `lake build ErdosTuran.Tau` 通过（零 sorry）。至此 Theorem 5.
 **诚实标注：Theorem 5.7(2)、Remark 5.10(τ)、Lemma 5.5(2) 均为文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想。**
 仍需 ℕ∞ 的是论文的 ET-lub Λ=inf_{B∈B(ℕ)} s(B)（无限基的下确界）与 Corollary 3.4 的极限等式，未形式化。
 
-Lean 现总计 **59 条真证声明 + 1 个 sorry（主定理）**，分布在七个形式化文件 + 五个验证文件。
-**诚实标注：单调性、Lemma 5.4、Theorem 5.7（ρ 与 τ 双版本）均为文献已知结果，本工作为独立形式化，非新数学。**
+第十轮新增（`lean/ErdosTuran/AlphaBounds.lean`，约 230 行，零 sorry，22 条真证声明）：
+完成论文 §3 的 α 上界与 §5 的**全部显式推论族**——补全 Theorem 5.7 的应用链：
+
+- `repPairs_le_card`（r(P,n)≤|P|，投影到第一坐标单射）、`rhoOf_le_sOf`；
+- **Lemma 3.8**：`sOf_le_alphaOf`（s(P)≤α(P,x)，按 m≤x / x<m 分两支）与
+  `alphaOf_le_two_sOf`（α(P,x)≤ρ(P,x)+s(P)≤2s(P)）；
+- **Lemma 3.9**：`tauVal_le_alphaVal`（τ≤α）与 `alphaVal_le_two_tauVal`（α≤2τ），对 min 取极值；
+- **Lemma 5.1**：取 P=[0,⌊(x+1)/2⌋]（证 `isBasis_range_half`），用帐篷函数性质
+  （`repPairsSet_range_two`/`_zero`）证 `alphaOf_range_half_le`，取 min 得 `alphaVal_le_half`（α(x)≤⌊(x+1)/2⌋+1）；
+- **Cor 5.8**（ρ/τ）：`rhoVal/tauVal(xy+x+y) ≤ 2τ(x)·(ρ/τ)(y)`，由 Lemma 3.9；
+- **Cor 5.9**（ρ/τ）：≤ (⌊(x+1)/2⌋+1)·(ρ/τ)(y)，由 Lemma 5.1；
+- **Remark 5.10 一般形式**（ρ/τ）：a≥1 ⇒ (ρ/τ)(ax+a−1) ≤ (⌊a/2⌋+1)·(ρ/τ)(x)，
+  由 Theorem 5.7 取 x↦a−1 并用算术代换 `sub_one_mul_add`；
+- **Cor 5.11**（ρ/τ）：a,b≥1 ⇒ (ρ/τ)(2ab−b−1) ≤ a·(ρ/τ)(b−1)，
+  取 x↦2a−2, y↦b−1，用 `cor_5_11_arg_eq` 与 `alphaVal_two_sub_two_le`（α(2a−2)≤a）。
+
+`CheckAlphaBounds.lean` 9 项 `#eval`（4 个 Lemma 3.8 链、5 个 Lemma 5.1 代价）全 true，2 个算术代换恒等式真证；
+AlphaBounds 模块 `lake build ErdosTuran.AlphaBounds` 通过（零 sorry）。至此论文 §5 的 Theorem 5.7 及全部 5 类推论均形式化完毕。
+**诚实标注：Lemma 3.8/3.9/5.1、Cor 5.8/5.9/5.11、Remark 5.10 均为文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想。**
+
+Lean 现总计 **81 条真证声明 + 1 个 sorry（主定理）**，分布在八个形式化文件 + 六个验证文件。
+**诚实标注：单调性、Lemma 5.4、Theorem 5.7（ρ 与 τ 双版本）、全部 §5 推论均为文献已知结果，本工作为独立形式化，非新数学。**
 
 ---
 
@@ -173,7 +195,7 @@ Lean 现总计 **59 条真证声明 + 1 个 sorry（主定理）**，分布在�
 | D2 均值→逐点 | 无进展 | Ruzsa Σr²=O(N) 排除均值法；Erdős–Fuchs 只排除累加近线性，不排除有界振荡 |
 | D3 结构刻画 | 无进展 | 所有必要条件（密度 O(√N)、差集、模分布）都被 Ruzsa 构造满足；ℤ_m 版本有界 |
 | D4 反例搜索 | 无反例 | 有限构造不能提升；ℕ₀ 的初始段不可环绕 |
-| D5 Lean 侧 | **59 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本与 τ(3x+2)≤2τ(x)） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；ET-lub Λ=inf s(B)（无限基下确界，需 ℕ∞）与 Corollary 3.4 极限等式未形式化；猜想主定理仍是 sorry |
+| D5 Lean 侧 | **81 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本 + 22 `AlphaBounds.lean` 含 Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；ET-lub Λ=inf s(B)（无限基下确界，需 ℕ∞）与 Corollary 3.4 极限等式未形式化；猜想主定理仍是 sorry |
 
 **精确障碍总结**（文献核实，带 DOI 见 `literature.md`）：
 - Ruzsa (1990, doi:10.1007/BF01302934)：Σσ²=O(N)，固定阶矩方法全部失效。
@@ -229,8 +251,9 @@ Lean 现总计 **59 条真证声明 + 1 个 sorry（主定理）**，分布在�
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 59 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
-  6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`）与有限搜索结果。
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 81 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
+  6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`、
+  22 条 `AlphaBounds.lean`）与有限搜索结果。
 - 猜想主定理以 `sorry` 陈述；任何"数值上没找到反例"均未被表述为"已证明"。
 - 以上 13 条引理虽含"无界性定理"（ℕ₀ 全基），但**针对具体基**，绝非猜想（猜想要求任意渐近基）。
 - 重复劳动已标注：D1 归约、Erdős–Fuchs 准确表述、奇偶性恒等式均为已知结果，
@@ -278,12 +301,23 @@ Lean 现总计 **59 条真证声明 + 1 个 sorry（主定理）**，分布在�
   `lake build ErdosTuran.Tau` 通过。**诚实标注：均为文献已知结果，本轮为独立形式化，非新数学，
   不证明/证伪猜想**；Theorem 5.7 的 ρ 与 τ 两版本至此全部完成。
 
+- **第十轮攻坚成果（2026-12-06）**：在 Theorem57/Tau 之上补全论文 §3 的 α 上界与 §5 的**全部显式推论族**
+  （`AlphaBounds.lean`，零 sorry，22 条真证）。真证 **Lemma 3.8/3.9**（逐点 s(P)≤α(P,x)≤ρ(P,x)+s(P)≤2s(P)，
+  取 min 得 τ(x)≤α(x)≤2τ(x)）与 **Lemma 5.1**（取 P=[0,⌊(x+1)/2⌋]，用帐篷函数唯一分解得 α(x)≤⌊(x+1)/2⌋+1）。
+  由此组装 Theorem 5.7 的全部应用推论（ρ 与 τ 双版本）：**Cor 5.8**（≤2τ(x)·）、**Cor 5.9**（≤(⌊(x+1)/2⌋+1)·）、
+  **Remark 5.10 一般形式**（a≥1 ⇒ (ρ/τ)(ax+a−1)≤(⌊a/2⌋+1)·）、**Cor 5.11**（a,b≥1 ⇒ (ρ/τ)(2ab−b−1)≤a·）。
+  算术代换 succ+ring（Nat 饱和减法）单独真证。`CheckAlphaBounds.lean` 9 项 `#eval` 全 true；
+  `lake build ErdosTuran.AlphaBounds` 通过。**诚实标注：均为文献已知结果，本轮为独立形式化，
+  非新数学，不证明/证伪猜想**；论文 §5 的 Theorem 5.7 及全部 5 类推论至此形式化完毕。
+
 - **下一步建议（更新）**：
   1. ~~形式化 König 引理 / D1 全链~~ **已完成**；~~ρ 函数对接~~ **已完成**；~~ρ 单调性~~ **已完成**；
      ~~Lemma 5.4 混合基数恒等式~~ **已完成**；~~Theorem 5.7 ρ 版本 + ρ(3x+2)≤2ρ(x)~~ **已完成**；
      ~~Theorem 5.7 τ 版本 + τ(3x+2)≤2τ(x)（截断论证化解 ℕ∞）~~ **已完成**；
-  2. **形式化 ET-lub Λ=inf_{B∈B(ℕ)} s(B) 与 Corollary 3.4**（τ(x)、σ(n) 趋于 Λ；α(x)→∞ ⟺ τ(x)→∞ ⟺ ET）：
-     这是论文 §3 的极限等式，需对无限基 B 的 s(B) 取下确界（ℕ∞/WithTop ℕ 框架），
+     ~~Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 一般形式~~ **已完成**；
+  2. **形式化 ET-lub Λ=inf_{B∈B(ℕ)} s(B) 与 Corollary 3.4 / Theorem 6.9**（τ(x)、σ(n) 趋于 Λ；
+     α(x)→∞ ⟺ τ(x)→∞ ⟺ ET；及 Λ≥6 即任意基 sup r≥6）：
+     这是论文 §3/§6 的极限等式与定量下界，需对无限基 B 的 s(B) 取下确界（ℕ∞/WithTop ℕ 框架），
      并把 Λ≥limρ(x) 与我们的 D1 归约对接；这是当前有限集框架外的自然延伸（本轮未及）；
   3. 更强搜索：改进 SAT 编码或并行化，确定 N(3) 与 M=4 的可行区间；
   4. 研究紧致性接口的核心困难：构造（或证明不存在）统一的有限覆盖族——
@@ -293,4 +327,4 @@ Lean 现总计 **59 条真证声明 + 1 个 sorry（主定理）**，分布在�
 
 ## 交付物清单
 `env.md` · `status.md` · `literature.md` · `proof_attempts.md` · `FINAL.md` ·
-`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean` + 5 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令）· `adversary.md`（对抗复核）
+`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean` + 6 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令）· `adversary.md`（对抗复核）

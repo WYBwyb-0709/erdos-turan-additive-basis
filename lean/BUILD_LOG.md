@@ -206,3 +206,27 @@ sOf/rhoOf/alphaOf 经传递依赖主定理 sorry，求值用 `#eval!`（底层�
 最终全量确认：6 个模块（AdditiveBasis/Koenig/Rho/MixRadix/Theorem57/Tau）`lake build` 全 OK；
 5 个 Check 文件（CheckKoenig/CheckRho/CheckMixRadix/CheckTheorem57/CheckTau）全 0 error。
 累计：**59 条真证声明 + 1 个 sorry（主定理）**，分布 7 个形式化文件 + 5 个验证文件。
+
+## 第十轮：AlphaBounds.lean（2026-12-06）
+
+文件 `ErdosTuran/AlphaBounds.lean`（约 230 行，零 sorry，22 条真证声明），
+在 Theorem57/Tau 之上形式化 Grekos et al. 2003 的 α 上界（Lemma 3.9/5.1）与 §5 全部推论族。
+
+编译方式：`lake env lean ErdosTuran/AlphaBounds.lean`（迭代）+ `lake build ErdosTuran.AlphaBounds`（生成 olean）。
+设 `set_option maxHeartbeats 1200000`（omega 在 sOf_le_alphaOf 的分支上需较多心跳）。
+
+编译迭代（约 6 轮 `lake env lean`）：
+| 轮次 | 结果 | 问题 | 修正 |
+|---|---|---|---|
+| 1 | error | `Finset.eq_empty_iff_forall_not_mem` 不存在（沿用 Tau 的旧写法）；`simp only` 无进展；Prod.ext 未闭合；omega 心跳超限 | 改 `not_nonempty_iff_eq_empty.mp` + `rintro ⟨p,hp⟩`；设 maxHeartbeats；`Prod.ext` 改 `ext <;> assumption` |
+| 2 | error | `card_le_card_of_injOn` 传 Set 强制转换，`rw [mem_repPairsSet]` 匹配失败；`let t` 使 rw 失配；h0 未证 | `change p ∈ repPairsSet ... at hp`；加 `change ... (t+1) ...` 对齐 let；新增 `repPairsSet_range_zero`/`_two` 引理 |
+| 3 | error | Prod.ext 第二分量 omega 缺 p.1=q.1；heq 在 hn0 后失配 | `change p.1 = q.1 at hpq`；调整 rw 顺序先 heq 后 hn0 |
+| 4 | error | 推论族算术：omega 不能处理乘法；Nat 饱和减法 ring_nf 不彻底 | succ 替换 + `ring_nf`（sub_one_mul_add）；succ + h2a/hb1 + hsplit + omega（cor_5_11_arg_eq） |
+| final | **通过** | — | — |
+
+数值验证 `CheckAlphaBounds.lean` 9 项全 true（4 个 Lemma 3.8 链、5 个 Lemma 5.1 代价），
+2 个算术代换恒等式真证。sOf/alphaOf/rhoOf 经传递依赖主定理 sorry，求值用 `#eval!`。
+
+最终全量确认：7 个模块（AdditiveBasis/Koenig/Rho/MixRadix/Theorem57/Tau/AlphaBounds）`lake build` 全 OK；
+6 个 Check 文件（CheckKoenig/CheckRho/CheckMixRadix/CheckTheorem57/CheckTau/CheckAlphaBounds）全 0 error。
+累计：**81 条真证声明 + 1 个 sorry（主定理）**，分布 8 个形式化文件 + 6 个验证文件。

@@ -260,3 +260,28 @@ Theorem 5.7：ρ(xy+x+y)≤α(x)ρ(y) 且 τ(xy+x+y)≤α(x)τ(y)；Remark 5.10�
 **诚实标注：均为文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想。**
 仍未形式化的是 ET-lub Λ=inf_{B∈B(ℕ)} s(B)（无限基下确界）与 Corollary 3.4 极限等式（需 ℕ∞ 框架），
 已诚实标注为下一步。
+
+### 3.10 第十轮：α 上界与 §5 推论族的形式化（2026-12-06）
+
+在 Theorem57/Tau 之上独立形式化论文 §3 的 α 上界与 §5 的**全部显式推论族**
+（`lean/ErdosTuran/AlphaBounds.lean`，零 sorry，22 条真证声明）。核实原文（pp. 344–349）：
+
+- **Lemma 3.8/3.9**（p. 344）：逐点 `s(P)≤α(P,x)≤ρ(P,x)+s(P)≤2s(P)`，对 B(x) 取 min 得
+  `τ(x)≤α(x)≤2τ(x)`。形式化为 `sOf_le_alphaOf`（按 m≤x / x<m=n+x+1 分两支）、
+  `alphaOf_le_two_sOf`、`rhoOf_le_sOf`，再取 min 得 `tauVal_le_alphaVal`、`alphaVal_le_two_tauVal`。
+- **Lemma 5.1**（p. 346）：`ρ(x)≤τ(x)≤α(x)≤⌊(x+1)/2⌋+1`，原文"tests the interval N[⌊(x+1)/2⌋]"。
+  取 P=[0,t], t=⌊(x+1)/2⌋（证 `isBasis_range_half`：t≤x 且 2t≥x 保证覆盖），
+  用帐篷函数唯一分解 `repPairsSet_range_two`/`_zero` 证 `alphaOf_range_half_le`，取 min 得 `alphaVal_le_half`。
+- **Cor 5.8/5.9**（p. 348）：分别用 Lemma 3.9（α≤2τ）与 Lemma 5.1（α≤⌊(x+1)/2⌋+1）代入 Theorem 5.7，
+  得 ρ/τ(xy+x+y) 的双版本上界。
+- **Remark 5.10 一般形式**（p. 348）：a≥1 时 x↦a−1, y↦x 代入 Theorem 5.7，
+  算术 `sub_one_mul_add`: (a−1)x+(a−1)+x = ax+a−1，α(a−1)≤a/2+1（Lemma 5.1），得 (ρ/τ)(ax+a−1)≤(⌊a/2⌋+1)(ρ/τ)(x)。
+- **Cor 5.11**（p. 349）：a,b≥1 时 x↦2a−2, y↦b−1，算术 `cor_5_11_arg_eq` + `alphaVal_two_sub_two_le`（α(2a−2)≤a），
+  得 (ρ/τ)(2ab−b−1)≤a(ρ/τ)(b−1)。
+
+`CheckAlphaBounds.lean` 9 项 `#eval` 全 true（4 个 Lemma 3.8 链、5 个 Lemma 5.1 代价）；
+`lake build ErdosTuran.AlphaBounds` 通过（零 sorry）。**意义与边界**：论文 §5 的 Theorem 5.7
+及全部 5 类推论至此形式化完毕，给出 ρ/τ 增长的可递推上界族。
+**诚实标注：均为文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想。**
+仍未形式化的是 ET-lub Λ=inf_{B∈B(ℕ)} s(B)、Corollary 3.4 极限等式与 Theorem 6.9（Λ≥6），
+均需 ℕ∞ 无限基框架，诚实标注为下一步。
