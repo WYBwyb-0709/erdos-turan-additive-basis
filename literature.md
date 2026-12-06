@@ -302,13 +302,15 @@ Theorem 5.7：ρ(xy+x+y)≤α(x)ρ(y) 且 τ(xy+x+y)≤α(x)τ(y)；Remark 5.10�
   本工作新增有序计数 SAT 编码 `experiments/sat_rho_ordered.py`：判定"存在覆盖 [0,70]、有序表示数≤K 的基"，
   K=5 三个独立求解器（Cadical195/Glucose4/Cadical153）全部 UNSAT（0.66–0.80s），K=6 全部 SAT
   （19 元素见证，独立复核覆盖 [0,70] 且 max ordered R=6）。因 2^71 全穷举无法在 Lean 内核 `native_decide`
-  完成，以**明确标注的 axiom** `rho_70_ge_six` 接入，作为唯一非逻辑输入。
+  完成，第十一轮以**明确标注的 axiom** `rho_70_ge_six` 接入作为唯一非逻辑输入
+  （注：第十三轮已用 `native_decide` 去公理化，见 §3.13）。
 
 `CheckLimitEquiv.lean` 6 项 `#eval` 全 true；9 个模块 `lake build` 全 OK。
 **意义与边界**：论文 §3 极限等价链与 §6 Theorem 6.9（Λ≥6）至此形式化，把 ρ/τ 函数族与 ET-lub 完整对接。
 **诚实标注：均为文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想；Theorem 6.9 的下界
-依赖外部 SAT 计算（axiom），非纯 Lean 内核证明。** 仍未形式化的是 Cor 3.17（σ(n)→Λ）、
-Lemma 3.15（|P|≥(√(8x+9)−1)/2）与 Proposition 6.15（ρ 跳变⇒τ>ρ），诚实标注为下一步。
+依赖外部 SAT 计算（axiom），非纯 Lean 内核证明。**（注：axiom 已于第十三轮消除，见 §3.13；
+Lemma 3.15 已于第十二轮形式化。）仍未形式化的是 Cor 3.17（σ(n)→Λ）与
+Proposition 6.15（ρ 跳变⇒τ>ρ），诚实标注为下一步。
 
 ### 3.12 第十二轮：Lemma 3.15 有限基元素数下界的形式化（2026-12-06）
 
@@ -330,3 +332,30 @@ $|P|\ge(\sqrt{8x+9}-1)/2$。等价无根号形式 $8x+9\le(2|P|+1)^2$、$x+1\le|
 （任何 [0,x] 基至少约 √(2x) 个元素）。**诚实标注：文献已知结果，本轮为独立形式化，非新数学，
 不证明/证伪猜想。** 仍未形式化的是 Cor 3.17（σ(n)→Λ）与 Proposition 6.15（ρ 跳变⇒τ>ρ），
 诚实标注为下一步。
+
+### 3.13 第十三轮：ρ(70)≥6 去公理化——Lean 内核 `native_decide`（2026-12-06）⭐
+
+第十一轮为 ρ(70)=6（论文 §6.4 Maple 穷举）接入的 axiom `rho_70_ge_six` 是本项目**唯一非逻辑输入**。
+本轮将其彻底消除：`lean/ErdosTuran/NativeRho70.lean`（零 sorry、零 axiom，13 条声明）
+用逐位 DFS 把该有限计算内化到 Lean 内核。
+
+**核心算法发现**：对特征向量 x（x_p=1⇔p∈A），有序表示数满足
+$R(A,n)=2x_n+S_n$，其中 $S_n=\sum_{p=1}^{n-1}x_p x_{n-p}$ 只依赖已定位的低位。
+故逐位决定 x_n 时可即时剪枝（S_n≥6 则两支皆不可行，R∈[1,5] 约束极强）。
+Python 原型验证：2^71 空间压缩到 **102272 节点、0.17 秒**判定 K=5 UNSAT——
+这使 `native_decide` 在 Lean 内核直接可算。
+
+**形式化结构**：
+- `repCountBool x n`（Finset.card 特征向量有序计数）、`searchSteps k x`（k 剩余位，两分支 append）。
+- `noSmallBasis70 : Bool := searchSteps 71 []`，`example : noSmallBasis70 = false := by native_decide`。
+- 可靠性桥接（均为真证）：`repCountBool_eq_ordered`、`isPrefix_append`、`listToFinset_eq_trunc`、
+  `prefix_mem_eq`、`repCountBool_eq_of_prefix`、`searchSteps_true_of_good`
+  （归纳不变量 k + x.length = 71：若 A 是 K=5 基则搜索必返回 true）、
+  `no_goodFinsetOrd_of_noSmallBasis`、`rho_70_ge_six_proved : 6 ≤ rhoVal 70`。
+- `Theorem69.lean` 删除 axiom，`rho_70_ge_six` 改为真证定理；Theorem 6.9（Λ≥6）现在纯内核证明。
+
+`CheckNativeRho70.lean`：`#eval! noSmallBasis70 = false`，三个关键定理 #check 就位；
+全仓库 11 模块 build + 9 Check 文件全通过。
+**意义与边界**：外部 SAT/Maple 有限计算已完全内化为 Lean 内核可检查的穷举，
+Theorem 6.9 不再依赖任何 axiom。**这是文献已知结果的独立机器检验，非新数学，不证明/证伪猜想。**
+仍未形式化的是 Cor 3.17（σ(n)→Λ）与 Proposition 6.15（ρ 跳变⇒τ>ρ）。

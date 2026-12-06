@@ -271,3 +271,33 @@ Lemma 3.15（有限基元素数下界 |P|≥(√(8x+9)−1)/2）。
 `CheckCardLowerBound.lean` 9 项 `#eval!` 全 true。
 累计：**104 条真证声明 + 1 个 sorry（主定理）+ 1 个外部计算 axiom**，
 分布 11 个形式化文件 + 8 个验证文件。
+
+## 第十三轮：NativeRho70.lean——ρ(70)≥6 去公理化（2026-12-06）⭐重大突破
+
+`ErdosTuran/NativeRho70.lean`（零 sorry、零 axiom，13 条声明）把原唯一 axiom `rho_70_ge_six`
+改为 **Lean 内核 `native_decide` 真证**。关键发现：逐位 DFS 用恒等式 R(A,n)=2·x_n+S_n
+（S_n 只依赖已定位低位，S_n≥6 即剪枝），把 2^71 搜索空间压到约 10^5 节点（Python 原型 0.17s）。
+`searchSteps k x`（k 剩余位数，x 特征向量前缀）在 `native_decide` 下判定 `noSmallBasis70=false`。
+
+可靠性桥接（真证）：`repCountBool_eq_ordered`（特征向量有序计数）、`isPrefix_append`/
+`listToFinset_eq_trunc`/`prefix_mem_eq`（前缀一致性）、`repCountBool_eq_of_prefix`、
+`searchSteps_true_of_good`（归纳不变量 k+x.length=71：K=5 基⇒搜索返回 true）、
+`no_goodFinsetOrd_of_noSmallBasis`、`rho_70_ge_six_proved : 6≤rhoVal 70`。
+
+Theorem69.lean 删除 axiom，改 `lemma rho_70_ge_six := rho_70_ge_six_proved`；
+Theorem 6.9（Λ≥6）现在纯 Lean 内核真证。
+
+编译迭代：
+| 文件 | 轮次 | 问题 | 修正 |
+|---|---|---|---|
+| _probe | 1-3 | `decreasing_by` 的 omega 未处理 Nat 减法/¬k=0 | 改终止度量 k；`decreasing_by all_goals omega` |
+| NativeRho70 | 1 | 追加内容落在 `end ErdosTuran` 之后 → 命名空间外 | 删除中间 end |
+| NativeRho70 | 2-5 | List.filter.length vs Finset.card 的 congr 失败；Bool&&/Prop 混用；congr 后成员资格展开层级 | repCountBool 改用 Finset.card；`Bool.and_eq_true_iff`；`simp only [mem_filter, mem_range, mem_coe]` |
+| NativeRho70 | 6 | `prefix_mem_eq` 的 getD 显示形式不一 | 改证 `listToFinset_eq_trunc`（Finset 截断相等） |
+| NativeRho70 | 7 | false 分支 `repCountBool x x.length` 不满足 n<x.length | 对称化 searchSteps（两分支都 append） |
+| searchSteps_true_of_good | 1 | OR 左右分支搞反；isPrefix_append 的 Bool 等式方向；k+x.length 归纳不变量 | right/left 对应 true/false 分支；`.symm`；改用 k+x.length=71 避免 Nat 减法 |
+
+最终全量确认：11 个模块 `lake build` 全 OK；9 个 Check 文件 0 error；
+`CheckNativeRho70` 中 `#eval! noSmallBasis70=false`，三个定理 #check 全部就位。
+累计：**113 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，
+分布 12 个形式化文件 + 9 个验证文件。**这是把外部 SAT 计算完全内化的里程碑**。

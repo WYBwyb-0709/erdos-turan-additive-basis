@@ -1,5 +1,6 @@
 import Mathlib
 import ErdosTuran.LimitEquiv
+import ErdosTuran.NativeRho70
 
 noncomputable section
 open Classical
@@ -27,9 +28,9 @@ B(ℕ)={P⊆ℕ : P+P=ℕ}，ET-lub Λ=inf_{P∈B(ℕ)} s(P)。Theorem 6.9 断�
 ρ(70)=6 的下界（K=5 不可行）在论文中是 Maple 计算机穷举，非手证；
 本工作中由 `experiments/sat_rho_ordered.py` 用三个独立 SAT 求解器
 （Cadical195/Glucose4/Cadical153）一致判定 K=5 UNSAT、K=6 SAT 并复核见证。
-因 2^71 集合的全穷举无法在 Lean 内核以 `native_decide` 完成，
-该有限计算事实以 `axiom rho_70_ge_six` 显式接入，标注为**外部有限计算输入**。
-除此之外 Theorem 6.9 的所有逻辑步骤均为真证（零 sorry）。
+本文件第十二轮起通过 `NativeRho70.lean` 用逐位 DFS（约 10^5 节点）
+在 Lean 内核以 `native_decide` 真证 ρ(70)≥6，消除了原 axiom。
+Theorem 6.9 现在所有逻辑步骤均为真证（零 sorry、零 axiom）。
 这是文献已知结果的独立形式化，非新数学，不证明/证伪 Erdős–Turán 猜想。
 -/
 
@@ -111,10 +112,9 @@ lemma rhoVal_le_sInf_of_basis {P : Set ℕ} (hP : IsBasisInf P) (x : ℕ) :
     exact repCountOrdered_le_sInf P n₀
   exact (ENat.natCast_le_natCast.mpr hrho_le_rhoOf).trans hfinal
 
-/-- 外部有限计算输入（论文 §6.4 Maple 穷举的三求解器独立复现）：
-    ρ(70) ≥ 6，即不存在覆盖 [0,70]、有序表示数 ≤5 的基。
-    见 `experiments/sat_rho_ordered.py` 与 `experiments/SAT_E1.md`。 -/
-axiom rho_70_ge_six : 6 ≤ rhoVal 70
+/-- ρ(70) ≥ 6：原为论文 §6.4 Maple 穷举/外部 SAT axiom，现由 `NativeRho70.lean`
+    以 Lean 内核 `native_decide` 真证（逐位 DFS，零 axiom）。见 `experiments/sat_rho_ordered.py`。 -/
+lemma rho_70_ge_six : 6 ≤ rhoVal 70 := rho_70_ge_six_proved
 
 /-- 任意无限基 P 的 s(P) ≥ 6（Theorem 6.9 的点态形式）。 -/
 lemma sInf_ge_six (P : Set ℕ) (hP : IsBasisInf P) : (6 : ℕ∞) ≤ sInf P := by

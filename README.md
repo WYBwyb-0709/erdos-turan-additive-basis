@@ -82,16 +82,20 @@ Lean 4.36.0 + mathlib4 v4.36.0。`AdditiveBasis.lean` **编译通过**，唯一 
 - **Cor 5.11**：a,b≥1 ⇒ (ρ/τ)(2ab−b−1) ≤ a·(ρ/τ)(b−1)；
 - `CheckAlphaBounds.lean` 9 项 `#eval` 全 true。论文 §5 的 Theorem 5.7 及全部 5 类推论均形式化完毕。
 
-**第十一轮新增 `LimitEquiv.lean`（~170 行，零 sorry）+ `Theorem69.lean`（~130 行，零 sorry + 1 个标注 axiom）——§3/§6 极限链：**
+**第十一轮新增 `LimitEquiv.lean`（~170 行，零 sorry）+ `Theorem69.lean`（~130 行，零 sorry、零 axiom）——§3/§6 极限链：**
 - **Lemma 3.3**：ρ(x)≤τ(x)≤ρ(2x)（截断保持基 `isBasisFinset_restrict` + 上确界单调）；
 - **Lemma 3.2**：τ 单调；**Cor 3.4**：ρ 有界⟺τ 有界⟺猜想为假（(ETτ)）；
 - **Theorem 6.9**：在 ℕ∞ 框架定义 `IsBasisInf`/`sInf`/`lambdaUB`，以 Lemma 1.3 截断骨架
   `rhoVal_le_sInf_of_basis` 真证 Λ≥6；
-- ρ(70)=6 由 `experiments/sat_rho_ordered.py` 三求解器复现（K=5 UNSAT、K=6 SAT），
-  以**明确标注的 axiom** `rho_70_ge_six` 接入（唯一非逻辑输入，对应论文 Maple 穷举）；
+- ρ(70)=6 原由 `experiments/sat_rho_ordered.py` 三求解器复现（K=5 UNSAT、K=6 SAT）并以 axiom 接入；
+  **第十三轮起 `NativeRho70.lean` 用逐位 DFS + `native_decide` 在 Lean 内核真证，axiom 已消除**；
 - `CheckLimitEquiv.lean` 6 项 `#eval` 全 true。
 
-Lean 合计 **94 条真证声明 + 1 个 sorry（主定理）+ 1 个外部计算 axiom（ρ(70)≥6，已标注）**。
+**第十二/十三轮新增 `CardLowerBound.lean`（~200 行，Lemma 3.15 元素数下界，零 sorry 零 axiom）
++ `NativeRho70.lean`（~200 行，ρ(70)≥6 去公理化，零 sorry 零 axiom）
++ `CheckCardLowerBound.lean`/`CheckNativeRho70.lean`。**
+
+Lean 合计 **113 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
