@@ -47,6 +47,18 @@ ErdosTuran/AdditiveBasis.lean:431:8: warning: declaration uses `sorry`
   13. `repCountOrdered_odd_even`（**Erdős–Turán 奇偶性定理**：奇数 n 时 R=2r 为偶数）
 - 主定理 1 个（**sorry，猜想本身**）：`erdos_turan_additive_basis`
 
+## 第七轮：混合基数 Lemma 5.4 形式化（`ErdosTuran/MixRadix.lean`，436 行，零 sorry）
+
+形式化 Grekos et al. 2003 §5 核心代数恒等式，9 条真证声明：
+`repPairsSet`/`repPairs`（有序表示对）、`mem_repPairsSet`、`repCountOrdered_eq_repPairs`、
+`mixRadix`/`mem_mixRadix`、`sum_mod_case`（核心分岔）、`mixRadix_decomp(_unique)`、
+`branch1_card`/`branch2_card`（两支双射）、**`repPairs_mixRadix`（Lemma 5.4）**。
+
+编译迭代（`lake env lean` 快速路径，约 25 轮）：主要是 Finset membership 展开（Quot.lift 问题，
+改用 `mem_repPairsSet`/`mem_mixRadix` 刻画引理）、Nat 乘法交换的 omega 处理（用 `rw [Nat.mul_comm]`
++ `Nat.le_add_left`/`Nat.lt_add_of_pos_left`）、card_bij' 的正逆映射对齐。
+`CheckMixRadix.lean` 7 项 `#eval` 全 true。全量 `lake build` 通过，**39 条真证声明 + 1 sorry**。
+
 ## 第六轮：ρ 单调性形式化（`Rho.lean` 扩至 182 行，`CheckRho.lean`，零 sorry）
 
 在第五轮 `Rho.lean` 基础上新增 3 条真证声明（Grekos et al. 2003 Lemma 1.2）：

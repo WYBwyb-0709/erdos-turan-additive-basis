@@ -198,3 +198,19 @@ J. Number Theory（ScienceDirect S0022314X03001082，2003）。DOI 见该 PII。
     原文 6.8 已声明 233 非证明断点，故"推进前沿"不等于"推翻文献"。N=270/275/280 正在判定中。
   - 意义：为 D1 归约中的阈值函数 $N(M)$ 提供具体数据点（$N(1){+}1=6,\ N(2){+}1=56,\ N(3){+}1\ge266$），
     与文献 ρ 断点 $\{1,6,13,56,70,\ldots\}$ 对齐。
+
+### 3.7 第七轮：Lemma 5.4 的机器检验（2026-12-06）
+
+在形式化层面独立验证了 Grekos–Haddad–Helou–Pihko (2003) §5 的**核心代数工具** Lemma 5.4
+（`lean/ErdosTuran/MixRadix.lean`，436 行零 sorry，9 条真证声明）：
+
+- 混合基数构造 C = A + d·B（d > max A）的每个元素有唯一分解 c = a + d·b（`mixRadix_decomp`）。
+- 核心分岔 `sum_mod_case`：若 (a₁+d b₁)+(a₂+d b₂)=dq+e 且 a₁,a₂<d、e<d，则
+  a₁+a₂=e 且 b₁+b₂=q，或 a₁+a₂=d+e 且 b₁+b₂=q−1。
+- **`repPairs_mixRadix`（= Lemma 5.4）**：r(C,dq+e) = r(A,e)·r(B,q) + r(A,d+e)·r(B,q−1)
+  （有序表示数，q≥1），由两支双射 `branch1_card`/`branch2_card` 合并而成。
+- `CheckMixRadix.lean` 的 7 项 `#eval`（多组参数）全 true。
+
+**意义与边界**：这是论文 Theorem 5.7 递归上界 ρ(xy+x+y)≤α(x)ρ(y)（进而 ρ(3x+2)≤2ρ(x)）的基石，
+该上界解释了 ρ 的断点结构（文献 §6 用它在 x=233 后继续推进）。** Lemma 5.4 是文献已知结果，
+本工作为独立形式化，非新数学；Theorem 5.7 本身尚未形式化，不证明/证伪猜想。**
