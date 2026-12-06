@@ -229,4 +229,25 @@ sOf/rhoOf/alphaOf 经传递依赖主定理 sorry，求值用 `#eval!`（底层�
 
 最终全量确认：7 个模块（AdditiveBasis/Koenig/Rho/MixRadix/Theorem57/Tau/AlphaBounds）`lake build` 全 OK；
 6 个 Check 文件（CheckKoenig/CheckRho/CheckMixRadix/CheckTheorem57/CheckTau/CheckAlphaBounds）全 0 error。
-累计：**81 条真证声明 + 1 个 sorry（主定理）**，分布 8 个形式化文件 + 6 个验证文件。
+累计：**81 条真证声明 + 1 个 sorry（主定理）**，分布 8 个形式化文件 + 6 个验证文件。（第十轮时点快照；第十一轮见下。）
+
+## 第十一轮：LimitEquiv.lean + Theorem69.lean（2026-12-06）
+
+`ErdosTuran/LimitEquiv.lean`（零 sorry，9 条真证）：Lemma 3.3/3.2、Cor 3.4。
+`ErdosTuran/Theorem69.lean`（零 sorry，4 条真证 + 1 个标注 axiom）：Theorem 6.9 Λ≥6（ℕ∞ 框架）。
+
+外部计算：`experiments/sat_rho_ordered.py`（有序计数 SAT）判定 ρ(70)=6：
+K=5 三求解器（cadical195/glucose4/cadical153）全 UNSAT（0.66–0.80s），
+K=6 全 SAT（19 元素见证，独立复核 max ordered R=6）。以 axiom `rho_70_ge_six` 接入。
+
+编译迭代：
+| 文件 | 轮次 | 问题 | 修正 |
+|---|---|---|---|
+| LimitEquiv | 1 | sOf_mono 的 le_sup 统一失败；repPairs 投影层级错；截断一致性重写失配；sOf/rhoOf 边界参数混淆（P∈B(2x) 时 sOf=rhoOf(4x) 非 2x）；有界方向写反 | 拆出 repPairs_mono_set/rhoOf_mono_set；投影改 hp.2.1/hp.2.2；用 repCountOrdered_congr_on 后 rw；截断 P'=P∩[0,x] 后 sOf(P')=rhoOf(P',2x)≤rhoOf(P,2x)≤rhoVal(2x)；交换有界方向 |
+| Theorem69 | 1 | unfold repCountOrdered 触发 Decidable 实例不匹配；range_nonempty 名错；congr 方向反；ENat.coe_le_coe 弃用 | 先证 repCountOrdered P n≥1 再 congr 转移（不展开设版 filter）；用 ⟨0, mem_range.mpr (succ_pos x)⟩；congr 不取 symm；改 ENat.natCast_le_natCast |
+| CheckLimitEquiv | 1 | IsBasisFinset/GoodFinsetOrd 的 decide 依赖设版 Classical 判定，无法 #eval! | 绕开设版，用 Finset 版 repPairs 写纯 Nat 判据 |
+
+最终全量确认：9 个模块（AdditiveBasis/Koenig/Rho/MixRadix/Theorem57/Tau/AlphaBounds/LimitEquiv/Theorem69）`lake build` 全 OK；
+7 个 Check 文件（含新增 CheckLimitEquiv）全 0 error，CheckLimitEquiv 6 项 #eval 全 true。
+累计：**94 条真证声明 + 1 个 sorry（主定理）+ 1 个外部计算 axiom（ρ(70)≥6，已标注）**，
+分布 10 个形式化文件 + 7 个验证文件。

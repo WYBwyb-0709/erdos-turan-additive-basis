@@ -21,7 +21,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean` 435 行 + `Koenig.lean` 226 行 + `Rho.lean` 182 行 + `MixRadix.lean` 436 行 + `Theorem57.lean` ~250 行 + `Tau.lean` ~190 行 + `AlphaBounds.lean` ~230 行 + 6 个验证文件） |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean` 435 行 + `Koenig.lean` 226 行 + `Rho.lean` 182 行 + `MixRadix.lean` 436 行 + `Theorem57.lean` ~250 行 + `Tau.lean` ~190 行 + `AlphaBounds.lean` ~230 行 + `LimitEquiv.lean` ~170 行 + `Theorem69.lean` ~130 行 + 7 个验证文件） |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -82,19 +82,29 @@ Lean 4.36.0 + mathlib4 v4.36.0。`AdditiveBasis.lean` **编译通过**，唯一 
 - **Cor 5.11**：a,b≥1 ⇒ (ρ/τ)(2ab−b−1) ≤ a·(ρ/τ)(b−1)；
 - `CheckAlphaBounds.lean` 9 项 `#eval` 全 true。论文 §5 的 Theorem 5.7 及全部 5 类推论均形式化完毕。
 
-Lean 合计 **81 条真证声明 + 1 个 sorry（主定理）**。
+**第十一轮新增 `LimitEquiv.lean`（~170 行，零 sorry）+ `Theorem69.lean`（~130 行，零 sorry + 1 个标注 axiom）——§3/§6 极限链：**
+- **Lemma 3.3**：ρ(x)≤τ(x)≤ρ(2x)（截断保持基 `isBasisFinset_restrict` + 上确界单调）；
+- **Lemma 3.2**：τ 单调；**Cor 3.4**：ρ 有界⟺τ 有界⟺猜想为假（(ETτ)）；
+- **Theorem 6.9**：在 ℕ∞ 框架定义 `IsBasisInf`/`sInf`/`lambdaUB`，以 Lemma 1.3 截断骨架
+  `rhoVal_le_sInf_of_basis` 真证 Λ≥6；
+- ρ(70)=6 由 `experiments/sat_rho_ordered.py` 三求解器复现（K=5 UNSAT、K=6 SAT），
+  以**明确标注的 axiom** `rho_70_ge_six` 接入（唯一非逻辑输入，对应论文 Maple 穷举）；
+- `CheckLimitEquiv.lean` 6 项 `#eval` 全 true。
+
+Lean 合计 **94 条真证声明 + 1 个 sorry（主定理）+ 1 个外部计算 axiom（ρ(70)≥6，已标注）**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证
 lake env lean ErdosTuran/CheckTheorem57.lean # Theorem 5.7 ρ 版本链数值交叉验证
 lake env lean ErdosTuran/CheckTau.lean      # Theorem 5.7 τ 版本数值交叉验证
 lake env lean ErdosTuran/CheckAlphaBounds.lean # Lemma 3.8/5.1 与推论族数值交叉验证
+lake env lean ErdosTuran/CheckLimitEquiv.lean # Lemma 3.3/Cor 3.4/Theorem 6.9 数值交叉验证
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
 

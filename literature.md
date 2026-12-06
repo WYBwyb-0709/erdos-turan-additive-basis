@@ -259,7 +259,7 @@ Theorem 5.7：ρ(xy+x+y)≤α(x)ρ(y) 且 τ(xy+x+y)≤α(x)τ(y)；Remark 5.10�
 `lake build ErdosTuran.Tau` 通过（零 sorry）。**意义与边界**：至此 Theorem 5.7 的 ρ 与 τ 两版本全部形式化。
 **诚实标注：均为文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想。**
 仍未形式化的是 ET-lub Λ=inf_{B∈B(ℕ)} s(B)（无限基下确界）与 Corollary 3.4 极限等式（需 ℕ∞ 框架），
-已诚实标注为下一步。
+已诚实标注为下一步。（注：这是第九轮时点的记录；Λ、Cor 3.4 与 Theorem 6.9 已于第十一轮形式化，见 §3.11。）
 
 ### 3.10 第十轮：α 上界与 §5 推论族的形式化（2026-12-06）
 
@@ -283,5 +283,29 @@ Theorem 5.7：ρ(xy+x+y)≤α(x)ρ(y) 且 τ(xy+x+y)≤α(x)τ(y)；Remark 5.10�
 `lake build ErdosTuran.AlphaBounds` 通过（零 sorry）。**意义与边界**：论文 §5 的 Theorem 5.7
 及全部 5 类推论至此形式化完毕，给出 ρ/τ 增长的可递推上界族。
 **诚实标注：均为文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想。**
-仍未形式化的是 ET-lub Λ=inf_{B∈B(ℕ)} s(B)、Corollary 3.4 极限等式与 Theorem 6.9（Λ≥6），
-均需 ℕ∞ 无限基框架，诚实标注为下一步。
+（注：这是第十轮时点的记录；ET-lub Λ、Corollary 3.4 与 Theorem 6.9 已于第十一轮形式化，见 §3.11。）
+
+### 3.11 第十一轮：§3/§6 极限链与 Theorem 6.9（Λ≥6）的形式化（2026-12-06）
+
+在 LimitEquiv/Theorem57/Tau 之上形式化论文 §3 的极限等价与 §6 的 ET-lub 定量下界
+（`lean/ErdosTuran/LimitEquiv.lean` 9 真证 + `lean/ErdosTuran/Theorem69.lean` 4 真证，均零 sorry）：
+
+- **Lemma 3.3**（p. 343）：`rhoVal x ≤ tauVal x ≤ rhoVal (2x)`。左向取 τ 极小基 P 用 ρ(x)≤rhoOf(P,x)≤s(P)≤τ(x)；
+  右向取 ρ(2x) 极小基并截断到 [0,x]（`isBasisFinset_restrict`），用 `sOf_mono` 得 τ(x)≤ρ(2x)。
+- **Lemma 3.2**（p. 343）：τ 递增（`tauVal_mono`，同样用截断论证）。
+- **Corollary 3.4**（p. 343）：`lim τ(x)=lim ρ(x)=Λ` 的有限框架实现——`rho_bounded_iff_tau_bounded`（ρ 有界⟺τ 有界），
+  进而 `conjecture_iff_tau_unbounded`（(ETτ) 猜想⟺τ 无界），与 `conjecture_iff_rho_unbounded` 对接。
+- **Lemma 1.3 / Theorem 6.9**（pp. 350–351）：在 ℕ∞=WithTop ℕ 框架定义无限基 `IsBasisInf P`（P+P=ℕ）、
+  `sInf P=⨆_n r(P,n)`、ET-lub `lambdaUB=inf_{P∈B(ℕ)} s(P)`；`rhoVal_le_sInf_of_basis` 以截断 F=P∩[0,x]
+  真证 ρ(x)≤s(P)（Lemma 1.3 骨架），取 x=70 并用 ρ(70)≥6 得 `sInf_ge_six`，取 inf 得 **`theorem_6_9`: Λ≥6**。
+- **ρ(70)=6 的独立复现**：论文 §6.4 值表 `ρ(70)=6` 由 Maple 穷举得到（非手证）。
+  本工作新增有序计数 SAT 编码 `experiments/sat_rho_ordered.py`：判定"存在覆盖 [0,70]、有序表示数≤K 的基"，
+  K=5 三个独立求解器（Cadical195/Glucose4/Cadical153）全部 UNSAT（0.66–0.80s），K=6 全部 SAT
+  （19 元素见证，独立复核覆盖 [0,70] 且 max ordered R=6）。因 2^71 全穷举无法在 Lean 内核 `native_decide`
+  完成，以**明确标注的 axiom** `rho_70_ge_six` 接入，作为唯一非逻辑输入。
+
+`CheckLimitEquiv.lean` 6 项 `#eval` 全 true；9 个模块 `lake build` 全 OK。
+**意义与边界**：论文 §3 极限等价链与 §6 Theorem 6.9（Λ≥6）至此形式化，把 ρ/τ 函数族与 ET-lub 完整对接。
+**诚实标注：均为文献已知结果，本轮为独立形式化，非新数学，不证明/证伪猜想；Theorem 6.9 的下界
+依赖外部 SAT 计算（axiom），非纯 Lean 内核证明。** 仍未形式化的是 Cor 3.17（σ(n)→Λ）、
+Lemma 3.15（|P|≥(√(8x+9)−1)/2）与 Proposition 6.15（ρ 跳变⇒τ>ρ），诚实标注为下一步。

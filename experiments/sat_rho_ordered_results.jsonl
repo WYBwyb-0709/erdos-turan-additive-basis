@@ -1,0 +1,6 @@
+{"experiment": "rho_ordered", "N": 70, "K": 5, "solver": "cadical195", "sat": false, "time_sec": 0.799, "witness_A": null, "|A|": null}
+{"experiment": "rho_ordered", "N": 70, "K": 6, "solver": "cadical195", "sat": true, "time_sec": 0.006, "witness_A": [0, 1, 2, 4, 7, 8, 9, 11, 12, 17, 27, 28, 31, 40, 45, 48, 59, 64, 65], "|A|": 19}
+{"experiment": "rho_ordered", "N": 70, "K": 5, "solver": "glucose4", "sat": false, "time_sec": 0.759, "witness_A": null, "|A|": null}
+{"experiment": "rho_ordered", "N": 70, "K": 6, "solver": "glucose4", "sat": true, "time_sec": 0.006, "witness_A": [0, 1, 2, 3, 5, 8, 9, 11, 13, 18, 19, 24, 29, 38, 43, 50, 52, 63, 69], "|A|": 19}
+{"experiment": "rho_ordered", "N": 70, "K": 5, "solver": "cadical153", "sat": false, "time_sec": 0.665, "witness_A": null, "|A|": null}
+{"experiment": "rho_ordered", "N": 70, "K": 6, "solver": "cadical153", "sat": true, "time_sec": 0.006, "witness_A": [0, 1, 2, 4, 7, 8, 9, 11, 12, 17, 27, 28, 31, 40, 45, 48, 59, 64, 65], "|A|": 19}
