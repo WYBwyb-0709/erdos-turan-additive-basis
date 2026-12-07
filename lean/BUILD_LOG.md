@@ -330,3 +330,30 @@ Corollary 3.17（lim σ=lim τ=Λ，即 σ 有界⟺τ 有界⟺(ETσ)）。至�
 `CheckSigma` 全部检查通过（含 1 项预期阴性测试 {0,2,5,9} 截断到 [0,4] 非覆盖）。
 累计：**138 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，
 分布 13 个形式化文件 + 10 个验证文件。
+
+## 第十五轮：Prop615.lean + RhoSmall.lean——Lemma 6.11–6.14 / Prop 6.15（2026-12-07）⭐
+
+补齐文献地图清单最后一项。`ErdosTuran/Prop615.lean`（零 sorry、零 axiom，9 条真证）逐字
+形式化论文 p.351 的 Lemma 6.11–6.14 与 Proposition 6.15。用全称量词实现论文的 min
+（有限集框架下等价），无需 Nat.find。核心：Lemma 6.14 反证构造 C=B∪{x+1}，
+证 `repPairsSet C (x+1)={(0,x+1),(x+1,0)}`（card=2）+ ρ(B,x)≥2（覆盖 1）⇒ ρ(C,x+1)=ρ(x) 矛盾。
+
+`ErdosTuran/RhoSmall.lean`（零 sorry、零 axiom，10 条真证）用逐位 DFS + native_decide
+真证 ρ(5)=2（见证 {0,1,3,5}）、ρ(6)=3（见证 {0,1,2,4}），具体化 Prop 6.15 得 τ(5)≥3。
+
+编译迭代：
+| 文件 | 轮次 | 问题 | 修正 |
+|---|---|---|---|
+| Prop615 | 1 | Finset.range_succ 不存在；`⟨_,rfl⟩` 模式对 p.2 失败；析取顺序反；max 参数类型错；iff 投影 | ext 证 range insert；Prod.ext h1 h2；or_comm；先 rw hrC 再 max_eq_left；rw [lemma_6_13] |
+| Prop615 | 2 | rw [h1,h2] 找不到 p.1（目标是 p∈ 集合） | `Prod.ext h1' h2'` 得 p=(0,1) 后 subst |
+| CheckProp615 | 1 | Finset.toList 是 noncomputable | 改用 decide 成员检查 |
+| RhoSmall | 1 | decide 实例冲突（Set vs Finset 成员）；native_decide 含自由变量 n；rhoVal_le_rhoOf 方向；omega 反例 | Finset 成员 + simp [hAm]；interval_cases n；删多余 h1；显式 .trans |
+| RhoSmall | 2 | repCountOrdered 是 Set 上 noncomputable，native_decide 失败 | 先 rw [repCountOrdered_eq_repPairs] 转 Finset 版 |
+| RhoSmall | 3 | 见证 {0,1,3,5,6} 在 n=6 处 repPairs=5>3 | Python 找正确见证 {0,1,2,4}（max=3） |
+| CheckRhoSmall | 1 | RhoSmall.olean 未生成（只做了单文件 lean 检查） | 先 lake build ErdosTuran.RhoSmall 再 lean 检查 |
+
+最终全量确认：14 个模块 `lake build` 全 OK；12 个 Check 文件 0 error；
+`CheckProp615`（rhoOf 分解/C 构造/基含 0/1 + 7 定理 #check）、
+`CheckRhoSmall`（smallBasisExists 1 5=false / 2 6=false，见证 sup=2/3，4 定理 #check）全通过。
+累计：**157 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，
+分布 14 个形式化文件 + 12 个验证文件。**文献地图清单（论文 §1–§6 全部可形式化结果）100% 形式化完毕。**

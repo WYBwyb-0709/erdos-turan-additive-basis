@@ -21,7 +21,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（`AdditiveBasis.lean` 435 行 + `Koenig.lean` 226 行 + `Rho.lean` 182 行 + `MixRadix.lean` 436 行 + `Theorem57.lean` ~250 行 + `Tau.lean` ~190 行 + `AlphaBounds.lean` ~230 行 + `LimitEquiv.lean` ~170 行 + `Theorem69.lean` ~130 行 + `CardLowerBound.lean` ~200 行 + 8 个验证文件） |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（14 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall + 12 个验证文件）。**157 条真证 + 1 个 sorry（仅主定理）+ 零 axiom**；文献地图清单已 100% 形式化 |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -96,15 +96,19 @@ Lean 4.36.0 + mathlib4 v4.36.0。`AdditiveBasis.lean` **编译通过**，唯一 
 + `CheckCardLowerBound.lean`/`CheckNativeRho70.lean`。**
 
 **第十四轮新增 `Sigma.lean`（~410 行，σ 函数 + Lemma 3.16/Cor 3.17，零 sorry 零 axiom）
-+ `CheckSigma.lean`。** 至此文献地图清单中全部可纯组合真证的结果已形式化。
++ `CheckSigma.lean`。**
 
-Lean 合计 **138 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
+**第十五轮新增 `Prop615.lean`（Lemma 6.11–6.14 + Proposition 6.15，零 sorry 零 axiom，9 条真证）
++ `RhoSmall.lean`（ρ(5)=2/ρ(6)=3 + τ(5)≥3 具体化，零 sorry 零 axiom，10 条真证）
++ `CheckProp615.lean`/`CheckRhoSmall.lean`。** 至此文献地图清单 **100% 形式化完毕**。
+
+Lean 合计 **157 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证
@@ -112,6 +116,11 @@ lake env lean ErdosTuran/CheckTheorem57.lean # Theorem 5.7 ρ 版本链数值交
 lake env lean ErdosTuran/CheckTau.lean      # Theorem 5.7 τ 版本数值交叉验证
 lake env lean ErdosTuran/CheckAlphaBounds.lean # Lemma 3.8/5.1 与推论族数值交叉验证
 lake env lean ErdosTuran/CheckLimitEquiv.lean # Lemma 3.3/Cor 3.4/Theorem 6.9 数值交叉验证
+lake env lean ErdosTuran/CheckCardLowerBound.lean # Lemma 3.15 数值交叉验证
+lake env lean ErdosTuran/CheckNativeRho70.lean # ρ(70)≥6 去公理化复核
+lake env lean ErdosTuran/CheckSigma.lean # Lemma 3.16/Cor 3.17 数值交叉验证
+lake env lean ErdosTuran/CheckProp615.lean # Lemma 6.11–6.14/Prop 6.15 数值交叉验证
+lake env lean ErdosTuran/CheckRhoSmall.lean # ρ(5)=2/ρ(6)=3/τ(5)≥3 复核
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
 
