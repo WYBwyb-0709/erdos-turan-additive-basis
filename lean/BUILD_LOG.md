@@ -580,3 +580,34 @@ CheckLocalSparsity 数值全 true（窗口求和 16=16 两组、嵌入判据 4 �
 诚实标注：第 17 轮 Erdős–Turán 经典初等稀疏观察的局部化加强，独立形式化，非新数学；
 窗口版本严格强于全局版本（全局是 lo=0 特例），但仍与覆盖下界 Ω(√L) 相容，
 不触及 sup r=∞，不证明/证伪猜想；主定理仍是唯一 sorry。
+
+---
+
+## 第二十五轮：Syndetic.lean——有界间隙集不可能表示有界（2026-12-12）
+
+第 17 轮给出有界表示 ⟹ 全局 O(√N) 稀疏；第 24 轮局部化到任意窗口。
+本轮推进一个全新结构维度：**有界间隙（syndetic）集不可能表示有界**，
+等价地，有界表示集有任意长空隙。这与已有的正下密度、不最终周期、
+禁止长等差数列刻画互补（syndetic 只保证密度 ≥ 1/(g+1)，不被 c≥1 的正密度覆盖）。
+
+`ErdosTuran/Syndetic.lean`（零 sorry、零 axiom，5 条真证）：
+IsSyndeticWith g A（每个窗口 [n,n+g] 遇 A）、
+syndetic_mono（超集保持）、isBounded_subset（子集有界保持），
+syndetic_card_lower（核心：K+1 ≤ |A∩[0,K(g+1)+g]|，用 K+1 个两两不交窗口
+[k(g+1),k(g+1)+g] 的见证构造单射 k↦a_k，Finset.card_image_of_injOn），
+syndetic_not_bounded（主定理：取 K=4M(g+1)+1、N=K(g+1)+g，
+由 (K+1)²>2M(2N+1) 与 bounded_sparsity 矛盾），
+bounded_has_arbitrarily_long_gaps（逆否：有界表示 ⟹ ∀g ∃长度 g+1 空窗）。
+
+迭代修正：窗口单射中 `k<K+1`→`k≤K` 需 omega；`push_neg` 弃用改 `push Not`；
+Check 中 gapIneq 用 Prop+let 不可 #eval（failed to synthesize），改为返回 Bool 的 decide。
+CheckSyndetic 数值全 true（偶数集 g=1 窗口下界 1/4/8、3 倍数集 g=2 下界 5、
+矛盾不等式 5 组 (M,g)）、6 定理 #check、#print axioms 仅 propext/Classical.choice/Quot.sound。
+
+最终：Syndetic.lean 单文件零 error/warning/sorry；lake build ErdosTuran.Syndetic 成功；
+全量 24 主模块 + 22 Check 文件逐个 lake env lean 全通过。
+累计：**227 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，24 个形式化文件 + 22 个 Check 文件。
+
+诚实标注：Erdős–Turán 稀疏观察与 syndetic 线性密度的直接初等结合，独立形式化，非新数学；
+syndetic 与 sup r=∞ 相容的稀疏集（如随机稀疏集可无界），本结果只说明"有界间隙"这一类
+结构子集不行，不触及一般有界表示集，不证明/证伪猜想；主定理仍是唯一 sorry。
