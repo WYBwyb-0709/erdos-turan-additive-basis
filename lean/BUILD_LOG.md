@@ -471,3 +471,29 @@ eventually_constant_ordered_not_basis。
 
 诚实标注：1941 经典结果的独立内核形式化，非新数学；只排除"最终恒定"，≠ sup R=∞，
 不证明/证伪猜想；主定理仍是唯一 sorry。
+
+## 第二十一轮：Periodicity.lean——Dirac 奇偶论证的完全推广：不最终周期（2026-12-12）⭐
+
+第20轮"不最终恒定"= 周期 T=1 特例；本轮推广到任意正周期 T≥1。
+
+`ErdosTuran/Periodicity.lean`（零 sorry、零 axiom，10 条真证）：
+repCountOrdered_odd_iff_diag（Dirac 完整刻画 R 奇⟺n=2k∧k∈A）、
+EventuallyConstant/EventuallyPeriodic 定义、eventuallyPeriodic_bounded（周期⇒最终有界，
+R(N+r+qT)=R(N+r)，q 分解用 Nat.div_add_mod）、eventuallyPeriodic_repCount_bounded（r 全局有界）、
+no_eventuallyPeriodic_odd_T（T 奇：R(2k) 奇 vs R(2k+T) 偶，矛盾）、
+eventuallyPeriodic_even_T_mem_periodic（T=2S：k+S∈A⟺k∈A）、
+eventuallyPeriodic_even_T_infinite_chain（等差链 k₀+mS∈A）、
+no_eventuallyPeriodic_even_T（正密度 vs bounded_sparsity，Q=4MS+4Mk₀+10，nlinarith）、
+not_eventually_periodic_ordered（Nat.even_or_odd 合并）、基版本与逆否推论。
+
+迭代修正（主模块）：Nat.div_add_mod 乘法序、ring 代替 omega 处理变量乘法、Even T 用
+Nat.even_or_odd、card_le_card_of_injOn 参数序（f 先 MapsTo 后 InjOn）、
+nlinarith 需显式 hQsq（由 hQ ring 展开）与 hQge4M。Check 文件：mathlib 无 Finset.all（同第19轮）。
+
+最终：Periodicity.lean 单文件零 warning；lake build 成功；20 个主模块与 18 个 Check 文件
+逐个 lake env lean 全通过（零 error）。含 CheckPeriodicity（2 项 Dirac 刻画全 true、
+R_W(16)=9 奇/R_W(17)=0 偶/R_W(14)=8 偶、11 定理 #check、#print axioms 仅标准逻辑公理）。
+累计：**204 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，20 个形式化文件 + 18 个 Check 文件。
+
+诚实标注：Dirac 初等论证的独立推广，只排除"最终周期"（≠ sup R=∞），有界非周期未排除，
+不证明/证伪猜想；主定理仍是唯一 sorry。

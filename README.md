@@ -21,7 +21,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（19 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall / RhoBreaks / Sparsity / BasisLowerBound / OddLevels / ETS1941 + 17 个验证文件）。**194 条真证 + 1 个 sorry（仅主定理）+ 零 axiom**；文献地图清单 100% 形式化，并新增 Li–Zhang 2026 奇层骨架与 Erdős–Turán 1941 / Dirac 定理 |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（20 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall / RhoBreaks / Sparsity / BasisLowerBound / OddLevels / ETS1941 / Periodicity + 18 个验证文件）。**204 条真证 + 1 个 sorry（仅主定理）+ 零 axiom**；文献地图清单 100% 形式化，并新增 Li–Zhang 2026 奇层骨架、Erdős–Turán 1941 / Dirac 定理及其"不最终周期"完全推广 |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -122,13 +122,18 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
 + `CheckETS1941.lean`。** 这是猜想史上第一个被证明的结果，仓库首次形式化；只排除"最终恒定"，
 不等价于 sup=∞，故不证明/证伪猜想。
 
-Lean 合计 **194 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
+**第二十一轮新增 `Periodicity.lean`（Dirac 奇偶论证的完全推广：渐近基的有序表示数
+不可能最终周期——奇周期用对角奇点/奇点偶性矛盾，偶周期用 A 的等差链正密度 vs 第17轮稀疏性；
+零 sorry 零 axiom，10 条真证）+ `CheckPeriodicity.lean`。** 严格强于第20轮（T=1 特例），
+仍只排除"最终周期"，有界非周期未排除，不证明/证伪猜想。
+
+Lean 合计 **204 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证
@@ -146,6 +151,7 @@ lake env lean ErdosTuran/CheckSparsity.lean  # 有界表示稀疏性/正密度�
 lake env lean ErdosTuran/CheckBasisLowerBound.lean # 基上无序下界（sup≥3）/桥接复核
 lake env lean ErdosTuran/CheckOddLevels.lean # 奇层零密度（Li-Zhang 2026）复核
 lake env lean ErdosTuran/CheckETS1941.lean # Erdős–Turán 1941 / Dirac 定理复核
+lake env lean ErdosTuran/CheckPeriodicity.lean # 不最终周期定理 / Dirac 刻画复核
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
 

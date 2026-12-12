@@ -1,6 +1,6 @@
 # 最终报告：Erdős–Turán 加法基猜想
 
-日期：2026-12-12（第二十轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
+日期：2026-12-12（第二十一轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
 
 ## 结论归类
 
@@ -44,7 +44,11 @@
   零 sorry 零 axiom 8 条真证）——渐近基的有序表示数不可能最终恒定；每个尾部同时含 R 奇点（大偶点 2k）
   与 R 偶点（2N+1），c 既奇又偶矛盾。这是猜想史上第一个被证明的结果，仓库首次形式化；
   仍是"排除最终恒定"而非 sup=∞，故不证明/证伪猜想。
-  **文献地图清单 100% 形式化完毕，另新增 2026 前沿奇层骨架与 1941 经典定理；整个形式化体系仅剩主定理 1 个 sorry，零 axiom。**
+  第二十一轮（2026-12-12）：**Dirac 奇偶论证的完全推广——渐近基的有序表示数不可能最终周期**
+  （Periodicity.lean，零 sorry 零 axiom 10 条真证）——任意正周期 T 均矛盾：T 奇用对角奇点/奇点偶性，
+  T 偶用 A 的等差链正密度 vs 第17轮稀疏性。严格强于第20轮（T=1 特例），仍非 sup=∞。
+  **文献地图清单 100% 形式化完毕，另新增 2026 前沿奇层骨架、1941 经典定理及其"不最终周期"完全推广；
+  整个形式化体系仅剩主定理 1 个 sorry，零 axiom。**
 这些都是重大进展，但均非猜想的证明，详见 §2 与 §7。）
 
 为依据分四节说明：状态核查、形式化交付、证明尝试与障碍、计算实验。
@@ -246,7 +250,7 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 | D2 均值→逐点 | 无进展 | Ruzsa Σr²=O(N) 排除均值法；Erdős–Fuchs 只排除累加近线性，不排除有界振荡 |
 | D3 结构刻画 | 无进展 | 所有必要条件（密度 O(√N)、差集、模分布）都被 Ruzsa 构造满足；ℤ_m 版本有界 |
 | D4 反例搜索 | 无反例 | 有限构造不能提升；ℕ₀ 的初始段不可环绕 |
-| D5 Lean 侧 | **194 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本 + 22 `AlphaBounds.lean` 含 Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 + 9 `LimitEquiv.lean` 含 Lemma 3.3/3.2、Cor 3.4 + 5 `Theorem69.lean` 含 Theorem 6.9 Λ≥6 + 10 `CardLowerBound.lean` 含 Lemma 3.15 + 8 `NativeRho70.lean` 含 ρ(70)≥6 去公理化 + 25 `Sigma.lean` 含 Lemma 3.16/Cor 3.17 + 9 `Prop615.lean` 含 Lemma 6.11–6.14/Prop 6.15 + 10 `RhoSmall.lean` 含 ρ(5)=2/ρ(6)=3 与 τ(5)≥3 + 10 `RhoBreaks.lean` 含 ρ(13/56/70) 全断点 + 4 `Sparsity.lean` 含有界表示稀疏性/正密度推论 + 5 `BasisLowerBound.lean` 含主定理对象上首个无序下界（sup≥3、M≤2 不可能）+ 10 `OddLevels.lean` 含 Li–Zhang 2026 Prop 1 奇层零密度初等骨架 + 8 `ETS1941.lean` 含 Erdős–Turán 1941/Dirac 定理：渐近基的有序表示数不可能最终恒定、每个尾部同时含 R 奇点与偶点） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；Theorem 6.9 的 ρ(70)≥6 与全部五个断点已由带剪枝 DFS + `native_decide` 内核真证（零 axiom）；ρ=7 断点需 BCC 65 机月级搜索，本环境实测 45 秒未终止（不可行）；**文献地图清单 100% 形式化**，另新增 Li–Zhang 2026 前沿骨架与 Erdős–Turán 1941 经典定理；猜想主定理仍是唯一 sorry |
+| D5 Lean 侧 | **204 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本 + 22 `AlphaBounds.lean` 含 Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 + 9 `LimitEquiv.lean` 含 Lemma 3.3/3.2、Cor 3.4 + 5 `Theorem69.lean` 含 Theorem 6.9 Λ≥6 + 10 `CardLowerBound.lean` 含 Lemma 3.15 + 8 `NativeRho70.lean` 含 ρ(70)≥6 去公理化 + 25 `Sigma.lean` 含 Lemma 3.16/Cor 3.17 + 9 `Prop615.lean` 含 Lemma 6.11–6.14/Prop 6.15 + 10 `RhoSmall.lean` 含 ρ(5)=2/ρ(6)=3 与 τ(5)≥3 + 10 `RhoBreaks.lean` 含 ρ(13/56/70) 全断点 + 4 `Sparsity.lean` 含有界表示稀疏性/正密度推论 + 5 `BasisLowerBound.lean` 含主定理对象上首个无序下界（sup≥3、M≤2 不可能）+ 10 `OddLevels.lean` 含 Li–Zhang 2026 Prop 1 奇层零密度初等骨架 + 8 `ETS1941.lean` 含 Erdős–Turán 1941/Dirac 定理：有序表示数不可能最终恒定 + 10 `Periodicity.lean` 含 Dirac 论证完全推广：任意正周期 T 均不可能，奇周期用对角奇偶矛盾、偶周期用等差链正密度 vs 稀疏性） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；Theorem 6.9 的 ρ(70)≥6 与全部五个断点已由带剪枝 DFS + `native_decide` 内核真证（零 axiom）；ρ=7 断点需 BCC 65 机月级搜索，本环境实测 45 秒未终止（不可行）；**文献地图清单 100% 形式化**，另新增 Li–Zhang 2026 前沿骨架、Erdős–Turán 1941 经典定理及其"不最终周期"推广；猜想主定理仍是唯一 sorry |
 
 **精确障碍总结**（文献核实，带 DOI 见 `literature.md`）：
 - Ruzsa (1990, doi:10.1007/BF01302934)：Σσ²=O(N)，固定阶矩方法全部失效。
@@ -302,12 +306,12 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 194 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 204 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
   6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`、
   22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、8 条 `NativeRho70.lean`、5 条 `Theorem69.lean`、
   10 条 `CardLowerBound.lean`、25 条 `Sigma.lean`、9 条 `Prop615.lean`、10 条 `RhoSmall.lean`、
   10 条 `RhoBreaks.lean`、4 条 `Sparsity.lean`、5 条 `BasisLowerBound.lean`、10 条 `OddLevels.lean`、
-  8 条 `ETS1941.lean`）与有限搜索结果。
+  8 条 `ETS1941.lean`、10 条 `Periodicity.lean`）与有限搜索结果。
   第十三轮起 ρ(70)≥6 已由 `NativeRho70.lean` 在 Lean 内核用 `native_decide` 真证
   （逐位 DFS，零 axiom），Theorem 6.9 不再依赖外部计算；**全仓库零 axiom**。
   猜想主定理本身仍以唯一的 `sorry` 陈述。
@@ -497,6 +501,23 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
   **诚实标注：文献 1941 经典结果的独立内核形式化，非新数学；只排除"最终恒定"这一种有界行为，
   ≠ 猜想要求的 sup R=∞（有界但非常数的 R 仍未排除），不证明/证伪猜想。外部 #28 仍 open。主定理仍是唯一 sorry。**
 
+- **第二十一轮攻坚成果（2026-12-12）**：**Dirac 奇偶论证的完全推广——渐近基的有序表示数
+  不可能最终周期**（`Periodicity.lean`，零 sorry、零 axiom，10 条真证）。严格强于第20轮
+  （"最终恒定"正是周期 T=1 的特例），把结论推广到任意 T ≥ 1。核心是 Dirac 完整刻画
+  `repCountOrdered_odd_iff_diag`：R(n) 奇 ⟺ n=2k∧k∈A。分两种情形：
+  - **T 奇数**（`no_eventuallyPeriodic_odd_T`）：取大 k∈A，R(2k) 奇；2k+T 为奇点 R 偶；
+    周期性迫使奇=偶，矛盾；
+  - **T=2S 偶数**（`no_eventuallyPeriodic_even_T`）：周期性 + Dirac 刻画给 k+S∈A⟺k∈A（大 k），
+    即 A 从某点起 S-周期；取大 k₀∈A 得无穷等差链 k₀+mS∈A（`eventuallyPeriodic_even_T_infinite_chain`），
+    A 下密度 ≥ 1/S>0；但周期性 ⇒ R 有界 ⇒ r 有界，第17轮 `bounded_sparsity` 给 O(√N)，
+    取 Q=4MS+4Mk₀+10、Nbig=k₀+SQ 得 Q+1 个元素与稀疏界 nlinarith 矛盾。
+  - 周期 ⇒ 有界的辅助链：`eventuallyPeriodic_bounded`、`eventuallyPeriodic_repCount_bounded`。
+  - 主定理 `not_eventually_periodic_ordered`（用 `Nat.even_or_odd` 合并）+ 基版本 + 逆否推论。
+  `CheckPeriodicity.lean` 2 项 Dirac 刻画全 true（R_W(16)=9 奇、R_W(17)=0 偶、R_W(14)=8 偶），
+  11 定理 #check、`#print axioms` 仅标准逻辑公理。
+  **诚实标注：Dirac 初等论证的独立推广，非新数学；只排除"最终周期"这一族有界行为，
+  ≠ sup R=∞（有界非周期的 R 未排除），不证明/证伪猜想。外部 #28 仍 open。主定理仍是唯一 sorry。**
+
 - **下一步建议（更新）**：
 
   1. ~~形式化 König 引理 / D1 全链~~ **已完成**；~~ρ 函数对接~~ **已完成**；~~ρ 单调性~~ **已完成**；
@@ -522,4 +543,4 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 交付物清单
 `env.md` · `status.md` · `literature.md` · `proof_attempts.md` · `FINAL.md` ·
-`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean`/`LimitEquiv.lean`/`Theorem69.lean`/`CardLowerBound.lean`/`NativeRho70.lean`/`Sigma.lean`/`Prop615.lean`/`RhoSmall.lean`/`RhoBreaks.lean`/`Sparsity.lean`/`BasisLowerBound.lean`/`OddLevels.lean`/`ETS1941.lean` + 17 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令，含 `sat_rho_ordered.py` 有序计数 SAT）· `adversary.md`（对抗复核）
+`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean`/`LimitEquiv.lean`/`Theorem69.lean`/`CardLowerBound.lean`/`NativeRho70.lean`/`Sigma.lean`/`Prop615.lean`/`RhoSmall.lean`/`RhoBreaks.lean`/`Sparsity.lean`/`BasisLowerBound.lean`/`OddLevels.lean`/`ETS1941.lean`/`Periodicity.lean` + 18 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令，含 `sat_rho_ordered.py` 有序计数 SAT）· `adversary.md`（对抗复核）

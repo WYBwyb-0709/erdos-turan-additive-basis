@@ -571,3 +571,37 @@ D(E)=limsup |E∩[1,n]|/n 为上密度，r(n)=#{(a,b)∈A²:a+b=n} 为**有序**
 比第 17/19 轮的"稀疏性/零密度"更强地触及表示函数本身。但它只排除"最终恒定"这一种有界行为，
 **不等于**猜想要求的 sup R=∞（有界但非常数的 R 仍未被排除），故不证明/证伪 Erdős–Turán 猜想；
 主定理仍是唯一 sorry，零 axiom。属文献 1941 经典结果的独立内核形式化，非新数学。
+
+### 3.21 第二十一轮：渐近基表示数不可能最终周期（Dirac 奇偶论证的完全推广）⭐
+
+第 20 轮证明 R_A 不可能"最终恒定"——这恰是周期 T=1 的特例。本轮把它推广到
+**任意正周期 T ≥ 1**：不存在 T ≥ 1 与 N₀ 使 ∀ n ≥ N₀, R_A(n+T) = R_A(n)。
+
+核心是 Dirac 完整刻画（本轮形式化为 `repCountOrdered_odd_iff_diag`）：
+> R_A(n) 为奇数 ⟺ n = 2k 且 k ∈ A。
+
+正向由第 19 轮 `repCountOrdered_odd_exists_diag`（Li–Zhang Prop 1 内核），
+反向由第 20 轮 `repCountOrdered_diag_odd`。两种情形分别处理：
+
+- **T 奇数**：取大 k∈A 使 2k≥N₀。R(2k) 奇（对角在 A），但 2k+T 为奇点，
+  R(2k+T) 偶；周期性 R(2k+T)=R(2k) 迫使奇=偶，矛盾（`no_eventuallyPeriodic_odd_T`）。
+- **T=2S 偶数**：周期性 R(2(k+S))=R(2k) 配合 Dirac 刻画给出
+  k+S∈A ⟺ k∈A（一切大 k，`eventuallyPeriodic_even_T_mem_periodic`），
+  即 A 从某点起以 S 为周期。取大 k₀∈A 得整条无穷等差链 k₀+mS∈A
+  （`eventuallyPeriodic_even_T_infinite_chain`），故 A 有下密度 ≥ 1/S > 0。
+  另一方面周期性 ⇒ R 最终有界（`eventuallyPeriodic_bounded`）⇒ r 全局有界
+  （`eventuallyPeriodic_repCount_bounded`）⇒ 第 17 轮 `bounded_sparsity` 给
+  |A∩[0,N]| = O(√N)，与正线性下密度矛盾（`no_eventuallyPeriodic_even_T`，
+  取 Q=4MS+4Mk₀+10、Nbig=k₀+SQ，链给 Q+1 个元素，nlinarith 得矛盾）。
+
+主定理 `not_eventually_periodic_ordered` 用 `Nat.even_or_odd` 合并两种情形，
+另有基版本与逆否推论。`lean/ErdosTuran/Periodicity.lean`（零 sorry、零 axiom、10 条真证）。
+
+配套 `CheckPeriodicity.lean`：2 项 Dirac 刻画数值验证全 true（偶集 W 与奇集）；
+R_W(16)=9（奇，k=8∈W）、R_W(17)=0（偶）、R_W(14)=8（偶，k=7∉W 故 diag=0）
+完整印证刻画；11 个定理 #check、`#print axioms` 仅标准逻辑公理。
+
+**意义与边界（诚实标注）**：严格强于第 20 轮（T=1 特例），是主定理对象上更强的
+取值结构定理。但仍只排除"最终周期"这一族有界行为——有界但非周期的 R 未被排除，
+**不等于** sup R=∞，故不证明/证伪 Erdős–Turán 猜想；主定理仍是唯一 sorry，零 axiom。
+属 Dirac 初等论证的独立推广，非新数学。外部 #28 状态未变：仍 `status="open"`、Proof claims=0。
