@@ -468,3 +468,30 @@ kissat 280 秒无果。这与 BCC"排除 sup≤7 需 10^12 前缀、65 机月"�
 稀疏性不假设 A 是基，对任意有界表示集成立；它与 Lemma 3.15 的覆盖下界 |F|≳√(2N)
 同为 √N 量级、彼此相容，因此**稀疏性本身无法单独推出猜想**——这正是 Erdős–Turán
 猜想的困难所在：需要排除的是「既 √N-稀疏又能覆盖全部 [0,N] 且表示有界」的微妙结构。
+
+### 3.18 第十八轮：主定理对象上的首个非平凡无条件下界（2026-12-12）⭐
+
+前 17 轮的所有下界/结构结果都不是主定理本身的对象：Theorem 6.9 的 Λ≥6 是**有序**表示上确界，
+Sparsity 的稀疏性针对**任意有界集**（不要求是基）。本轮首次把有序界转化为与主定理
+`erdos_turan_additive_basis` **完全相同对象**（无序基 `IsBasis` + 无序表示 `repCount`）上的
+完整定理。
+
+`lean/ErdosTuran/BasisLowerBound.lean`（零 sorry、零 axiom，5 条真证）：
+- **`isBasis_to_isBasisInf`**：无序覆盖 ⇒ 有序覆盖。由 repCount A n≥1 取无序 witness a≤n−a，
+  有序分量 (a, n−a) 给出 IsBasisInf。
+- **`exists_repCountOrdered_ge_six_le_70`**：构造性截断——复制 `rhoVal_le_sInf_of_basis`
+  的 witness 提取（不取 ℕ∞ 上确界），令 F=A∩[0,70]，取达到 rhoOf F 70 的 n₀≤70，
+  由 `rho_70_ge_six` 得 6≤repCountOrdered A n₀。
+- **`basis_exists_repCount_ge_three`**（核心）：任意无序二阶基 A 存在 n≤70 使 3≤repCount A n。
+  由桥接 repCountOrdered≤2·repCount 与 6≤2r 得 3≤r。
+- **`basis_not_bounded_by_two`** / **`no_unique_representation_basis`**：M≤2 的基、
+  唯一表示基（M=1）均不可能。
+
+配套 `CheckBasisLowerBound.lean` 复核桥接不等式（(3,2,true)、(7,4,true)）、
+ρ(70)=6 见证（sup=6、全覆盖 true）与 8 个关键定理 #check，全通过。
+
+**意义与边界**：这是 Theorem 6.9 的无序推论，依赖第六章机器真证，非新数学；但它是仓库中
+**第一个关于主定理同一对象的非平凡无条件下界**（此前只有有序版本），把 Λ≥6 落成
+"基上无序表示 sup≥3"。仍远弱于猜想（要求 sup=∞），且**渐近基版本无法由此推出**
+——`asymptotic_basis_bounded_to_basis` 补入 [0,N] 会把界放大 2(N+1)，无法无损传递，
+这正是猜想的难点。主定理仍是唯一 sorry。

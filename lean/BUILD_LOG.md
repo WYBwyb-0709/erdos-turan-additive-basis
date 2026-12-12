@@ -401,3 +401,22 @@ K=6 可行到 N≈253（DFS 3200 万节点），N≥260 超 100 亿节点 / kiss
 
 诚实标注：经典初等观察（Erdős–Turán/Halberstam–Roth/Nathanson），独立形式化，非新数学。
 稀疏性与覆盖下界同为 √N 量级、相容，无法单独推出猜想。
+
+## 第十八轮：BasisLowerBound.lean——主定理对象上首个无序下界（2026-12-12）⭐
+
+`ErdosTuran/BasisLowerBound.lean`（零 sorry、零 axiom，5 条真证）：把 Theorem 6.9
+的有序 sup≥6 转成无序完整定理——任意二阶基 A 存在 n≤70 使 3≤repCount A n，
+故 M≤2 的基与唯一表示基均不可能。首次一轮编译即通过（无迭代修正）。
+
+核心：isBasis_to_isBasisInf（无序 witness→有序对）；
+exists_repCountOrdered_ge_six_le_70（复制 rhoVal_le_sInf_of_basis 的 witness 提取，
+取达到 rhoOf F 70 的 n₀≤70 + rho_70_ge_six）；
+basis_exists_repCount_ge_three（桥接 R≤2r，6≤2r⇒3≤r）。
+
+最终：BasisLowerBound.lean 单文件与全量 `lake build` 均一次通过；15 个 Check 文件全通过，
+含 `CheckBasisLowerBound`（桥接 (3,2,true)/(7,4,true)、ρ(70)=6 见证 sup=6、
+8 定理 #check）。累计：**176 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，
+17 个形式化文件 + 15 个 Check 文件。
+
+诚实标注：Theorem 6.9 的无序推论，非新数学。首个关于主定理同一对象（无序基/无序表示）
+的非平凡下界，但仍远弱于猜想（sup=∞），渐近基版本不可无损传递（补入 [0,N] 放大界）。
