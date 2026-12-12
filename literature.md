@@ -537,3 +537,37 @@ D(E)=limsup |E∩[1,n]|/n 为上密度，r(n)=#{(a,b)∈A²:a+b=n} 为**有序**
 属文献 2026 新结果的独立形式化，非新数学，**不证明/证伪 Erdős–Turán 猜想**。
 它触及"有界表示集的结构"这一核心，但仍远弱于猜想（sup r=∞）；主定理仍是唯一 sorry。
 外部数据库状态未变：erdosproblems.com #28 仍 `status="open"`、Proof claims=0（2026-12-12 复核）。
+
+### 3.20 第二十轮：Erdős–Turán 1941 原始定理（Dirac 初等奇偶证明）⭐
+
+本轮转向猜想史上**第一个被证明的结果**，且此前仓库完全未覆盖：
+
+> **Erdős–Turán (1941)**：渐近二阶基 A 的有序表示数 R_A(n) 不可能从某项起恒定。
+> Dirac 的初等证明（见 Grekos et al. 2003 引言、erdosproblems.com #28）：
+> R_A(n) 为奇 ⟺ n=2a 且 a∈A；否则 R_A(n) 为偶。
+
+外部核查（2026-12-12）同时确认两条边界事实，解释了为何本轮不走"提升 Λ"的计算路线：
+- erdosproblems.com #28 仍 `status="open"`、Proof claims=0；
+- Grekos §6.4 值表 ρ(x)=6 持续到 x=233；ρ=7 的断点需 BCC 的 65 机月级搜索
+  （本环境下 `searchStepsG 6 234 235 []` 45 秒仍未终止，实测不可行）。
+
+`lean/ErdosTuran/ETS1941.lean`（零 sorry、零 axiom、8 条真证）：
+- `exists_large_mem_of_isAsymptoticBasis`：渐近基元素无界——取 n=N+2M+2 的无序表示，
+  较大分量 n-a ≥ n/2 > M（用 `repCount` witness 提取）；`exists_large_mem_of_isBasis` 为基版本；
+- `repCountOrdered_diag_odd`：k∈A ⟹ Odd R(2k)，由 `diagCount_eq_one_iff`（diag(2k)=1）
+  与 `ordered_add_diag_eq_two_mul`（R+1=2r，r≥1 由方程自身推出）得 R=2r−1；
+- `repCountOrdered_at_odd_even`：任意 k，Even R(2k+1)（复用 `repCountOrdered_odd_even`）；
+- `exists_odd_and_even_in_tail`：每个尾部 n≥N 同时含 R 奇点（大偶点 2k）与 R 偶点（2N+1）——
+  比"不恒定"更强的**值分布**定理；
+- **`not_eventually_constant_ordered`**：若 ∀n≥N, R(n)=c，则尾部奇点给 Even c、偶点给 Odd c，
+  c 既奇又偶矛盾；`not_eventually_constant_ordered_basis` 与 `eventually_constant_ordered_not_basis`
+  为两个推论形式。
+
+配套 `CheckETS1941.lean`：4 项数值验证全 true（偶集 W={0,2,4,6,8,10} 与奇集上
+对角点 R 奇、奇点 R 偶；R_W(8)=R_W(12)=5 为奇），8 个定理 #check 就位，
+`#print axioms` 仅标准逻辑公理（propext/choice/Quot.sound）。
+
+**意义与边界（诚实标注）**：这是关于主定理对象（渐近基 + 有序表示数）的第一条**取值结构**定理，
+比第 17/19 轮的"稀疏性/零密度"更强地触及表示函数本身。但它只排除"最终恒定"这一种有界行为，
+**不等于**猜想要求的 sup R=∞（有界但非常数的 R 仍未被排除），故不证明/证伪 Erdős–Turán 猜想；
+主定理仍是唯一 sorry，零 axiom。属文献 1941 经典结果的独立内核形式化，非新数学。

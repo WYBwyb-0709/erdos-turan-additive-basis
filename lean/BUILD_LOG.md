@@ -446,3 +446,28 @@ orderedLevel_odd_sparsity、orderedLevel_odd_zero_density、odd_levels_zero_dens
 
 诚实标注：Li–Zhang 2026 Prop 1 的初等有限骨架（计数密度替代 Abel 密度，无需解析），
 文献 2026 新结果的独立形式化，非新数学，不证明/证伪猜想；主定理仍是唯一 sorry。
+
+## 第二十轮：ETS1941.lean——Erdős–Turán 1941 原始定理 / Dirac 初等奇偶证明（2026-12-12）⭐
+
+本轮目标：形式化猜想史上第一个被证明的结果（1941 ET 原始定理）。
+先实测"提升 Λ"计算路线：`searchStepsG 6 234 235 []` 45 秒超时未终止（EXIT 124），
+Grekos §6.4 值表 ρ(x)=6 持续到 x=233，ρ=7 需 BCC 65 机月级搜索——确认不可行，转初等证明。
+
+`ErdosTuran/ETS1941.lean`（零 sorry、零 axiom，8 条真证）：
+exists_large_mem_of_isAsymptoticBasis（渐近基元素无界：n=N+2M+2 的较大表示分量 > M）、
+exists_large_mem_of_isBasis、repCountOrdered_diag_odd（k∈A⇒Odd R(2k)，由 diag(2k)=1 与 R+diag=2r）、
+repCountOrdered_at_odd_even（Even R(2k+1)）、exists_odd_and_even_in_tail（每个尾部同时含 R 奇点与偶点）、
+not_eventually_constant_ordered（最终恒定 ⟹ c 既奇又偶矛盾）、not_eventually_constant_ordered_basis、
+eventually_constant_ordered_not_basis。
+
+迭代修正：两处 `IsBasis→IsAsymptoticBasis` 转换的 `simpa using hA` 失败
+（IsBasis defeq 到 ∀n，simp 不处理 n≥0），改为显式 `⟨0, by intro n hn; exact hA n⟩`。
+主模块核心证明 omega 一次通过。
+
+最终：ETS1941.lean 单文件零 warning；`lake build ErdosTuran.OddLevels ErdosTuran.ETS1941` 成功；
+19 个主模块与 17 个 Check 文件逐个 `lake env lean` 全通过（零 error）。
+含 `CheckETS1941`（4 项数值全 true、8 定理 #check、#print axioms 仅 propext/choice/Quot.sound）。
+累计：**194 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，19 个形式化文件 + 17 个 Check 文件。
+
+诚实标注：1941 经典结果的独立内核形式化，非新数学；只排除"最终恒定"，≠ sup R=∞，
+不证明/证伪猜想；主定理仍是唯一 sorry。
