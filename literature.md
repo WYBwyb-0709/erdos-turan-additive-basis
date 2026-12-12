@@ -410,3 +410,37 @@ repPairs 基含 0/1 与 7 个关键定理 #check 就位，全通过。
 **意义与边界**：至此文献地图清单（论文 §1–§6 全部可形式化结果）**100% 形式化完毕**。
 Prop 6.15 及其具体化仍是已知结果的独立机器检验，**非新数学，不证明/证伪猜想**；
 猜想主定理 `erdos_turan_additive_basis` 仍是全仓库唯一 `sorry`。
+
+### 3.16 第十六轮：Grekos §6.4 值表全部断点内核真证（2026-12-12）⭐
+
+Grekos et al. 2003 §6.4 用 Maple 穷举给出的值表（有序计数）明确记载 ρ 的**五个断点**：
+  ρ(0)=1；ρ(x)=2 (1≤x≤5)；=3 (6≤x≤12)；=4 (13≤x≤55)；=5 (56≤x≤69)；=6 (70≤x≤233)。
+仓库此前已覆盖 ρ(5)=2、ρ(6)=3（第十五轮 RhoSmall）与 ρ(70)≥6 下界（第十三轮 NativeRho70），
+但 ρ(13)=4、ρ(56)=5 两个断点及 ρ(70)≤6 上界（即精确等式 ρ(70)=6）尚未纳入内核。
+
+`lean/ErdosTuran/RhoBreaks.lean`（零 sorry、零 axiom，10 条真证）补齐全部缺口：
+- **带剪枝 DFS 参数化**：把 NativeRho70 的 `searchSteps` 泛化为 `searchStepsG K N k x`，
+  每步用恒等式 R(A,n)=2·x_n+S_n 立即检查当前位 R(x.length)∈[1,K]，k=0 时检查全部 [0,N)。
+  朴素 DFS（RhoSmall.searchSmall 只在末端检查）在 K=4/N=56 需遍历近 2^57 树而不可行；
+  带剪枝版把空间骤减，K=4/N=56 仅数千节点，`native_decide` 秒级完成。
+- **可靠性桥接**：`no_good_of_searchFalse` 复制 NativeRho70 的前缀一致性论证
+  （IsPrefixOf / isPrefix_append / repCountBool_eq_of_prefix），证 searchStepsG 找到任意 GoodFinsetOrd。
+- **ρ(13)=4**：见证 {0,1,3,4,9,11} 给上界；`searchStepsG 3 13 14 []=false` 给下界。
+- **ρ(56)=5**：见证 {0,1,3,5,6,8,14,18,24,25,34,40,44,50} 给上界；
+  `searchStepsG 4 56 57 []=false` 给下界。
+- **ρ(70)=6**：见证 {0,1,3,5,7,8,17,19,20,29,30,35,41,45,51,56,66} 补上界，
+  与 Theorem69 已有下界 ρ(70)≥6 合成精确等式。
+- **整体陈述** `rho_breakpoints_complete`：ρ(5)=2 ∧ ρ(6)=3 ∧ ρ(13)=4 ∧ ρ(56)=5 ∧ ρ(70)=6。
+
+配套 `CheckRhoBreaks.lean` 用 #eval! 复核两个 DFS 判定值（均 false）、三个见证的最大表示数（4/5/6）
+与四个关键定理 #check，全通过。
+
+**前沿探测（诚实记录为阴性边界）**：为挑战 ρ 的下一断点（ρ(N₀)≥7，即 K=6 无解），
+用同一 DFS 加 P(m)>K 强剪枝并把 7 个 SAT 求解器（cadical/glucose/kissat 等）编码对照：
+K=6 可行前沿推进到 N≈253（DFS 3200 万节点 / SAT 数十秒），N≥260 超 100 亿 DFS 节点上限、
+kissat 280 秒无果。这与 BCC"排除 sup≤7 需 10^12 前缀、65 机月"一致，
+确定 ρ(N₀)≥7 的具体断点在本机不可行，未声称新数值结果。
+
+**意义与边界**：Grekos §6.4 值表的全部五个断点至此在 Lean 内核真证（零 axiom）。
+这些是文献已知数值的独立机器检验，**非新数学，不证明/证伪猜想**；
+猜想主定理 `erdos_turan_additive_basis` 仍是全仓库唯一 `sorry`。

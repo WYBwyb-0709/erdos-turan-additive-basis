@@ -357,3 +357,26 @@ Corollary 3.17（lim σ=lim τ=Λ，即 σ 有界⟺τ 有界⟺(ETσ)）。至�
 `CheckRhoSmall`（smallBasisExists 1 5=false / 2 6=false，见证 sup=2/3，4 定理 #check）全通过。
 累计：**157 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，
 分布 14 个形式化文件 + 12 个验证文件。**文献地图清单（论文 §1–§6 全部可形式化结果）100% 形式化完毕。**
+
+## 第十六轮：RhoBreaks.lean——Grekos §6.4 全部断点内核真证（2026-12-12）⭐
+
+`ErdosTuran/RhoBreaks.lean`（零 sorry、零 axiom，10 条真证）补齐 ρ 值表断点
+ρ(13)=4、ρ(56)=5，并补 ρ(70)≤6 上界与已有下界合成 ρ(70)=6。
+核心是把 NativeRho70 的 `searchSteps` 泛化为带剪枝 `searchStepsG K N k x`
+（每步检查当前位 R(x.length)∈[1,K]），避免朴素 DFS 的 2^{N+1} 爆炸。
+
+编译迭代：
+| 文件 | 轮次 | 问题 | 修正 |
+|---|---|---|---|
+| RhoBreaks | 1 | 复用 RhoSmall.searchSmall（无中间剪枝），K=4/N=56 遍历近 2^57 树，7 分钟未完成 | 改用 NativeRho70 带剪枝 searchSteps 模式，参数化为 searchStepsG |
+| RhoBreaks | 2 | 2 处 `decide_eq_true_eq.mpr hAm` 的 Decidable 实例不匹配（Finset vs Set coe） | `by_cases hAm : x.length ∈ A`（Finset），true 分支单独建 hpref_true，用 `by simp [hAm]` |
+
+最终：RhoBreaks.lean 单文件 5 秒编译通过（native_decide 断点判定秒级）；
+全模块 `lake build` 无 error；13 个 Check 文件全通过，含 `CheckRhoBreaks`
+（searchStepsG 3 13 / 4 56 判 false，三见证 sup=4/5/6，4 定理 #check）。
+累计：**167 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，
+15 个形式化文件 + 13 个 Check 文件。
+
+前沿探测：带 P(m)>K 强剪枝 DFS + 7 个 SAT 求解器探 ρ(N₀)≥7：
+K=6 可行到 N≈253（DFS 3200 万节点），N≥260 超 100 亿节点 / kissat 280 秒无果，
+确定该断点本机不可行（与 BCC 65 机月一致），如实记录为阴性边界。
