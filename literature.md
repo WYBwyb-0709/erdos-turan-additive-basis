@@ -495,3 +495,45 @@ Sparsity 的稀疏性针对**任意有界集**（不要求是基）。本轮首�
 "基上无序表示 sup≥3"。仍远弱于猜想（要求 sup=∞），且**渐近基版本无法由此推出**
 ——`asymptotic_basis_bounded_to_basis` 补入 [0,N] 会把界放大 2(N+1)，无法无损传递，
 这正是猜想的难点。主定理仍是唯一 sorry。
+
+### 3.19 第十九轮：Li–Zhang 2026 密度常数改进 + 奇数表示层零密度的初等骨架（2026-12-12）⭐
+
+外部状态核查（2026-12-12）发现一条此前清单未收录的 2026 预印本：
+Huixi Li 与 Zihan Zhang（南开大学），*An Improvement of Konstantoulas' Density Constant*，
+arXiv:2605.30922（2026-05-29 提交，预印本）。核心结果：设 A⊆ℕ，E=ℕ∖(A+A)，
+D(E)=limsup |E∩[1,n]|/n 为上密度，r(n)=#{(a,b)∈A²:a+b=n} 为**有序**表示数：
+
+- **Theorem 1**：D(E)<7/32 ⇒ limsup r(n)>5（把 Konstantoulas 2013 的 1/10 改进到 7/32）；
+- **Theorem 2**：D(E)<1/2 ⇒ limsup r(n)>3；
+- **Theorem 3**（条件准则）：对 N₄={n:r(n)=4} 的低 Abel 密度 δ̲₄>1/16+3D(E) ⇒ limsup r(n)>7。
+
+方法为 generating function + Abel 密度 + L¹/L² 估计 + Cauchy–Schwarz + Parseval（解析方法），
+**不含可在 Lean 中低成本形式化的环节**，故其定理本身仅作文献记录（`UNVERIFIED-CITATION`，
+预印本未评审），不形式化、不声称采纳。
+
+但其**核心创新 Proposition 1** 的组合内核是纯初等的：
+> 若 R(n) 最终有界，则对每个奇 j，层 N_j={n:R(n)=j} 的 Abel 密度为零。
+
+理由：非对角表示 n=a+b (a≠b) 成对出现 (a,b)、(b,a)，故 R(n) 的奇偶性由对角 n=2a 决定。
+本轮用仓库已有的精确恒等式 R+diag=2r（`ordered_add_diag_eq_two_mul`）与 diag≤1
+把这一内核形式化为**计数密度零**（强于 Abel 密度零，且只需有限组合）：
+
+`lean/ErdosTuran/OddLevels.lean`（零 sorry、零 axiom、10 条真证）：
+- `diagCount_eq_one_of_repCountOrdered_odd`：R(n) 奇 ⇒ diag(n)=1；
+- `diagCount_eq_one_iff`：diag(n)=1 ⟺ ∃k, n=2k∧k∈A；
+- `repCountOrdered_odd_exists_diag`：奇层的对角刻画（Prop 1 内核）；
+- `oddOrderedLevels A N`={n≤2N:R(n) 奇}、`oddOrderedLevels_subset`⊆{2k:k∈A∩[0,N]}；
+- `card_oddOrderedLevels_le`：|奇层|≤|A∩[0,N]|；
+- `oddOrderedLevels_sparsity`：与第 17 轮交叉，r_A≤M ⇒ |奇层|²≤2M(2N+1)，即 O(√N)；
+- `orderedLevel`（固定层 N_j）、`orderedLevel_odd_sparsity`、
+  **`orderedLevel_odd_zero_density`** 与 **`odd_levels_zero_density`**：
+  ∀c≥1 ∃N₀ ∀N≥N₀, |层∩[0,2N]|≤c·N（Prop 1 的初等有限骨架）。
+
+配套 `CheckOddLevels.lean`：6 项数值验证全 true（三个具体集合的奇层对角判据与计数不等式），
+10 个定理 #check 就位，`#print axioms` 仅显示标准逻辑公理（propext/choice/Quot.sound，零额外 axiom）。
+
+**意义与边界（诚实标注）**：这是 Li–Zhang 2026 Proposition 1 的**初等有限骨架**——用更强的
+计数密度结论替代其 Abel 密度结论，完全避开解析工具；与第 17 轮稀疏性的交叉是仓库内部组合。
+属文献 2026 新结果的独立形式化，非新数学，**不证明/证伪 Erdős–Turán 猜想**。
+它触及"有界表示集的结构"这一核心，但仍远弱于猜想（sup r=∞）；主定理仍是唯一 sorry。
+外部数据库状态未变：erdosproblems.com #28 仍 `status="open"`、Proof claims=0（2026-12-12 复核）。

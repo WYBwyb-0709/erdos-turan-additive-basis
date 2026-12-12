@@ -420,3 +420,29 @@ basis_exists_repCount_ge_three（桥接 R≤2r，6≤2r⇒3≤r）。
 
 诚实标注：Theorem 6.9 的无序推论，非新数学。首个关于主定理同一对象（无序基/无序表示）
 的非平凡下界，但仍远弱于猜想（sup=∞），渐近基版本不可无损传递（补入 [0,N] 放大界）。
+
+## 第十九轮：OddLevels.lean——Li–Zhang 2026 Prop 1 奇层零密度初等骨架（2026-12-12）⭐
+
+外部核查发现未收录的 2026 预印本 Li–Zhang（arXiv:2605.30922）：密度常数改进到 7/32，
+核心 Proposition 1（奇表示层 Abel 密度零）的组合内核可用初等 Finset 论证形式化。
+
+`ErdosTuran/OddLevels.lean`（零 sorry、零 axiom，10 条真证）：
+diagCount_eq_one_of_repCountOrdered_odd（R 奇⇒diag=1，由 R+diag=2r 与 diag≤1，omega）、
+diagCount_eq_one_iff（diag=1⟺∃k,n=2k∧k∈A）、repCountOrdered_odd_exists_diag（Prop 1 内核）、
+oddOrderedLevels/oddOrderedLevels_subset（奇层⊆{2k:k∈A∩[0,N]}）、card_oddOrderedLevels_le、
+oddOrderedLevels_sparsity（与第 17 轮交叉 |奇层|²≤2M(2N+1)）、orderedLevel、
+orderedLevel_odd_sparsity、orderedLevel_odd_zero_density、odd_levels_zero_density。
+
+迭代修正（均在 Check 文件，主模块一次通过）：
+| 轮次 | 错误 | 修复 |
+|---|---|---|
+| Check 1 | mathlib 无 `Finset.all` 字段 | 改 `decide (∀ n ∈ s, …)` |
+| Check 2/3 | 无界 `∃k` 不可判定 + `noncomputable section` 与 `Finset.toList` 导致不可编译 | 改有界判据 `n%2=0∧n/2∈A`；移除 noncomputable；最终用 `decide (filter.card=0)` |
+
+最终：OddLevels.lean 单文件零 warning；`lake build ErdosTuran.OddLevels` 成功生成 olean；
+16 个 Check 文件与 18 个主模块逐个 `lake env lean` 全通过（零 error）。
+含 `CheckOddLevels`（6 项数值全 true、10 定理 #check、#print axioms 仅 propext/choice/Quot.sound）。
+累计：**186 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，18 个形式化文件 + 16 个 Check 文件。
+
+诚实标注：Li–Zhang 2026 Prop 1 的初等有限骨架（计数密度替代 Abel 密度，无需解析），
+文献 2026 新结果的独立形式化，非新数学，不证明/证伪猜想；主定理仍是唯一 sorry。

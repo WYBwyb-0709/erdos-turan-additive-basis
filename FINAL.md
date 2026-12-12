@@ -1,6 +1,6 @@
 # 最终报告：Erdős–Turán 加法基猜想
 
-日期：2026-12-12（第十八轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
+日期：2026-12-12（第十九轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
 
 ## 结论归类
 
@@ -35,7 +35,12 @@
   第十八轮（2026-12-12）：**主定理同一对象上的首个非平凡无条件下界**（BasisLowerBound.lean，零 sorry 零 axiom 5 条真证）——
   把 Theorem 6.9（有序 sup≥6）转化为无序完整定理：任意二阶基 A 存在 n≤70 使 3≤repCount A n，
   故 M≤2 的基与唯一表示基均不可能。
-  **至此文献地图清单 100% 形式化完毕，整个形式化体系仅剩主定理 1 个 sorry，零 axiom。**
+  第十九轮（2026-12-12）：**Li–Zhang 2026 密度常数改进 + 奇数表示层零密度的初等骨架**（OddLevels.lean，
+  零 sorry 零 axiom 10 条真证）——由 R+diag=2r 与 diag≤1 证 R 奇⟹diag=1⟹n=2k∧k∈A，
+  奇层⊆{2k:k∈A∩[0,N]}，结合第 17 轮稀疏性得 |奇层|²≤2M(2N+1) 与固定奇层 N_j 计数密度零
+   （对齐 arXiv:2605.30922 Proposition 1 的组合内核，用初等计数密度替代 Abel 密度）；
+  外部发现 2026 新文献 Li–Zhang（预印本，密度常数 1/10→7/32，状态未变）。
+  **文献地图清单 100% 形式化完毕，另新增 2026 前沿奇层骨架；整个形式化体系仅剩主定理 1 个 sorry，零 axiom。**
 这些都是重大进展，但均非猜想的证明，详见 §2 与 §7。）
 
 为依据分四节说明：状态核查、形式化交付、证明尝试与障碍、计算实验。
@@ -237,7 +242,7 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 | D2 均值→逐点 | 无进展 | Ruzsa Σr²=O(N) 排除均值法；Erdős–Fuchs 只排除累加近线性，不排除有界振荡 |
 | D3 结构刻画 | 无进展 | 所有必要条件（密度 O(√N)、差集、模分布）都被 Ruzsa 构造满足；ℤ_m 版本有界 |
 | D4 反例搜索 | 无反例 | 有限构造不能提升；ℕ₀ 的初始段不可环绕 |
-| D5 Lean 侧 | **176 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本 + 22 `AlphaBounds.lean` 含 Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 + 9 `LimitEquiv.lean` 含 Lemma 3.3/3.2、Cor 3.4 + 5 `Theorem69.lean` 含 Theorem 6.9 Λ≥6 + 10 `CardLowerBound.lean` 含 Lemma 3.15 + 8 `NativeRho70.lean` 含 ρ(70)≥6 去公理化 + 25 `Sigma.lean` 含 Lemma 3.16/Cor 3.17 + 9 `Prop615.lean` 含 Lemma 6.11–6.14/Prop 6.15 + 10 `RhoSmall.lean` 含 ρ(5)=2/ρ(6)=3 与 τ(5)≥3 + 10 `RhoBreaks.lean` 含 ρ(13)=4/ρ(56)=5/ρ(70)=6 全断点 + 4 `Sparsity.lean` 含有界表示稀疏性/正密度推论 + 5 `BasisLowerBound.lean` 含主定理对象上首个无序下界（基上 sup≥3、M≤2 不可能）） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；Theorem 6.9 的 ρ(70)≥6 与全部五个断点已由带剪枝逐位 DFS + `native_decide` 在 Lean 内核真证（零 axiom）；**文献地图清单已 100% 形式化**；猜想主定理仍是唯一 sorry |
+| D5 Lean 侧 | **186 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本 + 22 `AlphaBounds.lean` 含 Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 + 9 `LimitEquiv.lean` 含 Lemma 3.3/3.2、Cor 3.4 + 5 `Theorem69.lean` 含 Theorem 6.9 Λ≥6 + 10 `CardLowerBound.lean` 含 Lemma 3.15 + 8 `NativeRho70.lean` 含 ρ(70)≥6 去公理化 + 25 `Sigma.lean` 含 Lemma 3.16/Cor 3.17 + 9 `Prop615.lean` 含 Lemma 6.11–6.14/Prop 6.15 + 10 `RhoSmall.lean` 含 ρ(5)=2/ρ(6)=3 与 τ(5)≥3 + 10 `RhoBreaks.lean` 含 ρ(13/56/70) 全断点 + 4 `Sparsity.lean` 含有界表示稀疏性/正密度推论 + 5 `BasisLowerBound.lean` 含主定理对象上首个无序下界（sup≥3、M≤2 不可能）+ 10 `OddLevels.lean` 含 Li–Zhang 2026 Prop 1 奇层零密度初等骨架） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；Theorem 6.9 的 ρ(70)≥6 与全部五个断点已由带剪枝 DFS + `native_decide` 内核真证（零 axiom）；**文献地图清单 100% 形式化**，另新增 Li–Zhang 2026 前沿骨架；猜想主定理仍是唯一 sorry |
 
 **精确障碍总结**（文献核实，带 DOI 见 `literature.md`）：
 - Ruzsa (1990, doi:10.1007/BF01302934)：Σσ²=O(N)，固定阶矩方法全部失效。
@@ -293,11 +298,11 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 176 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 186 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
   6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`、
   22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、8 条 `NativeRho70.lean`、5 条 `Theorem69.lean`、
   10 条 `CardLowerBound.lean`、25 条 `Sigma.lean`、9 条 `Prop615.lean`、10 条 `RhoSmall.lean`、
-  10 条 `RhoBreaks.lean`、4 条 `Sparsity.lean`、5 条 `BasisLowerBound.lean`）与有限搜索结果。
+  10 条 `RhoBreaks.lean`、4 条 `Sparsity.lean`、5 条 `BasisLowerBound.lean`、10 条 `OddLevels.lean`）与有限搜索结果。
   第十三轮起 ρ(70)≥6 已由 `NativeRho70.lean` 在 Lean 内核用 `native_decide` 真证
   （逐位 DFS，零 axiom），Theorem 6.9 不再依赖外部计算；**全仓库零 axiom**。
   猜想主定理本身仍以唯一的 `sorry` 陈述。
@@ -453,6 +458,24 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
   猜想（要求 sup=∞），不证明/证伪猜想；渐近基版本无法由此推出——补入 [0,N] 会把界放大
   2(N+1)，无法无损传递，这正是猜想难点。主定理仍是唯一 sorry。**
 
+- **第十九轮攻坚成果（2026-12-12）**：**Li–Zhang 2026 密度常数改进 + 奇数表示层零密度的初等骨架**
+  （`OddLevels.lean`，零 sorry、零 axiom，10 条真证）。外部状态核查（2026-12-12）发现报告未收录的
+  2026 预印本 Huixi Li–Zihan Zhang《An Improvement of Konstantoulos' Density Constant》
+  （arXiv:2605.30922，预印本）：把 Konstantoulas 密度版常数从 1/10 改进到 7/32
+  （D(E)<7/32⇒limsup r>5），并给出 D(E)<1/2⇒limsup r>3 与 forcing limsup r>7 的条件准则；
+  方法为 generating function / Abel 密度 / L¹-L² 估计，**含解析工具，定理本身仅作文献记录，不形式化**。
+  但其核心 Proposition 1 的组合内核是纯初等的（非对角表示成对 ⇒ R(n) 奇偶由对角 n=2a 决定），
+  本轮用已有精确恒等式 R+diag=2r（`ordered_add_diag_eq_two_mul`）与 diag≤1 把它写成：
+  - `diagCount_eq_one_of_repCountOrdered_odd`：R(n) 奇 ⇒ diag(n)=1；
+  - `diagCount_eq_one_iff`：diag(n)=1 ⟺ ∃k, n=2k∧k∈A；`repCountOrdered_odd_exists_diag`（Prop 1 内核）；
+  - `oddOrderedLevels`/`oddOrderedLevels_subset`：奇层 ⊆ {2k:k∈A∩[0,N]}，`card_oddOrderedLevels_le`；
+  - `oddOrderedLevels_sparsity`：与第 17 轮交叉，r_A≤M ⇒ |奇层|²≤2M(2N+1)，即 O(√N)；
+  - **`orderedLevel_odd_zero_density`** / **`odd_levels_zero_density`**：∀c≥1 ∃N₀ ∀N≥N₀，
+    固定奇层 N_j 与奇层并的计数 ≤ c·N（用更强计数密度替代论文 Abel 密度，无需解析工具）。
+  `CheckOddLevels.lean` 6 项数值验证全 true、10 定理 #check、`#print axioms` 仅标准逻辑公理。
+  **诚实标注：Li–Zhang 2026 Proposition 1 的初等有限骨架 + 仓库内稀疏性交叉，非新数学，
+  不证明/证伪猜想；仍远弱于 sup r=∞。外部 #28 状态复核仍 open、Proof claims=0。主定理仍是唯一 sorry。**
+
 - **下一步建议（更新）**：
 
   1. ~~形式化 König 引理 / D1 全链~~ **已完成**；~~ρ 函数对接~~ **已完成**；~~ρ 单调性~~ **已完成**；
@@ -478,4 +501,4 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 交付物清单
 `env.md` · `status.md` · `literature.md` · `proof_attempts.md` · `FINAL.md` ·
-`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean`/`LimitEquiv.lean`/`Theorem69.lean`/`CardLowerBound.lean`/`NativeRho70.lean`/`Sigma.lean`/`Prop615.lean`/`RhoSmall.lean`/`RhoBreaks.lean`/`Sparsity.lean`/`BasisLowerBound.lean` + 15 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令，含 `sat_rho_ordered.py` 有序计数 SAT）· `adversary.md`（对抗复核）
+`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean`/`LimitEquiv.lean`/`Theorem69.lean`/`CardLowerBound.lean`/`NativeRho70.lean`/`Sigma.lean`/`Prop615.lean`/`RhoSmall.lean`/`RhoBreaks.lean`/`Sparsity.lean`/`BasisLowerBound.lean`/`OddLevels.lean` + 16 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令，含 `sat_rho_ordered.py` 有序计数 SAT）· `adversary.md`（对抗复核）

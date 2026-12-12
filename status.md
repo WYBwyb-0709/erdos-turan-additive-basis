@@ -2,7 +2,7 @@
 
 核查对象：设 $A\subseteq\mathbb N_0$，$r_A(n)=\#\{(a,a'):a,a'\in A,\ a\le a',\ a+a'=n\}$。若存在 $N_0$ 使 $n\ge N_0$ 时 $r_A(n)\ge 1$，则 $A$ 为二阶渐近加法基。猜想：$\limsup_n r_A(n)=\infty$。
 
-核查日期：2026-12-05。
+核查日期：2026-12-05（第十九轮外部复核：2026-12-12，状态未变，新增文献 Li–Zhang 2026 见 §二.8）。
 
 ## 结论
 
@@ -42,6 +42,7 @@
 5. Forrest M. Anderson（独立研究者），*Resolution of the Erdős–Turán Conjecture on Additive Bases — A Constructive Proof via Log-Sieve Modeling and Redundancy Collapse*，Zenodo 2025-08-29，DOI https://doi.org/10.5281/zenodo.16992384 （OpenAIRE 显示 0 引用）。同作者后续版本 *Constructive Resolution ... (n=2)...* Zenodo 2026-02-23 V3.0，https://zenodo.org/records/18753495 （页面自述 "preceding the lengthy formal peer-review process"，即未评审）。数学主张 `UNVERIFIED-CITATION`。
 6. J. Pliego, *On the Erdős–Turán Conjecture and the growth of $B_2[g]$ sequences*, arXiv:2405.04154（2024-05-07），DOI https://doi.org/10.48550/arXiv.2405.04154 ——题名含 2024 年后的 "Erdős–Turán"，但内容是 $B_2[g]$ 序列的三元表示与计数下界，**不是**原猜想证明（zbMATH 亦仅收录为相关部分结果）。
 7. Asaka (GitHub: Asaka-Astronage), *A thin additive basis of order two with sublogarithmic representation counts*, Palomar 登记 PALOMAR-2026-12-03-000117-v1，https://data.palomar-registry.org/entries/PALOMAR-2026-12-03-000117-v1.json 。摘要原文明确："Whether every asymptotic basis of order two has unbounded representation counts remains open." 该结果给出 $r_A(n)=O(\log n/\log\log n)$ 的**上界**并否定 Erdős 1989 的对数下界猜想，但**不否定也不证明**无界性；status 为 `"registered"`，review outcome `"neutral"`，经 Lean 核验证（Lean 4 v4.37.0-rc1）。
+8. Huixi Li, Zihan Zhang（南开大学）, *An Improvement of Konstantoulas' Density Constant*, arXiv:2605.30922（2026-05-29 提交，预印本）。https://arxiv.org/abs/2605.30922 。这是 **density 版本的改进而非原猜想证明**：把 Konstantoulas 2013 的常数从 1/10 改进到 7/32（D(E)<7/32 ⇒ limsup r(n)>5，E=ℕ∖(A+A)，r 为有序表示数），另证 D(E)<1/2 ⇒ limsup r(n)>3 与 forcing limsup r(n)>7 的条件准则。方法是 generating function / Abel 密度 / L¹-L² 估计（解析方法）。预印本未评审，数学主张标 `UNVERIFIED-CITATION`；不改变 erdosproblems.com #28 的 open 状态。本仓库第十九轮形式化的是其核心 Proposition 1 的**初等有限骨架**（见 `literature.md` §3.19、`lean/ErdosTuran/OddLevels.lean`），不采纳其解析定理。
 
 判断"声称证明 ≠ 接受证明"的证据：
 - erdosproblems.com #28 的 `status.state` 仍为 `"open"`，Proof claims = 0（同上链接）。
