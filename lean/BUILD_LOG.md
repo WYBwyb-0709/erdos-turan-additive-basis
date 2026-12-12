@@ -497,3 +497,27 @@ R_W(16)=9 奇/R_W(17)=0 偶/R_W(14)=8 偶、11 定理 #check、#print axioms 仅
 
 诚实标注：Dirac 初等论证的独立推广，只排除"最终周期"（≠ sup R=∞），有界非周期未排除，
 不证明/证伪猜想；主定理仍是唯一 sorry。
+
+## 第二十二轮：AsymptoticSparsity.lean——渐近基计数下界 Ω(√N) / Θ(√N) 刻画（2026-12-12）⭐
+
+第 17 轮只证上界 |A∩[0,N]|²≤2M(2N+1)；本轮补匹配下界，得有界表示渐近基计数 Θ(√N)。
+
+`ErdosTuran/AsymptoticSparsity.lean`（零 sorry、零 axiom，6 条真证）：
+exists_rep_pair（repCount≥1 提取无序对 p=(a,b), a,b∈A, a≤b, a+b=n）、
+repPairWitness/repPairWitness_spec（Classical.choose 固定 witness）、
+asymptoticBasis_card_lower（阈值 N₀ ⇒ N-N₀+1≤|F|²；S=range(N-N₀+1)，i↦N₀+i↦witness 对
+单射到 F×F，card_le_card_of_injOn）、asymptoticBasis_card_lower_of（谓词版）、
+basis_card_lower（基特例）、bounded_asymptoticBasis_card_bounds（与 bounded_sparsity 配对 Θ 双界）。
+
+迭代修正（主模块）：Classical.choose 对嵌套 ∃ 只选第一层，改 exists_rep_pair 返回单层 ∃p:ℕ×ℕ；
+let 变量 F/S 未展开致成员判定失败，改显式 simp only [F]/[S]；
+hw₁.2.2 → hw₁.2.2.2（合取嵌套层级）。Check 文件：Set ℕ 成员 native_decide 不可计算，
+改可计算 repCountUnordFin2 给出表示数；∃p∈Finset 无 Decidable，改直接 #eval 表示数。
+
+最终：AsymptoticSparsity.lean 单文件零 warning；lake build 成功；21 个主模块与 19 个 Check 文件
+逐个 lake env lean 全通过（零 error，MAIN_FAIL=0）。含 CheckAsymptoticSparsity
+（7 项数值全 true/预期、7 定理 #check、#print axioms 仅 propext/choice/Quot.sound）。
+累计：**210 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，21 个形式化文件 + 19 个 Check 文件。
+
+诚实标注：ET 经典初等计数独立形式化，非新数学；Θ(√N) 刻画"稀疏"非表示上确界，
+不触及 sup r=∞，不证明/证伪猜想；主定理仍是唯一 sorry。

@@ -605,3 +605,33 @@ R_W(16)=9（奇，k=8∈W）、R_W(17)=0（偶）、R_W(14)=8（偶，k=7∉W �
 取值结构定理。但仍只排除"最终周期"这一族有界行为——有界但非周期的 R 未被排除，
 **不等于** sup R=∞，故不证明/证伪 Erdős–Turán 猜想；主定理仍是唯一 sorry，零 axiom。
 属 Dirac 初等论证的独立推广，非新数学。外部 #28 状态未变：仍 `status="open"`、Proof claims=0。
+
+### 3.22 第二十二轮：渐近基计数下界 Ω(√N)——有界表示基的 Θ(√N) 完整刻画 ⭐
+
+第 17 轮 `Sparsity.lean` 只证明了有界表示的**上界** `|A∩[0,N]|² ≤ 2M(2N+1)`（O(√N)），
+缺少匹配的下界。本轮补上关于主定理对象的结构性定理：任意**渐近基**（不假设表示有界）
+必须含至少 √(N-N₀) 量级元素。两者配对给出：
+
+> 有界表示的渐近基，其计数函数恰好 Θ(√N)。
+
+`lean/ErdosTuran/AsymptoticSparsity.lean`（零 sorry、零 axiom、6 条真证）：
+- `exists_rep_pair`：由 `1 ≤ repCount A n` 提取无序对 p=(a,b)，a,b∈A, a≤b, a+b=n；
+- `repPairWitness` / `repPairWitness_spec`：Classical.choose 固定 witness 对并刻画其性质；
+- **`asymptoticBasis_card_lower`**：渐近基阈值 N₀ ⇒ ∀N≥N₀, N-N₀+1 ≤ |A∩[0,N]|²。
+  证明核心：索引集 S=range(N-N₀+1)，i↦N₀+i∈[N₀,N]，再映到 witness 对 (a,b)∈F×F
+  （F=A∩[0,N]，因 a,b≤n≤N）；此映射单射（a+b=N₀+i 决定 i），由
+  `card_le_card_of_injOn` 得 |S|≤|F×F|=|F|²；
+- `asymptoticBasis_card_lower_of`：IsAsymptoticBasis 谓词版；
+- `basis_card_lower`：完整基特例 N+1 ≤ |A∩[0,N]|²；
+- `bounded_asymptoticBasis_card_bounds`：与第 17 轮 `bounded_sparsity` 配对的 Θ 双界。
+
+配套 `CheckAsymptoticSparsity.lean`：7 项数值验证全 true/预期（三个下界不等式、A={0,2,3}
+上 n=5 与 A={0,1,4} 上 n=8 的无序对表示数均为 1、Θ 双界），7 定理 #check，
+`#print axioms` 仅标准逻辑公理（propext/choice/Quot.sound）。
+
+**意义与边界（诚实标注）**：这是 Erdős–Turán 经典初等计数的独立形式化，非新数学。
+它与 2026 年 thin-basis 构造（arXiv:2612.00888 等，O(√N) 稀疏但表示数 O(log n/log log n)
+无界）互补——本下界对**任意**渐近基成立，不要求表示有界，故刻画的是"渐近基至少 Θ(√N)
+个元素"。但它**不证明、不证伪** Erdős–Turán 猜想：Θ(√N) 稀疏基完全可以有任意大的
+表示数（猜想恰恰断言 sup r=∞），本刻画丝毫未触及表示函数的上确界。主定理仍是唯一 sorry，
+零 axiom。外部 #28 状态未变：仍 `status="open"`、Proof claims=0（2026-12-12 复核）。
