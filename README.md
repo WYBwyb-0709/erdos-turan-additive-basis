@@ -21,7 +21,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（22 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall / RhoBreaks / Sparsity / BasisLowerBound / OddLevels / ETS1941 / Periodicity / AsymptoticSparsity / NoLongAP + 20 个验证文件）。**217 条真证 + 1 个 sorry（仅主定理）+ 零 axiom**；文献地图清单 100% 形式化，并新增 Li–Zhang 2026 奇层骨架、Erdős–Turán 1941 / Dirac 定理、"不最终周期"完全推广、渐近基计数 Θ(√N) 刻画与有界表示禁止长等差数列的局部结构刻画 |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（23 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall / RhoBreaks / Sparsity / BasisLowerBound / OddLevels / ETS1941 / Periodicity / AsymptoticSparsity / NoLongAP / LocalSparsity + 21 个验证文件）。**222 条真证 + 1 个 sorry（仅主定理）+ 零 axiom**；文献地图清单 100% 形式化，并新增 Li–Zhang 2026 奇层骨架、Erdős–Turán 1941 / Dirac 定理、"不最终周期"完全推广、渐近基计数 Θ(√N) 刻画、有界表示禁止长等差数列的局部结构刻画与稀疏性的局部化加强（任意窗口 O(√L) + 模算术类稀疏） |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -137,13 +137,18 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
 含连续块特例、IsBounded 统一链长上界、逆否、定量提取；零 sorry 零 axiom，7 条真证）
 + `CheckNoLongAP.lean`。** 补足"取值结构+全局稀疏"之外的局部维度，仍不证明/证伪猜想。
 
-Lean 合计 **217 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
+**第二十四轮新增 `LocalSparsity.lean`（稀疏性的局部化加强：任意窗口 |A∩[lo,lo+L]|²≤2M(2L+1)，
+常数与 lo 无关；窗口求和恒等式 + 每项 ≤2M + 2L+1 项；推出模 q 算术类
+#{k≤L:r+qk∈A}²≤2M(2qL+1)；lo=0 恢复第17轮全局界；零 sorry 零 axiom，5 条真证）
++ `CheckLocalSparsity.lean`。** 严格强于第17轮全局界，仍与覆盖下界 Ω(√L) 相容，不证明/证伪猜想。
+
+Lean 合计 **222 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证

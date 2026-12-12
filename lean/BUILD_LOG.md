@@ -547,3 +547,36 @@ n=2a+2Md），修正三组集合与 n 值（16/14/14）。主模块算术用 Nat
 
 诚实标注：经典初等计数独立形式化，非新数学；给"有界表示"局部必要条件（等差链长度≤2M），
 不含长等差数列的集合仍可表示数无界，不触及 sup r=∞，不证明/证伪猜想；主定理仍是唯一 sorry。
+
+---
+
+## 第二十四轮：LocalSparsity.lean——稀疏性的局部化加强（2026-12-12）
+
+第 17 轮 `Sparsity.lean` 给全局界 |A∩[0,N]|² ≤ 2M(2N+1)；本轮把它加强到
+**任意区间窗口** [lo, lo+L]（lo 任意），并推出模算术类的稀疏性。
+
+`ErdosTuran/LocalSparsity.lean`（零 sorry、零 axiom，5 条真证）：
+sum_repPairs_eq_card_sq_window（窗口求和恒等式：F⊆[lo,lo+L] ⟹
+  ∑_{n∈Icc(2lo,2lo+2L)} repPairs F n = |F|²，card_eq_sum_card_fiberwise 纤维 p↦p.1+p.2）、
+local_bounded_sparsity（核心：∀n r_A(n)≤M ⟹ |A∩[lo,lo+L]|²≤2M(2L+1)）、
+bounded_sparsity_of_local（lo=0 恢复第 17 轮全局界，Icc 0 N = range(N+1) 一致性检查）、
+strictMono_mul_add（q≥1 ⟹ k↦r+qk 严格单调/单射）、
+bounded_sparsity_modClass（模 q 算术类：#{k≤L: r+qk∈A}²≤2M(2qL+1)）。
+
+迭代修正：窗口 fiber 成员证明 `⟨lo≤p.1, lo≤p.2⟩` 用 change T + simp + omega；
+Nat 区间基数用 Nat.card_Icc（非 Finset.card_Icc）+ omega 处理饱和减法；
+`Finset.sum_const` 后用 simp 而非 nsmul_eq_mul（避免 Nat→Int coercion）；
+Icc0N=range(N+1) 的 filter 相等用手动双向构造（omega 不能直接处理 `a∈A`）；
+modClass 用 Finset.map + mem_map 的 hk.symm + subst a 替换。
+Check 文件首轮一项用前提不成立的集合（全奇数集表示无界）套稀疏不等式得 false，
+改为验证单射嵌入的计算环节（modHit=windowHit），全 true。
+
+最终：LocalSparsity.lean 单文件零 error；lake build ErdosTuran.LocalSparsity 成功（生成 olean）；
+CheckLocalSparsity 数值全 true（窗口求和 16=16 两组、嵌入判据 4 项）、5 定理 #check、
+#print axioms 仅 propext/Classical.choice/Quot.sound。全量 23 主模块 + 21 Check 文件
+逐个 lake env lean 全通过（MAIN_FAIL=0，基线全量编译亦 0 error）。
+累计：**222 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，23 个形式化文件 + 21 个 Check 文件。
+
+诚实标注：第 17 轮 Erdős–Turán 经典初等稀疏观察的局部化加强，独立形式化，非新数学；
+窗口版本严格强于全局版本（全局是 lo=0 特例），但仍与覆盖下界 Ω(√L) 相容，
+不触及 sup r=∞，不证明/证伪猜想；主定理仍是唯一 sorry。

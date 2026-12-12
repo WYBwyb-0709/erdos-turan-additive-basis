@@ -1,6 +1,6 @@
 # 最终报告：Erdős–Turán 加法基猜想
 
-日期：2026-12-12（第二十三轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
+日期：2026-12-12（第二十四轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
 
 ## 结论归类
 
@@ -55,8 +55,15 @@
   零 sorry 零 axiom 7 条真证）——repCount 有界 by M ⟹ A 不含长度 2M+1、公差 ≥1 的等差数列
   （含连续块特例、统一链长上界、逆否、定量提取）；等差链在 n=2a+2Md 给 M+1 个无序表示，
   与 r≤M 矛盾。补足"取值结构+全局稀疏"之外的局部维度，仍非 sup=∞。
+  第二十四轮（2026-12-12）：**稀疏性的局部化加强——任意窗口 O(√L) 与模算术类稀疏**
+  （`LocalSparsity.lean`，零 sorry 零 axiom 5 条真证）——把第17轮全局稀疏 |A∩[0,N]|²≤2M(2N+1)
+  加强为对任意起点 lo、长度 L 的窗口 |A∩[lo,lo+L]|²≤2M(2L+1)（常数与 lo 无关），
+  并推出模 q 算术类 #{k≤L:r+qk∈A}²≤2M(2qL+1)；lo=0 精确恢复第17轮界。
+  核心：窗口求和恒等式（F⊆[lo,lo+L] ⟹ ∑_{n∈Icc(2lo,2lo+2L)} repPairs F n=|F|²）
+  + 每项 ≤2M + 窗口含 2L+1 项；模类由 k↦r+qk 单射嵌入窗口。仍非 sup=∞。
   **文献地图清单 100% 形式化完毕，另新增 2026 前沿奇层骨架、1941 经典定理、"不最终周期"完全推广、
-  渐近基 Θ(√N) 刻画与有界表示禁止长等差数列的局部刻画；整个形式化体系仅剩主定理 1 个 sorry，零 axiom。**
+  渐近基 Θ(√N) 刻画、有界表示禁止长等差数列的局部刻画与稀疏性的局部化加强；
+  整个形式化体系仅剩主定理 1 个 sorry，零 axiom。**
 这些都是重大进展，但均非猜想的证明，详见 §2 与 §7。）
 
 为依据分四节说明：状态核查、形式化交付、证明尝试与障碍、计算实验。
@@ -258,7 +265,7 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 | D2 均值→逐点 | 无进展 | Ruzsa Σr²=O(N) 排除均值法；Erdős–Fuchs 只排除累加近线性，不排除有界振荡 |
 | D3 结构刻画 | 无进展 | 所有必要条件（密度 O(√N)、差集、模分布）都被 Ruzsa 构造满足；ℤ_m 版本有界 |
 | D4 反例搜索 | 无反例 | 有限构造不能提升；ℕ₀ 的初始段不可环绕 |
-| D5 Lean 侧 | **217 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本 + 22 `AlphaBounds.lean` 含 Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 + 9 `LimitEquiv.lean` 含 Lemma 3.3/3.2、Cor 3.4 + 5 `Theorem69.lean` 含 Theorem 6.9 Λ≥6 + 10 `CardLowerBound.lean` 含 Lemma 3.15 + 8 `NativeRho70.lean` 含 ρ(70)≥6 去公理化 + 25 `Sigma.lean` 含 Lemma 3.16/Cor 3.17 + 9 `Prop615.lean` 含 Lemma 6.11–6.14/Prop 6.15 + 10 `RhoSmall.lean` 含 ρ(5)=2/ρ(6)=3 与 τ(5)≥3 + 10 `RhoBreaks.lean` 含 ρ(13/56/70) 全断点 + 4 `Sparsity.lean` 含有界表示稀疏性/正密度推论 + 5 `BasisLowerBound.lean` 含主定理对象上首个无序下界（sup≥3、M≤2 不可能）+ 10 `OddLevels.lean` 含 Li–Zhang 2026 Prop 1 奇层零密度初等骨架 + 8 `ETS1941.lean` 含 Erdős–Turán 1941/Dirac 定理：有序表示数不可能最终恒定 + 10 `Periodicity.lean` 含 Dirac 论证完全推广：任意正周期 T 均不可能 + 6 `AsymptoticSparsity.lean` 含渐近基计数下界 Ω(√N) 与有界表示基 Θ(√N) 完整刻画 + 7 `NoLongAP.lean` 含有界表示禁止长等差数列的局部结构刻画） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；Theorem 6.9 的 ρ(70)≥6 与全部五个断点已由带剪枝 DFS + `native_decide` 内核真证（零 axiom）；ρ=7 断点需 BCC 65 机月级搜索，本环境实测 45 秒未终止（不可行）；**文献地图清单 100% 形式化**，另新增 Li–Zhang 2026 前沿骨架、Erdős–Turán 1941 经典定理、"不最终周期"推广、渐近基 Θ(√N) 刻画与有界表示禁止长等差数列的局部刻画；猜想主定理仍是唯一 sorry |
+| D5 Lean 侧 | **222 条真证声明编译通过**（13 `AdditiveBasis.lean` + 6 `Koenig.lean` + 11 `Rho.lean` + 9 `MixRadix.lean` 含 Lemma 5.4 + 12 `Theorem57.lean` 含 Theorem 5.7 ρ 版本 + 8 `Tau.lean` 含 Theorem 5.7 τ 版本 + 22 `AlphaBounds.lean` 含 Lemma 3.9/5.1 与 Cor 5.8/5.9/5.11、Remark 5.10 + 9 `LimitEquiv.lean` 含 Lemma 3.3/3.2、Cor 3.4 + 5 `Theorem69.lean` 含 Theorem 6.9 Λ≥6 + 10 `CardLowerBound.lean` 含 Lemma 3.15 + 8 `NativeRho70.lean` 含 ρ(70)≥6 去公理化 + 25 `Sigma.lean` 含 Lemma 3.16/Cor 3.17 + 9 `Prop615.lean` 含 Lemma 6.11–6.14/Prop 6.15 + 10 `RhoSmall.lean` 含 ρ(5)=2/ρ(6)=3 与 τ(5)≥3 + 10 `RhoBreaks.lean` 含 ρ(13/56/70) 全断点 + 4 `Sparsity.lean` 含有界表示稀疏性/正密度推论 + 5 `BasisLowerBound.lean` 含主定理对象上首个无序下界（sup≥3、M≤2 不可能）+ 10 `OddLevels.lean` 含 Li–Zhang 2026 Prop 1 奇层零密度初等骨架 + 8 `ETS1941.lean` 含 Erdős–Turán 1941/Dirac 定理：有序表示数不可能最终恒定 + 10 `Periodicity.lean` 含 Dirac 论证完全推广：任意正周期 T 均不可能 + 6 `AsymptoticSparsity.lean` 含渐近基计数下界 Ω(√N) 与有界表示基 Θ(√N) 完整刻画 + 7 `NoLongAP.lean` 含有界表示禁止长等差数列的局部结构刻画 + 5 `LocalSparsity.lean` 含稀疏性局部化加强（任意窗口 O(√L) + 模算术类稀疏）） | 有限命题穷举复杂度 O(2^{N+1}) 仍不可行；Theorem 6.9 的 ρ(70)≥6 与全部五个断点已由带剪枝 DFS + `native_decide` 内核真证（零 axiom）；ρ=7 断点需 BCC 65 机月级搜索，本环境实测 45 秒未终止（不可行）；**文献地图清单 100% 形式化**，另新增 Li–Zhang 2026 前沿骨架、Erdős–Turán 1941 经典定理、"不最终周期"推广、渐近基 Θ(√N) 刻画、有界表示禁止长等差数列的局部刻画与稀疏性局部化加强；猜想主定理仍是唯一 sorry |
 
 **精确障碍总结**（文献核实，带 DOI 见 `literature.md`）：
 - Ruzsa (1990, doi:10.1007/BF01302934)：Σσ²=O(N)，固定阶矩方法全部失效。
@@ -314,12 +321,13 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 217 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 222 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
   6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`、
   22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、8 条 `NativeRho70.lean`、5 条 `Theorem69.lean`、
   10 条 `CardLowerBound.lean`、25 条 `Sigma.lean`、9 条 `Prop615.lean`、10 条 `RhoSmall.lean`、
   10 条 `RhoBreaks.lean`、4 条 `Sparsity.lean`、5 条 `BasisLowerBound.lean`、10 条 `OddLevels.lean`、
-  8 条 `ETS1941.lean`、10 条 `Periodicity.lean`、6 条 `AsymptoticSparsity.lean`、7 条 `NoLongAP.lean`）与有限搜索结果。
+  8 条 `ETS1941.lean`、10 条 `Periodicity.lean`、6 条 `AsymptoticSparsity.lean`、7 条 `NoLongAP.lean`、
+  5 条 `LocalSparsity.lean`）与有限搜索结果。
   第十三轮起 ρ(70)≥6 已由 `NativeRho70.lean` 在 Lean 内核用 `native_decide` 真证
   （逐位 DFS，零 axiom），Theorem 6.9 不再依赖外部计算；**全仓库零 axiom**。
   猜想主定理本身仍以唯一的 `sorry` 陈述。
@@ -559,6 +567,21 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
   （等差链长度 ≤ 2M），与取值结构、全局稀疏共同刻画主定理对象，但不含长等差数列的集合
   （如随机稀疏集）仍可表示数无界，不触及 sup r=∞，不证明/证伪猜想。主定理仍是唯一 sorry。**
 
+- **第二十四轮（2026-12-12）：稀疏性的局部化加强——任意窗口 O(√L) 与模算术类稀疏**
+  （`LocalSparsity.lean`，零 sorry 零 axiom，5 条真证）：把第17轮全局稀疏界加强到任意窗口。
+  - `sum_repPairs_eq_card_sq_window`：若有限集 F 的元素全落在 [lo, lo+L]，则
+    ∑_{n ∈ Icc(2lo, 2lo+2L)} repPairs F n = |F|²（card_eq_sum_card_fiberwise，纤维 p↦p.1+p.2）；
+  - **`local_bounded_sparsity`（核心）**：∀n r_A(n)≤M ⟹ 对任意 lo, L，
+    |A∩[lo,lo+L]|² ≤ 2M(2L+1)，常数与窗口起点 lo 无关（严格强于第17轮 lo=0 特例）；
+  - `bounded_sparsity_of_local`：lo=0 精确恢复第17轮全局界（Icc 0 N = range(N+1) 一致性检查）；
+  - `strictMono_mul_add` + `bounded_sparsity_modClass`：q≥1 时 k↦r+qk 单射嵌入窗口 [r, r+qL]，
+    得模 q 算术类稀疏 #{k≤L:r+qk∈A}²≤2M(2qL+1)。
+  `CheckLocalSparsity` 窗口求和 16=16 两组、嵌入判据 4 项全 true，5 定理 #check，
+  `#print axioms` 仅标准逻辑公理。
+  **诚实标注：第17轮 Erdős–Turán 经典初等稀疏观察的局部化加强，独立形式化，非新数学；
+  窗口版本严格强于全局版本但仍与覆盖下界 Ω(√L) 相容，不触及 sup r=∞，不证明/证伪猜想。
+  外部 #28 仍 open、Proof claims=0（2026-12-12 复核）。主定理仍是唯一 sorry。**
+
 - **下一步建议（更新）**：
 
   1. ~~形式化 König 引理 / D1 全链~~ **已完成**；~~ρ 函数对接~~ **已完成**；~~ρ 单调性~~ **已完成**；
@@ -584,4 +607,4 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 交付物清单
 `env.md` · `status.md` · `literature.md` · `proof_attempts.md` · `FINAL.md` ·
-`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean`/`LimitEquiv.lean`/`Theorem69.lean`/`CardLowerBound.lean`/`NativeRho70.lean`/`Sigma.lean`/`Prop615.lean`/`RhoSmall.lean`/`RhoBreaks.lean`/`Sparsity.lean`/`BasisLowerBound.lean`/`OddLevels.lean`/`ETS1941.lean`/`Periodicity.lean`/`AsymptoticSparsity.lean`/`NoLongAP.lean` + 20 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令，含 `sat_rho_ordered.py` 有序计数 SAT）· `adversary.md`（对抗复核）
+`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean`/`LimitEquiv.lean`/`Theorem69.lean`/`CardLowerBound.lean`/`NativeRho70.lean`/`Sigma.lean`/`Prop615.lean`/`RhoSmall.lean`/`RhoBreaks.lean`/`Sparsity.lean`/`BasisLowerBound.lean`/`OddLevels.lean`/`ETS1941.lean`/`Periodicity.lean`/`AsymptoticSparsity.lean`/`NoLongAP.lean`/`LocalSparsity.lean` + 21 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令，含 `sat_rho_ordered.py` 有序计数 SAT）· `adversary.md`（对抗复核）
