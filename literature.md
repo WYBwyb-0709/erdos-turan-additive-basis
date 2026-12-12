@@ -635,3 +635,42 @@ R_W(16)=9（奇，k=8∈W）、R_W(17)=0（偶）、R_W(14)=8（偶，k=7∉W �
 个元素"。但它**不证明、不证伪** Erdős–Turán 猜想：Θ(√N) 稀疏基完全可以有任意大的
 表示数（猜想恰恰断言 sup r=∞），本刻画丝毫未触及表示函数的上确界。主定理仍是唯一 sorry，
 零 axiom。外部 #28 状态未变：仍 `status="open"`、Proof claims=0（2026-12-12 复核）。
+
+### 3.23 第二十三轮：有界表示禁止长等差数列——局部结构刻画 ⭐
+
+此前仓库对主定理对象的刻画有两个维度：
+- **取值结构**（第 20/21 轮）：有序表示数不可能最终恒定、不可能最终周期（Dirac 奇偶论证）；
+- **全局稀疏**（第 17/22 轮）：有界表示基 |A∩[0,N]|=O(√N)，任意渐近基 Ω(√N)，合为 Θ(√N)。
+
+本轮补上第三个维度——**局部结构**：有界表示函数禁止长等差数列。
+
+> 若 A 的（无序）表示数全局有界 by M，则 A 不含长度 2M+1、公差 d≥1 的等差数列
+> a, a+d, …, a+2Md。特别地不含长度 2M+1 的连续整数块。
+
+证明纯初等：取 n=2a+2Md。等差链给出 M+1 个**无序**表示
+(a+id, a+(2M−i)d)，i=0..M（i≤M ⟹ 前者 ≤ 后者）；第一分量互异（d≥1），
+故 r_A(n)≥M+1，与 r_A(n)≤M 矛盾。有序版本同理给 R_A(n)≥2M+1，与
+`repCountOrdered ≤ 2·repCount` 一致。
+
+`lean/ErdosTuran/NoLongAP.lean`（零 sorry、零 axiom、7 条真证）：
+- `ap_ordered_repCount_lower`：等差链 ⟹ R_A(2a+2Md) ≥ 2M+1；
+- `ap_repCount_lower`：等差链 ⟹ r_A(2a+2Md) ≥ M+1；
+- `bounded_repCount_no_long_ap`：**主结果**，有界 by M ⟹ 不存在长度 2M+1 等差链；
+- `bounded_repCount_no_long_run`：公差 1 特例（无长连续块）；
+- `isBounded_no_long_ap`：IsBounded ⟹ 存在统一链长上界 L=2M；
+- `arbitrarily_long_ap_not_bounded`：逆否（含任意长等差链 ⟹ 无界）；
+- `long_ap_forces_large_repCount`：定量提取。
+
+关键算术用 `Nat.sub_add_cancel` + `nlinarith` 处理 a+id 与 a+(2M−i)d 的配对，
+`card_image_of_injective`（d≥1 保证 i↦a+id 单射）做锚点计数。
+
+配套 `CheckNoLongAP.lean`：三组等差链（偶数链 {0,2,…,16}、奇数链 {1,3,…,13}、
+公差3链 {1,4,7,10,13}）锚点验证全 true；表示数精确为 r=M+1、R=2M+1
+（5/9、4/7、3/5），印证下界锐利；7 定理 #check，`#print axioms` 仅标准逻辑公理。
+
+**意义与边界（诚实标注）**：经典初等计数的独立形式化，非新数学。它给出"有界表示"的
+局部必要条件（A 的等差链长度 ≤ 2M），与取值结构、全局稀疏共同刻画主定理对象，
+但仍**不证明/证伪** Erdős–Turán 猜想——不含长等差数列的集合（如随机稀疏集）完全可能
+表示数无界，本刻画不触及 sup r=∞。主定理仍是唯一 sorry，零 axiom。
+外部 #28 状态未变：`status="open"`、Proof claims=0（2026-12-12 复核）；
+2026 thin-basis 预印本（arXiv:2612.00888）只反驳 Erdős 1989 对数下界，其表示数仍无界，与 #28 无关。

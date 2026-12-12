@@ -521,3 +521,29 @@ hw₁.2.2 → hw₁.2.2.2（合取嵌套层级）。Check 文件：Set ℕ 成�
 
 诚实标注：ET 经典初等计数独立形式化，非新数学；Θ(√N) 刻画"稀疏"非表示上确界，
 不触及 sup r=∞，不证明/证伪猜想；主定理仍是唯一 sorry。
+
+## 第二十三轮：NoLongAP.lean——有界表示禁止长等差数列 / 局部结构刻画（2026-12-12）⭐
+
+此前刻画：取值结构（第20/21轮不恒定/不周期）、全局稀疏（第17/22轮 Θ(√N)）；
+本轮补局部结构：repCount 有界 by M ⟹ A 不含长度 2M+1、公差 d≥1 的等差数列。
+
+`ErdosTuran/NoLongAP.lean`（零 sorry、零 axiom，7 条真证）：
+ap_ordered_repCount_lower（等差链 ⟹ R(2a+2Md)≥2M+1）、
+ap_repCount_lower（⟹ r(2a+2Md)≥M+1；锚点 i↦a+id i=0..M 满足 a+id≤a+(2M-i)d，
+  card_image_of_injective 因 d≥1 单射）、bounded_repCount_no_long_ap（主结果，r≤M⟹无长链）、
+bounded_repCount_no_long_run（d=1 特例）、isBounded_no_long_ap（统一链长上界 L=2M）、
+arbitrarily_long_ap_not_bounded（逆否）、long_ap_forces_large_repCount（定量提取）。
+
+迭代修正：主模块首轮 rcases 量词作用域错误（∃a d 被包进 ∀n），改 IsBounded 版本为
+「∃L 使 ∀a d 无长度 L 链」；Check 文件示例集合不完整（等差链须含到 a+2Md 共 2M+1 项，
+n=2a+2Md），修正三组集合与 n 值（16/14/14）。主模块算术用 Nat.sub_add_cancel + nlinarith
+处理 a+(2M-i)d 配对。
+
+最终：NoLongAP.lean 单文件零 warning；lake build 成功；22 个主模块与 20 个 Check 文件
+逐个 lake env lean 全通过（零 error，MAIN_FAIL=0）。含 CheckNoLongAP
+（偶数链/奇数链/公差3链三组锚点验证全 true，r=M+1、R=2M+1 精确为 5/9、4/7、3/5，
+7 定理 #check、#print axioms 仅 propext/choice/Quot.sound）。
+累计：**217 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，22 个形式化文件 + 20 个 Check 文件。
+
+诚实标注：经典初等计数独立形式化，非新数学；给"有界表示"局部必要条件（等差链长度≤2M），
+不含长等差数列的集合仍可表示数无界，不触及 sup r=∞，不证明/证伪猜想；主定理仍是唯一 sorry。
