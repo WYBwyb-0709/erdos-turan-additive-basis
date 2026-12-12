@@ -21,7 +21,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（15 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall / RhoBreaks + 13 个验证文件）。**167 条真证 + 1 个 sorry（仅主定理）+ 零 axiom**；文献地图清单已 100% 形式化 |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（16 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall / RhoBreaks / Sparsity + 14 个验证文件）。**171 条真证 + 1 个 sorry（仅主定理）+ 零 axiom**；文献地图清单已 100% 形式化 |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -106,13 +106,16 @@ Lean 4.36.0 + mathlib4 v4.36.0。`AdditiveBasis.lean` **编译通过**，唯一 
 的内核真证，带剪枝 DFS + native_decide，零 sorry 零 axiom，10 条真证）
 + `CheckRhoBreaks.lean`。** 至此文献地图清单 **100% 形式化完毕**。
 
-Lean 合计 **167 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
+**第十七轮新增 `Sparsity.lean`（有界表示集稀疏性 |A∩[0,N]|²≤2M(2N+1) + 正下密度集表示无界，
+零 sorry 零 axiom，4 条真证，文献清单之外的经典结构定理）+ `CheckSparsity.lean`。**
+
+Lean 合计 **171 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证
@@ -126,6 +129,7 @@ lake env lean ErdosTuran/CheckSigma.lean # Lemma 3.16/Cor 3.17 数值交叉验�
 lake env lean ErdosTuran/CheckProp615.lean # Lemma 6.11–6.14/Prop 6.15 数值交叉验证
 lake env lean ErdosTuran/CheckRhoSmall.lean # ρ(5)=2/ρ(6)=3/τ(5)≥3 复核
 lake env lean ErdosTuran/CheckRhoBreaks.lean # ρ(13/56/70) 全断点复核
+lake env lean ErdosTuran/CheckSparsity.lean  # 有界表示稀疏性/正密度推论复核
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
 

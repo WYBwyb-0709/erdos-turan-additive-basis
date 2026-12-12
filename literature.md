@@ -444,3 +444,27 @@ kissat 280 秒无果。这与 BCC"排除 sup≤7 需 10^12 前缀、65 机月"�
 **意义与边界**：Grekos §6.4 值表的全部五个断点至此在 Lean 内核真证（零 axiom）。
 这些是文献已知数值的独立机器检验，**非新数学，不证明/证伪猜想**；
 猜想主定理 `erdos_turan_additive_basis` 仍是全仓库唯一 `sorry`。
+
+### 3.17 第十七轮：有界表示集稀疏性 + 正密度推论（2026-12-12）⭐
+
+文献地图清单（Grekos et al. 2003 §1–§6）已 100% 形式化。本轮转向清单**之外**、直接触及
+猜想核心对象结构的经典定理——有界表示集的稀疏性（Erdős–Turán 原始观察，见 Halberstam–Roth
+《Sequences》与 Nathanson《Additive Number Theory》教材）：
+
+`lean/ErdosTuran/Sparsity.lean`（零 sorry、零 axiom，4 条真证）：
+- **`bounded_sparsity`**：若 ∃M 使 ∀n, r_A(n)≤M，则对任意 N，
+  `|A∩[0,N]|² ≤ 2M(2N+1)`，即 |A∩[0,N]| = O(√N)。证明分三步：
+  (1) `sum_repPairs_eq_card_sq`——F 元素 ≤N 时 ∑_{n≤2N} repPairs F n = |F|²，
+  用 `Finset.card_eq_sum_card_fiberwise` 对 f(p)=p.1+p.2、t=range(2N+1)（每个有序对的和 ≤2N）；
+  (2) `repCountOrdered_mono_subset`——F⊆A ⇒ R_F≤R_A，配合桥接 R_A≤2r_A≤2M；
+  (3) 合并得 |F|²=∑ repPairs F n ≤ (2N+1)·2M。
+- **`posLowerDensity_not_bounded`**：若 c·N≤|A∩[0,N]| 最终成立（c≥1，整数版正下密度），
+  则 ¬IsBounded A。取 N=max N₀ (6M+1)，得 c²N²≤|F|²≤4MN+2M≤6MN，与 N>6M 矛盾。
+
+配套 `CheckSparsity.lean` 复核求和恒等式（{0,1,3,5}: 16=16；range 7: 49=49）、
+稀疏界（maxRep=2/4，两个 decide 均 true）与 4 个关键定理 #check，全通过。
+
+**意义与边界**：这是文献已知的经典初等观察，独立形式化，**非新数学，不证明/证伪猜想**。
+稀疏性不假设 A 是基，对任意有界表示集成立；它与 Lemma 3.15 的覆盖下界 |F|≳√(2N)
+同为 √N 量级、彼此相容，因此**稀疏性本身无法单独推出猜想**——这正是 Erdős–Turán
+猜想的困难所在：需要排除的是「既 √N-稀疏又能覆盖全部 [0,N] 且表示有界」的微妙结构。

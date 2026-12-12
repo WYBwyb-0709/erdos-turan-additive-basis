@@ -380,3 +380,24 @@ Corollary 3.17（lim σ=lim τ=Λ，即 σ 有界⟺τ 有界⟺(ETσ)）。至�
 前沿探测：带 P(m)>K 强剪枝 DFS + 7 个 SAT 求解器探 ρ(N₀)≥7：
 K=6 可行到 N≈253（DFS 3200 万节点），N≥260 超 100 亿节点 / kissat 280 秒无果，
 确定该断点本机不可行（与 BCC 65 机月一致），如实记录为阴性边界。
+
+## 第十七轮：Sparsity.lean——有界表示集稀疏性 + 正密度推论（2026-12-12）⭐
+
+文献清单之外的新结构定理。`ErdosTuran/Sparsity.lean`（零 sorry、零 axiom，4 条真证）：
+`bounded_sparsity`（r_A≤M ⇒ |A∩[0,N]|²≤2M(2N+1)，O(√N) 稀疏）与
+`posLowerDensity_not_bounded`（正下密度集表示无界）。
+
+编译迭代：
+| 文件 | 轮次 | 问题 | 修正 |
+|---|---|---|---|
+| Sparsity | 1 | card_eq_sum_card_fiberwise 的 MapsTo 前提里 hp 是 coe 集合成员，`simp only [Finset.mem_product]` 无进展 | 用 `have hp' : p.1∈F ∧ p.2∈F := by simpa using hp` 桥接 |
+| Sparsity | 2 | omega 对 coe 目标 `p.1+p.2 ∈ ↑(range(2N+1))` 失败 | 先证 Nat 不等式 hlt，再 `simpa [Finset.mem_range] using hlt` |
+| Sparsity | 3 | LEAN_PATH 漏 proofwidgets 导致 `unknown module prefix 'ProofWidgets'` | 补回完整 LEAN_PATH |
+
+最终：Sparsity.lean 单文件编译通过；全模块 `lake build` 无 error；14 个 Check 文件全通过，
+含 `CheckSparsity`（求和恒等式 16=16/49=49，稀疏界 true/true，4 定理 #check）。
+累计：**171 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，
+16 个形式化文件 + 14 个 Check 文件。
+
+诚实标注：经典初等观察（Erdős–Turán/Halberstam–Roth/Nathanson），独立形式化，非新数学。
+稀疏性与覆盖下界同为 √N 量级、相容，无法单独推出猜想。
