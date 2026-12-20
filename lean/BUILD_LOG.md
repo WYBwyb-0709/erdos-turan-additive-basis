@@ -647,3 +647,30 @@ CheckPeriodicSet 数值全 true（偶数集周期块非空 2 项、apOddExceptio
 最终周期集若无限则 syndetic 从而表示无界，但一般无界表示集（如随机稀疏集）非周期也不 syndetic，
 本结果只刻画"最终周期"这一结构子类，不触及一般有界表示集与 sup r=∞，不证明/证伪猜想。
 主定理仍是唯一 sorry。
+
+---
+
+## 第二十七轮：GapLocation.lean——空隙的定量定位（2026-12-20）
+
+第 25 轮 `bounded_has_arbitrarily_long_gaps` 只证明有界表示集对每个 g 存在长度 g+1 的空窗，
+但没给出空窗位置。本轮定量定位：空窗起点 x ≤ (4M(g+1)+1)(g+1)。
+
+`ErdosTuran/GapLocation.lean`（零 sorry、零 axiom，3 条真证）：
+window_witness_card_lower（局部窗口见证计数下界：若对每个 k=0..K 窗口 [k(g+1),k(g+1)+g]
+命中 A，则 K+1 ≤ |A∩[0,K(g+1)+g]|，syndetic_card_lower 的局部化，
+用 if hk:k≤K then choose(hw k hk) else 0 的 pick + Finset.card_image_of_injOn）、
+bounded_has_gap_in_range（主定理：反证假设所有起点 ≤Bound=K(g+1) 的窗口命中 A，
+由局部计数下界 + bounded_sparsity + (K+1)²>2M(2N+1) 矛盾，得空窗起点 x≤Bound）、
+bounded_has_gap_in_interval（推论：N≥(4M(g+1)+1)(g+1)+g ⟹ [0,N] 内有长度 g+1 空窗）。
+
+迭代修正：rw[←heq] 方向错改 simpa[heq]；omega 缺 hkg 中间式补上；dif_pos 弃用改 simp[hk,dite_true]；
+dsimp[Bound] 无进展改 change；Check 中 Finset.all 不存在（老坑）改 filter card 计数；
+gapBound 5 10 注释 2211 算错，实为 2431。
+
+最终：GapLocation.lean 单文件零 error/warning/sorry；lake build ErdosTuran.GapLocation 成功；
+CheckGapLocation 数值全 true（gapBound 18/132/2431、矛盾不等式 4 组、窗口计数 10、命中窗口 10）、
+3 定理 #check、#print axioms 仅 propext/Classical.choice/Quot.sound。
+累计：**237 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，26 个形式化文件 + 24 个 Check 文件。
+
+诚实标注：第 25 轮存在性结果的定量加强（给出空窗位置显式上界 O(M(g+1)²)），初等、独立形式化，
+非新数学；界是上界而非紧界，不触及 sup r=∞，不证明/证伪猜想；主定理仍是唯一 sorry。

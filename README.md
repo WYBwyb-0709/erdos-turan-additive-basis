@@ -21,7 +21,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（25 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall / RhoBreaks / Sparsity / BasisLowerBound / OddLevels / ETS1941 / Periodicity / AsymptoticSparsity / NoLongAP / LocalSparsity / Syndetic / PeriodicSet + 23 个验证文件）。**234 条真证 + 1 个 sorry（仅主定理）+ 零 axiom**；文献地图清单 100% 形式化，并新增 Li–Zhang 2026 奇层骨架、Erdős–Turán 1941 / Dirac 定理、"不最终周期"完全推广、渐近基计数 Θ(√N) 刻画、有界表示禁止长等差数列的局部结构刻画、稀疏性的局部化加强（任意窗口 O(√L) + 模算术类稀疏）、有界间隙 syndetic 集不可能有界表示与最终周期集结构刻画（有限或 syndetic） |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（26 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall / RhoBreaks / Sparsity / BasisLowerBound / OddLevels / ETS1941 / Periodicity / AsymptoticSparsity / NoLongAP / LocalSparsity / Syndetic / PeriodicSet / GapLocation + 24 个验证文件）。**237 条真证 + 1 个 sorry（仅主定理）+ 零 axiom**；文献地图清单 100% 形式化，并新增 Li–Zhang 2026 奇层骨架、Erdős–Turán 1941 / Dirac 定理、"不最终周期"完全推广、渐近基计数 Θ(√N) 刻画、有界表示禁止长等差数列的局部结构刻画、稀疏性的局部化加强（任意窗口 O(√L) + 模算术类稀疏）、有界间隙 syndetic 集不可能有界表示、最终周期集结构刻画（有限或 syndetic）与空隙定量定位（空窗起点 O(M(g+1)²)） |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -152,13 +152,18 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
 强归纳证二分、Nat.find 取动点；零 sorry 零 axiom，7 条真证）+ `CheckPeriodicSet.lean`。**
 与第21轮"表示函数不周期"互补（本轮刻画集合本身），不证明/证伪猜想。
 
-Lean 合计 **234 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
+**第二十七轮新增 `GapLocation.lean`（空隙定量定位：把第25轮空窗存在性加强为位置界——
+若 ∀n r_A(n)≤M 则对每个 g 存在空窗起点 x≤(4M(g+1)+1)(g+1) 使 [x,x+g]∩A=∅；
+反证+局部窗口见证单射计数+bounded_sparsity 矛盾；零 sorry 零 axiom，3 条真证）
++ `CheckGapLocation.lean`。** 是第25轮存在性结果的定量加强，不证明/证伪猜想。
+
+Lean 合计 **237 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet ErdosTuran.GapLocation
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证
@@ -181,6 +186,7 @@ lake env lean ErdosTuran/CheckAsymptoticSparsity.lean # 渐近基 Θ(√N) 刻�
 lake env lean ErdosTuran/CheckNoLongAP.lean # 有界表示禁止长等差数列复核
 lake env lean ErdosTuran/CheckSyndetic.lean # 有界间隙 syndetic 不可能有界表示复核
 lake env lean ErdosTuran/CheckPeriodicSet.lean # 最终周期集结构刻画复核
+lake env lean ErdosTuran/CheckGapLocation.lean # 空隙定量定位复核
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
 
