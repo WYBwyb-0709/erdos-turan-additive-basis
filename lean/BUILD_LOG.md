@@ -674,3 +674,37 @@ CheckGapLocation 数值全 true（gapBound 18/132/2431、矛盾不等式 4 组�
 
 诚实标注：第 25 轮存在性结果的定量加强（给出空窗位置显式上界 O(M(g+1)²)），初等、独立形式化，
 非新数学；界是上界而非紧界，不触及 sup r=∞，不证明/证伪猜想；主定理仍是唯一 sorry。
+
+---
+
+## 第二十八轮：EnumGrowth.lean——有界表示集的枚举增长下界（2026-12-20）
+
+第 17 轮给出稀疏性 |A∩[0,N]| ≤ √(2M(2N+1))，但停留在"计数"视角。
+本轮把它翻译成**枚举视角**：若 A 无限且表示数有界 M，则 A 的第 k 个元素 aₖ 满足
+(k+1)² ≤ 2M(2aₖ+1)，即 aₖ = Ω(k²)——有界表示集的元素必须平方稀疏。
+
+`ErdosTuran/EnumGrowth.lean`（零 sorry、零 axiom，9 条真证 + 1 个 def）：
+exists_nthMem_bound（A 无限 ⟹ ∃n, |A∩[0,n]|>k，取有限子集 t 的元素和作 n）、
+nthMem（第 k 个元素 = Nat.find 使计数 > k 的最小 n）、
+nthMem_spec / nthMem_le_of_count_gt（Nat.find 基本性质）、
+nthMem_mem（aₖ∈A，反证：若 aₖ∉A 则计数在 aₖ−1 已 > k，与最小性矛盾）、
+nthMem_count（|A∩[0,aₖ]|=k+1，k=0 与 k>0 分支）、
+nthMem_strictMono（枚举严格递增，由计数单调 + 子集基数）、
+nthMem_lower（核心：接 bounded_sparsity 得 (k+1)² ≤ 2M(2aₖ+1)）、
+nthMem_lower_mul（(k+1)² ≤ 4M·aₖ + 2M）、
+nthMem_lower_div（aₖ ≥ ((k+1)²−2M)/(4M)）。
+
+迭代修正：`let n` 被 simpa[n] 保留为 n 而非 nthMem，subst n 不再影响假设，改用显式 hn0 重写；
+Nat 饱和减法 (n−1)+1=n 需 Nat.sub_add_cancel hnpos；mem_filter 展开后 ha 是合取需 ha.1；
+Finset.not_mem_empty / Finset.mem_empty 均不存在，改 range 1={0} by decide + simp；
+相等证明用 Nat.le_antisymm；除法形式先证无减法乘法形式再 omega，并统一乘法交换序。
+
+CheckEnumGrowth：用 2 的幂集 A={2^k}（二进制表示唯一 ⟹ repCount≤1，M=1 的无限集），
+第 k 个元素 2^k，验证核心不等式 5 组、乘法 3 组、除法 3 组、严格单调 3 组、
+pow2Count 恰 k+1（1/4/6）全 true，10 定理 #check，#print axioms 仅 propext/Classical.choice/Quot.sound。
+
+累计：**246 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，27 个形式化文件 + 25 个 Check 文件。
+
+诚实标注：第 17 轮稀疏性的枚举视角重述，初等、独立形式化，非新数学；
+平方增长下界与 syndetic 不可能性相容，只说明有界表示集元素必须稀疏，
+不触及 sup r=∞，不证明/证伪猜想；主定理仍是唯一 sorry。
