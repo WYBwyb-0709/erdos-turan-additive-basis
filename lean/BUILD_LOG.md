@@ -611,3 +611,39 @@ CheckSyndetic 数值全 true（偶数集 g=1 窗口下界 1/4/8、3 倍数集 g=
 诚实标注：Erdős–Turán 稀疏观察与 syndetic 线性密度的直接初等结合，独立形式化，非新数学；
 syndetic 与 sup r=∞ 相容的稀疏集（如随机稀疏集可无界），本结果只说明"有界间隙"这一类
 结构子集不行，不触及一般有界表示集，不证明/证伪猜想；主定理仍是唯一 sorry。
+
+---
+
+## 第二十六轮：PeriodicSet.lean——最终周期集的结构刻画（2026-12-20）
+
+第 21 轮 `Periodicity.lean` 刻画的是**表示函数** repCountOrdered 不可能最终周期。
+本轮刻画**集合本身**最终周期：∃N, T>0 使 ∀n≥N, (n∈A ↔ n+T∈A)，
+证明最终周期集要么有限、要么 syndetic（从而表示无界）。与第 21 轮互补。
+
+`ErdosTuran/PeriodicSet.lean`（零 sorry、零 axiom，7 条真证）：
+EventuallyPeriodicSet A T（集合特征函数最终周期）、
+eventuallyPeriodicSet_tail_nonempty_or_empty（二分：周期块 [N,N+T) 有 A 元素 或 尾部全空；
+后者用 Nat.strong_induction_on：若最小 n≥N 在 A，则 n≥N+T，周期性给 n-T∈A 且 ≥N，矛盾）、
+eventuallyPeriodicSet_syndetic_of_tail（周期块有 r∈A ⟹ ∀k r+kT∈A，算术级数 ⊆ A 是 syndetic，
+由 syndetic_mono 得 A syndetic，间隙 N+T；动点用 Nat.find 取最小 k 使 n≤r+kT）、
+eventuallyPeriodicSet_finite_or_syndetic（合并二分）、
+eventuallyPeriodicSet_not_bounded_of_infinite（无限 + syndetic ⟹ ¬IsBounded，接第25轮）、
+eventuallyPeriodicSet_not_bounded_of_asymptoticBasis / _of_basis（渐近基/基必无限，用
+exists_large_mem_of_isAsymptoticBasis / exists_large_mem_of_isBasis 证无限）。
+
+迭代修正：首轮 nlinarith 在缺 hT 时试图证 T=0 假命题导致 4.6GB 内存爆炸（14 分钟终止进程），
+补 hT:0<T 参数并用 Nat.le_mul_of_pos_right n hT + omega 快速构造替代；
+Nat.strong_induction_on 分支名是 ind 非 h；Nat.le_mul_of_pos_right 首参是 n 显式；
+hk=0 处 subst 后 simp 无进展改 rw+simpa；IsBasis 无法直接转 IsAsymptoticBasis，
+改用 exists_large_mem_of_isBasis 独立证无限；Check 中 Finset.all 不存在（第19轮同坑），
+改 Finset.filter card 计数。
+
+最终：PeriodicSet.lean 单文件零 error/warning/sorry；lake build ErdosTuran.PeriodicSet 成功；
+CheckPeriodicSet 数值全 true（偶数集周期块非空 2 项、apOddExceptions=0、witnessWindow 5 项）、
+7 条定理 #check、#print axioms 仅 propext/Classical.choice/Quot.sound。
+累计：**234 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**，25 个形式化文件 + 23 个 Check 文件。
+
+诚实标注：周期性与 syndetic 稀疏性的初等结合，独立形式化，非新数学；
+最终周期集若无限则 syndetic 从而表示无界，但一般无界表示集（如随机稀疏集）非周期也不 syndetic，
+本结果只刻画"最终周期"这一结构子类，不触及一般有界表示集与 sup r=∞，不证明/证伪猜想。
+主定理仍是唯一 sorry。
