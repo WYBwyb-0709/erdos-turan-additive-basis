@@ -21,7 +21,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（27 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall / RhoBreaks / Sparsity / BasisLowerBound / OddLevels / ETS1941 / Periodicity / AsymptoticSparsity / NoLongAP / LocalSparsity / Syndetic / PeriodicSet / GapLocation / EnumGrowth + 25 个验证文件）。**246 条真证 + 1 个 sorry（仅主定理）+ 零 axiom**；文献地图清单 100% 形式化，并新增 Li–Zhang 2026 奇层骨架、Erdős–Turán 1941 / Dirac 定理、"不最终周期"完全推广、渐近基计数 Θ(√N) 刻画、有界表示禁止长等差数列的局部结构刻画、稀疏性的局部化加强（任意窗口 O(√L) + 模算术类稀疏）、有界间隙 syndetic 集不可能有界表示、最终周期集结构刻画（有限或 syndetic）、空隙定量定位（空窗起点 O(M(g+1)²)）与枚举增长下界（第 k 个元素 aₖ=Ω(k²)） |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（28 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall / RhoBreaks / Sparsity / BasisLowerBound / OddLevels / ETS1941 / Periodicity / AsymptoticSparsity / NoLongAP / LocalSparsity / Syndetic / PeriodicSet / GapLocation / EnumGrowth / FiniteWitness + 26 个验证文件）。**250 条真证 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；文献地图清单 100% 形式化，并新增 Li–Zhang 2026 奇层骨架、Erdős–Turán 1941 / Dirac 定理、"不最终周期"完全推广、渐近基计数 Θ(√N) 刻画、有界表示禁止长等差数列的局部结构刻画、稀疏性的局部化加强（任意窗口 O(√L) + 模算术类稀疏）、有界间隙 syndetic 集不可能有界表示、最终周期集结构刻画（有限或 syndetic）、空隙定量定位（空窗起点 O(M(g+1)²)）、枚举增长下界（第 k 个元素 aₖ=Ω(k²)）与 König 有限接口显式大见证纯内核真证（GoodFinset 3 265，N(3)>265） |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -163,13 +163,19 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
   `nthMem_mem`/`nthMem_count`/`nthMem_strictMono`（枚举性质）、`nthMem_lower`/`_mul`/`_div`（增长下界）。
   `CheckEnumGrowth` 用 2 的幂集验证不等式全 true。** 是第17轮稀疏性的枚举视角重述，不证明/证伪猜想。
 
-Lean 合计 **246 条真证声明 + 1 个 sorry（仅主定理）、零 axiom**。
+- **第29轮 `FiniteWitness.lean`**（König 有限接口显式大见证，纯内核 `decide` 真证，4 条真证 +
+  `CheckFiniteWitness.lean`）：可计算判据 `goodBitsBool` 与可靠性 `goodBitsBool_true_imp_GoodFinset`，
+  对 35 元素显式集内核真证 `GoodFinset 3 265`，对接 `conjecture_iff_finite_threshold` 得有限阈值 N(3)>265。
+  计算侧 `sat_unordered_m3.py` 扫描 M=3 前沿 N=270/280/300 在 N≈270 触顶，未找到 UNSAT 断点。
+  ** 是可行性下界而非 UNSAT 阈值，不证明/证伪猜想。
+
+Lean 合计 **250 条真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet ErdosTuran.GapLocation ErdosTuran.EnumGrowth
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet ErdosTuran.GapLocation ErdosTuran.EnumGrowth ErdosTuran.FiniteWitness
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证
@@ -194,6 +200,7 @@ lake env lean ErdosTuran/CheckSyndetic.lean # 有界间隙 syndetic 不可能有
 lake env lean ErdosTuran/CheckPeriodicSet.lean # 最终周期集结构刻画复核
 lake env lean ErdosTuran/CheckGapLocation.lean # 空隙定量定位复核
 lake env lean ErdosTuran/CheckEnumGrowth.lean  # 枚举增长下界复核
+lake env lean ErdosTuran/CheckFiniteWitness.lean # König 有限接口见证复核
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
 

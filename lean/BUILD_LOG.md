@@ -708,3 +708,45 @@ pow2Count 恰 k+1（1/4/6）全 true，10 定理 #check，#print axioms 仅 prop
 诚实标注：第 17 轮稀疏性的枚举视角重述，初等、独立形式化，非新数学；
 平方增长下界与 syndetic 不可能性相容，只说明有界表示集元素必须稀疏，
 不触及 sup r=∞，不证明/证伪猜想；主定理仍是唯一 sorry。
+
+---
+
+## 第二十九轮：FiniteWitness.lean——König 有限接口的显式大见证与纯内核真证（2026-12-29）
+
+本轮不再堆砌结构必要条件，而是直接瞄准 `Koenig.lean` 中已形式化的**核心等价**
+`conjecture_iff_finite_threshold`：猜想成立 ⟺ ∀M ∃N, ∀F, GoodFinset M N F → False。
+因此每个满足 `GoodFinset 3 N F` 的显式 F 都给出有限阈值 N(3) 的严格下界 N(3) > N。
+
+**计算尝试（未突破）**：新增 `experiments/sat_unordered_m3.py`（无序表示计数 SAT 编码，
+变量数约为有序版一半，加入对称性破缺 x₀=x₁=true），用 CaDiCaL195/Glucose4/Cadical153
+扫描 M=3 前沿 N=270/280/300。N=270 在 420s 预算内未判定，前沿在 N≈270 触顶，
+与文献记载 BCC 的 ρ=7 断点需 65 机月级搜索一致；本轮**未找到 UNSAT 断点**，
+故无法把主定理对象的无条件下界从 sup≥3 推进到 sup≥4。
+
+**形式化成果**：`ErdosTuran/FiniteWitness.lean`（纯内核 `decide` 真证，零额外公理，
+4 条真证 + 2 个 def + 2 个内核判定 example）：
+boolListToFinset、repCountBoolUnord（可计算无序表示数，枚举 a≤n/2）、
+repCountBoolUnord_eq_repCount（可靠性）、goodBitsBool（可计算 GoodFinset 判据）、
+goodBitsBool_true_imp_GoodFinset（布尔真 ⇒ GoodFinset）、
+witness265（35 个元素、长度 266 的显式特征向量）、
+goodFinset_three_265（内核真证 GoodFinset 3 265）、
+finite_threshold_three_gt_265（对接 D1：有限阈值 N(3) > 265）。
+
+迭代修正：List 字面量手工抄写多出 12 位导致长度 278、判据 false，改由脚本精确生成；
+`a ≤ n` 需 `Nat.lt_succ_of_le` 转 `a < n+1`；`decide (∀ n ≤ N, ...)` 无 Decidable 实例，
+改用 List.range + List.all；`repCount` 为 noncomputable，Check 改用独立可计算实现 repCountAlt
+（range(n+1)+a≤n−a）交叉验证；发现 `native_decide` 引入 `._native.native_decide.ax_1_1/2`
+（与第13轮 `rho_70_ge_six_proved` 同类原生编译信任公理），改用纯内核 `by decide`
+（set_option maxRecDepth 100000 / maxHeartbeats 8000000，14 秒通过），
+`#print axioms` 仅 propext/Classical.choice/Quot.sound。
+
+CheckFiniteWitness：length=266、|A|=35、goodBitsBool 3 265=true、goodBitsBool 2 265=false、
+独立实现 repCountAlt 的 coverAndBoundOk 3 265=true / 2 265=false、implAgree 265=true、
+r(0)=1、r(265)=2、r(530)=0（有限接口只约束 [0,265]）。
+
+累计：**250 条真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**，
+28 个形式化文件 + 26 个 Check 文件。
+
+诚实标注：本轮把 M=3 有限接口前沿（N=265）从外部 SAT 结果提升为 Lean 纯内核真证，
+直接对接 D1 核心等价；但这是**可行性下界**（N(3)>265），不是 UNSAT 阈值，
+未推进 sup r≥4，不证明/证伪猜想；主定理仍是唯一 sorry。

@@ -1,0 +1,1 @@
+{"experiment": "unordered_interface", "N": 70, "M": 3, "solver": "cadical195", "sat": true, "verified": true, "max_r": 3, "time_sec": 0.006, "witness_A": [0, 1, 2, 5, 6, 7, 15, 17, 18, 22, 25, 31, 36, 45, 53, 57, 59, 66, 68], "|A|": 19}
