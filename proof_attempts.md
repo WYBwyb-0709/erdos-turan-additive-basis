@@ -238,3 +238,20 @@ D5 的形式化在此后继续推进，`AdditiveBasis.lean` 之外新增九个�
 上述障碍（紧致性接口、O(2^{N+1}) 复杂度、主定理本身）依然成立。
 
 （编译状态与 sorry/axiom 清单见 `lean/BUILD_LOG.md`；累计 94 条真证声明、1 个 sorry、1 个标注 axiom。）
+
+---
+
+## 第三十一轮补充：为何停止 D1 数值前沿并转向结构性方法
+
+D1 归约已在 `lean/ErdosTuran/Koenig.lean` 完整形式化（`conjecture_iff_finite_threshold`）。
+但其**计算实现路径**（逐 M 精确求 GoodFinset 阈值 N(M)）经第三十一轮判定为**不能挣到底**：
+
+- 已严格求得 `N(3) = 324`（323 SAT / 324 UNSAT 完整 17/17 分支），
+  但猜想要求的是 `∀ M ∃ N` 的统一证明，有限个数值点不提供归纳机制；
+- 复杂度超指数：M=3 约 5e8 节点，BCC 的 k=7 估计 65 CPU 月；
+- 矩/能量方法已被形式化为无用（`lean/ErdosTuran/MomentObstruction.lean`：
+  `N+1 ≤ K(2N+1)` 对任意 `K ≥ 1` 恒成立）；
+- 模类比 `R_m = O(1)` 排除纯局部代数障碍。
+
+因此本轮果断转向**结构性定理形式化**（已完成 Moser 唯一表示基 `Moser.lean`），
+完整论证与里程碑见 [`DIRECTION.md`](DIRECTION.md)。主定理仍为唯一 `sorry`。

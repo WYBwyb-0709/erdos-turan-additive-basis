@@ -1,0 +1,2 @@
+CONFIG N=324 K=6 prefix=0,1,2,3,7, limit=0
+RESULT N=324 K=6 sat=0 nodes=339811365

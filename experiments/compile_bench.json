@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-30",
+  "environment": "Lean 4.36.0 + mathlib4 v4.36.0, Ubuntu 22.04, 8.2GB RAM, LEAN_NUM_THREADS=1",
+  "cached_lean_path": "lean/.lean_path (avoids ~29s `lake env printenv` per compile)",
+  "strategy": "minimal precise imports + delta-debug (experiments/minimize_imports.py) + direct lean -o olean (lean/fastbuild.sh)",
+  "measurements": [
+    {"file": "CheckEnumGrowth.lean", "import": "Mathlib (cold)", "seconds": ">420 (unfinished)", "rss_mb": 5200},
+    {"file": "/tmp/min.lean", "import": "Mathlib.Data.Finset.Basic + Mathlib.Data.Nat.Basic (warm)", "seconds": 2.68, "rss_mb": 1502},
+    {"file": "AdditiveBasis.lean", "import": "Mathlib.Tactic.Ring + Mathlib.Tactic.Positivity (2 imports)", "seconds": 7.12, "rss_mb": 1739},
+    {"file": "Koenig.lean", "import": "Mathlib.Order.KonigLemma + Mathlib.Data.Set.Card (2 imports)", "seconds": 1.62, "rss_mb": 1718},
+    {"file": "Moser.lean", "import": "4 minimal imports, 11 proved declarations", "seconds": 1.54, "rss_mb": 1666},
+    {"file": "CheckMoser.lean", "import": "2 minimal imports + #print axioms", "seconds": 1.02, "rss_mb": 1638},
+    {"file": "MomentObstruction.lean", "import": "4 minimal imports, 2 proved declarations", "seconds": 1.30, "rss_mb": 1746},
+    {"file": "CheckMomentObstruction.lean", "import": "2 minimal imports + #print axioms", "seconds": 1.35, "rss_mb": 1729}
+  ],
+  "speedup": "20-100x wall time, ~3x RSS",
+  "root_cause": "import Mathlib loads ~8731 olean files; Lean also recursively loads all transitive oleans of any dependency .olean, so old full-Mathlib oleans must be rebuilt with minimal imports for the speedup to propagate along the dependency chain.",
+  "honest_note": "Measurements taken under concurrent background load in this sandbox; warm page cache for minimal imports."
+}

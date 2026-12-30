@@ -2,10 +2,12 @@
 
 核查对象：设 $A\subseteq\mathbb N_0$，$r_A(n)=\#\{(a,a'):a,a'\in A,\ a\le a',\ a+a'=n\}$。若存在 $N_0$ 使 $n\ge N_0$ 时 $r_A(n)\ge 1$，则 $A$ 为二阶渐近加法基。猜想：$\limsup_n r_A(n)=\infty$。
 
-核查日期：2026-12-05（外部复核：2026-12-30，第三十轮再核，状态未变；
+核查日期：2026-12-05（外部复核：2026-12-30，第三十一轮再核，状态未变；
+本轮新增方向可行性判定 `DIRECTION.md`、精确阈值 N(3)=324、Moser 结构性定理形式化与编译加速；
 新增文献 Li–Zhang 2026 见 §二.8、Asaka 2026-12 次对数构造见 §二.7）。
-第二十四轮起直接复核 erdosproblems.com/28 页面：仍为悬赏 $500 的开放猜想，
-Proof claims 无新增；源数据
+第二十四轮起直接复核 erdosproblems.com/28 页面（2026-12-30 第三十一轮再核）：
+仍为悬赏 $500 的开放猜想，页面最后编辑 2026-04-06，Expositions (0)、Proof claims (0)、
+Comments (5)；页面标注已有 google-deepmind/formal-conjectures 的形式化陈述，但无任何证明；源数据
 `teorth/erdosproblems` 的 `problems.yaml` 条目 #28 原值
 `status.state="open"`、`formal_status.state="unformalized"`、`last_update="2025-08-31"`，与结论一致。
 

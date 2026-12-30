@@ -1,0 +1,106 @@
+# 研究方向可行性判定与转向（第三十一轮，2026-12-30）
+
+## 结论先行
+
+**判定：过去若干轮的主攻方向——「对固定 M 精确计算 GoodFinset 有限阈值 N(M)」——不能挣到底（不能通向 Erdős–Turán 猜想的证明）。**
+
+它每推进一个 M 都能产生机器可核验的真增量，但存在不可逾越的逻辑与复杂度缺口。因此本轮**停止继续推进 N(3)/N(4) 的数值前沿**，果断转向**结构性定理的形式化与对照地图**（见第五节）。
+
+主定理仍为 `sorry`，猜想仍为 `OPEN`；本判定不声称证明或证伪猜想。
+
+---
+
+## 一、原方向的精确状态
+
+已形式化的 König 有限接口（`lean/ErdosTuran/Koenig.lean:214`）：
+
+```
+(∀ A : Set ℕ, IsAsymptoticBasis A → ¬ IsBounded A)
+  ↔ (∀ M : ℕ, ∃ N : ℕ, ∀ F : Finset ℕ, GoodFinset M N F → False)
+```
+
+其中 `GoodFinset M N F` 表示 `F ⊆ [0,N]` 且 `∀ n ≤ N, 1 ≤ r_F(n) ≤ M`（无序表示）。
+
+本轮之前用精确 DFS（`experiments/goodfinset_dfs.cpp`，BCC Lemma 3.1 剪枝 + 向前看）完成了对 M=3 的**完整二分判定**：
+
+| N | 判定 | 依据 |
+|---|---|---|
+| 323 | **SAT** | 显式 40 元素见证 `0,1,2,3,5,6,8,9,17,20,22,28,29,40,47,53,57,69,83,90,99,107,117,131,141,152,162,172,182,193,203,217,227,237,248,258,268,279,289,303,313`，`GoodFinset 3 323` |
+| 325 | **UNSAT（完整 17/17 分支）** | 每个前缀分支穷尽 |
+| 324 | **UNSAT（完整 17/17 分支）** | 每个前缀分支穷尽（1334 s） |
+
+故 **`N(3) = 324`**（精确阈值，对应有序表示上界 `b_i ≤ 6`）。这等价于「不存在 `∀ n ≤ 324, 1 ≤ r_A(n) ≤ 3` 的集合」，即独立复现了 BCC 定理 1.1 所隐含的 `sup r_ord ≥ 7 / sup r_unord ≥ 4`。
+
+---
+
+## 二、为什么这条路线不能挣到底
+
+### 1. 逻辑缺口：有限计算无法跨越 `∀ M`
+
+猜想右边是 `∀ M ∃ N P(M,N)`。对任意有限个 M 算出精确的 N(M)，只得到有限个例证；它对 `M → ∞` 不提供任何归纳机制。要完成证明，必须给出一个**关于 M 统一的构造或定理**（例如显式函数 `N(M)` 并证明 `∀ M, ¬∃ F, GoodFinset M (N M) F`），而这是猜想本身，不是计算的极限。
+
+### 2. 复杂度缺口：超指数爆炸
+
+- M=3：精确 DFS 约 `5e8` 节点（N=320 前缀），通用 SAT 在 N=300 已 420 s 未判定。
+- BCC 的 `E(k)` 枚举：k=6 为 `1.15e10` 前缀（5 核约 40 分钟）；论文估计 k=7 约 **65 CPU 月**；M=4 对应有序上界 k=8，其搜索空间至少再上一个数量级。
+- 即使继续投入算力，也只能多覆盖少数几个 M，永远到不了 `∀ M`。
+
+### 3. 矩/能量方法的精确障碍（本轮推导）
+
+设 `A_N = A ∩ [0,N]`，`k = |A_N|`，有序表示函数 `R(n)`。若 `R(n) ≤ K`：
+
+- 加性能量 `E(A_N) = ∑_n R_{A_N}(n)² ≥ k⁴ / (2N+1)`（Cauchy–Schwarz，`|A_N+A_N| ≤ 2N+1`）；
+- 又 `E(A_N) ≤ K · ∑_n R_{A_N}(n) = K k²`；
+- 联立得 **`k ≤ √(K(2N+1))`**；
+- 而覆盖 `[0,N]` 只给 `k ≥ √(N+1)`。
+
+二者相容当且仅当 `K ≥ 1/2`，即**对所有 `K ≥ 1`（任意 `M ≥ 1`）都不产生矛盾**。事实上更简洁的纯求和计数已经给出同一上界：`∑_{n≤2N} R(n) = |A_N|² ≤ K(2N+1)`，与覆盖下界 `N+1 ≤ |A_N|²` 联立仅得 `N+1 ≤ K(2N+1)`，对任意 `K ≥ 1` 恒成立。该障碍已形式化为 `lean/ErdosTuran/MomentObstruction.lean` 的 `moment_obstruction` 与 `moment_obstruction_vacuous`（零 sorry）。这定量解释了为什么一阶矩、二阶矩、加性能量、局部稀疏、无长 AP、枚举增长等我们已形式化的全部结构性质，都只能给出「有界表示集必稀疏」，却无法排除「稀疏且是基」。
+
+### 4. 模类比反例：不存在纯局部代数障碍
+
+Ruzsa 证明 Ruzsa 数 `R_m = O(1)`（Chen 改进为 `R_m ≤ 288`）：存在 `A ⊆ ℤ_m` 使 `A+A = ℤ_m` 且表示数一致有界。因此任何证明都**必须**用到 `ℕ₀` 的序结构与无限增长，不能只靠局部/模约束。这与第 3 点的常数障碍互相印证。
+
+---
+
+## 三、文献方法论地图（本轮复核）
+
+| 方法 | 代表 | 能证明什么 | 局限 |
+|---|---|---|---|
+| 有限前缀树枚举 | Erdős–Turán 1941, BCC 2006 | `sup b ≥ 8`（`sup r_unord ≥ 4`） | 计算超指数，不能统一处理 M |
+| Ramsey + 二进制支撑局部化 | Nešetřil–Serra 2004 | `d`-bounded 基满足 ET 性质；含任意大 Hilbert 立方 | 需超图 Ramsey；`d`-bounded 不等于有界表示 |
+| 平均/Erdős–Fuchs | Erdős–Fuchs 1956, Ruzsa | 表示函数不能被平均值良好逼近；存在平方平均有界基 | 逐点有界与平方平均有界差距大 |
+| 非对称线性形式 | Moser 1962, Cilleruelo–Rue 2008 | `a=1,b>1` 存在唯一表示基；`a>b>1` 表示函数不能最终恒定 | 反向说明 `a=b=1` 是唯一困难情形 |
+| 稀薄渐近基构造 | Raikov–Stöhr, Asaka 2026 | `1 ≤ r ≤ C log n / log log n` | 仍无界；逼近但未达到有界 |
+
+**核心结论**：`a = b = 1` 的对称性是本质困难所在；所有已知的统一定理都依赖额外的结构假设（`d`-bounded）或改变方程（非对称 `a ≠ b`）。
+
+---
+
+## 四、转向决策
+
+不再把算力投入 N(3)/N(4) 的数值推进；改为**结构性定理的形式化与对照地图**，优先选择：
+
+1. **【本轮已完成】Moser 唯一表示基（1962）的 Lean 形式化**：`lean/ErdosTuran/Moser.lean` 定义 `MoserSet n := ∀ i, (n / 4^i) % 4 < 2`（四进制 0/1 数字集），证明 `moser_exists`（∀n, ∃x,y∈A, n=x+2y）、`moser_unique`、`moser_unique_representation`（∃! 唯一表示）；`CheckMoser.lean` 核对具体成员与表示实例。零 sorry，公理仅 `propext/Classical.choice/Quot.sound`。精确刻画「为什么非对称形式允许唯一表示而对称形式不允许」，与 `MixRadix.lean`、`ETS1941.lean` 构成完整对照。
+2. **后续候选**：Nešetřil–Serra 的 `d`-bounded 结构性路线（需先在 mathlib 补有限超图 Ramsey），以及 Erdős–Fuchs 定理的离散形式化。
+
+### 新方向的可检验里程碑
+
+| 里程碑 | 内容 | 状态 | 与猜想的关系 |
+|---|---|---|---|
+| M1 | Moser 唯一表示基（`Moser.lean`） | **已完成** | 确立对称 `x+y` / 非对称 `x+2y` 的分界 |
+| M2 | 矩/能量常数障碍（`MomentObstruction.lean`） | **已完成** | 严格排除纯计数/矩方法，避免无效路径 |
+| M3 | 有限超图 Ramsey + Nešetřil–Serra `d`-bounded 定理 | 待办（已确认 mathlib `Combinatorics/HalesJewett.lean` 提供 `exists_mono_in_high_dimension`，可推出有限 Ramsey） | 首个不依赖大规模枚举的 ET 子类真证明 |
+| M4 | Erdős–Fuchs 定理离散形式化 | 待办 | 定量刻画表示函数振动下界 |
+| M5 | 把 `d`-bounded 结构条件弱化到「表示函数有界」 | 长期 | 直接攻击主猜想 |
+
+诚实标注：这些是**结构性增量与障碍地图**，不是主猜想的证明；主定理仍是唯一 `sorry`，分类仍为 `PARTIAL / OPEN`。
+
+### 附录：M3 的 mathlib 资源核查
+
+本轮确认 mathlib 4.36 已含 `Mathlib/Combinatorics/HalesJewett.lean`：
+- `Line.exists_mono_in_high_dimension` / `Subspace.exists_mono_in_high_dimension_fin`：
+  多维 Hales–Jewett 定理（任意有限 α, κ, η 存在 n 使 `(Fin n → α)` 的任意 κ-着色含单色 η 维子空间）；
+- `exists_mono_homothetic_copy`：Gallai 型齐次拷贝（对有限色数与有限 `S ⊆ M`）。
+
+由多维 HJ 可推出 Nešetřil–Serra Theorem 4.1 所需的有限 **k-子集超图 Ramsey**，
+因此 M3 无需从零建立 Ramsey 理论；这是本轮转向后确认的关键可行性支撑。

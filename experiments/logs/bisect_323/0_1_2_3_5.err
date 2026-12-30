@@ -1,0 +1,4 @@
+[progress] nodes=100000000 d=115 |A|=23
+[progress] nodes=200000000 d=64 |A|=19
+[progress] nodes=300000000 d=85 |A|=20
+[progress] nodes=400000000 d=85 |A|=21

@@ -674,3 +674,49 @@ R_W(16)=9（奇，k=8∈W）、R_W(17)=0（偶）、R_W(14)=8（偶，k=7∉W �
 表示数无界，本刻画不触及 sup r=∞。主定理仍是唯一 sorry，零 axiom。
 外部 #28 状态未变：`status="open"`、Proof claims=0（2026-12-12 复核）；
 2026 thin-basis 预印本（arXiv:2612.00888）只反驳 Erdős 1989 对数下界，其表示数仍无界，与 #28 无关。
+
+---
+
+## 第三十轮文献复核（2026-12-30）：是否存在此前被忽略的已证原文
+
+针对"或许已有前人证明"的可能性，重新按关键词与权威库复核：
+
+- erdosproblems.com/28（2026-12-30 实际访问）：页面仍为 **$500 悬赏开放问题**，
+  "This page was last edited 06 April 2026"，Expositions (0)、Proof claims (0)、
+  Comments (5)（Tao、Alexeev、Woett、TFBloom 的讨论，无一声称证明）。
+- MathWorld（Bloom 2026）原文："The problem remains open (Borwein et al. 2006, Bloom 2026)"；
+  对 Asaka (2026) 明确写 "The unboundedness question above remains open"。
+- 2026-12 多家问题追踪库（math.maclabs.studio、edgepedia、shoal.club、aixiv.online、
+  GitHub 1337isnot1337/solved-conjectures#1533）一致记为 open：
+  已知最好下界仍为 **有序 limsup ≥ 8**（Grekos–Haddad–Helou–Pihko 2003 / Borwein–Choi–Chu 2006），
+  "即便排除 lim sup ≤ 10 也仍未解决"；AlphaProof Nexus（arXiv:2605.22763，Science 2026）
+  在 353 个形式化 Erdős 问题中解决的 9 题**不含 #28**。
+- 2026-12 的新近相关结果均**不解决 #28**：
+  Asaka Astronage（Hexagon 2612.00888v1 / aiXiv:2612.02964）构造
+  $1\le r_A(n)\le C\log n/\log\log n$ 的稀薄渐近基，反驳 Erdős 1989 对数下界猜想，
+  但表示数仍无界；Li–Zhang（arXiv:2605.30922）改进密度版本常数；
+  1337isnot1337 的 Ruzsa Problem 2.8 端点工作（2026-12-12）明确与 #379/#28 区分，
+  且自述"无独立评审或 Lean 验证"。
+- **结论**：未发现任何此前已发表、经评审或机器验证的 #28/#379 完整证明；
+  本轮不放弃独立研究，也不声称解决。
+
+---
+
+## 第三十一轮文献补充（2026-12-30）：结构性路线与对称/非对称分界
+
+本轮为判定「逐 M 数值前沿不能挣到底」并转向结构性方法，补读以下原文：
+
+- **Nešetřil–Serra 2008 综述**《On a conjecture of Erdős and Turán for additive basis》
+  （[PDF](https://kam.mff.cuni.cz/~kamserie/serie/clanky/2008/s891.pdf)，A 级已读全文）：
+  - §4 Theorem 4.1 / Corollary 4.2：若基 `A` 是 **2-bounded**（存在 `f` 使每个 `n=x+y` 的表示
+    满足二进制支撑 `|S(x)∪S(y)| ≤ f(|S(n)|)`），则 `A` 含任意大 Hilbert 立方，因而满足 ET 性质
+    （表示函数无界）。证明用 k-子集超图 Ramsey 着色；可推广到 d 进制（d-bounded）。
+    Corollary 4.3：对任意 ε>0 存在 `X ⊂ ℕ` 且 `X(n)>n^{1-ε}`，使所有 `A⊆X` 的基均为 2-bounded。
+  - §5 Theorem 5.1（Erdős 1964 / Nešetřil–Rödl 1985）：乘法半群 `(ℕ⁺, ×)` 满足 ET 性质。
+    Theorem 5.2 / Corollary 5.3：反对称有限集 `R` 的直积 `R^N`（含 `(ℕ^N,+)`）满足 ET 性质。
+    群 `(ℤ,+)` 与之相反：存在 `A⊂ℤ` 使 `r_A(x)=1` 对所有 `x`（Nathanson 唯一表示基）。
+  - §6 Moser 1962：当 `a=1, b>1` 时存在唯一集合 `A` 使每个正整数唯一写成 `x + by`；
+    Cilleruelo–Rue 2008：当 `a>b>1` 时 `r_{A;a,b}` 不能最终恒定。
+    故非对称线性形式可以有唯一表示基，`a=b=1` 的对称性是 ET 猜想的本质困难。
+  - §7 Problem 7.1 / 7.4：基的有限分拆与 s-ET（2-bounded 版本）仍开放。
+- 本轮 Lean 形式化 `Moser.lean` 对应 §6 的 Moser 1962 构造（四进制 0/1 数字集，`x+2y` 唯一表示）。

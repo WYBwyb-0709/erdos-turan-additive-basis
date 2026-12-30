@@ -89,3 +89,20 @@ E2 上界趋势：N=100→3、200→4、500→5、1000→6、2000→6（随 N �
 - `target/release/{e1,e2,e3}`：已编译二进制
 
 未修改 `/workspace/REPORT/lean/` 下任何文件。
+
+---
+
+## 第三十–三十一轮新增计算实验（C++ / Python，非 Rust）
+
+| 脚本 | 作用 | 关键结果 |
+|---|---|---|
+| `bcc_enum.cpp` + `run_bcc6.sh` | 独立复现 BCC E(k) 前缀树枚举（Lemma 2.6/3.1 剪枝） | k=2..5 精确复现 Table 1；k=6 枚举 11,482,910,369 前缀，maxdeg=264 / maxlen=35 精确一致，与 BCC 表值差 2/1.15e10（`bcc_e6_results.json`） |
+| `goodfinset_dfs.cpp` | **精确 GoodFinset 判定器**（BCC Lemma 3.1 + 向前看剪枝，与定义完全等价） | N=280 1.96 s（通用 SAT 1923 s）；N=300 38 s / 1.06e8 节点；N=320 4.81e8 节点得 SAT；N=323 SAT、N=324 UNSAT（17/17 分支） |
+| `bisect_n3.py` + `bisect_n3_results.jsonl` | 完整二分确定 M=3 的有限阈值 | **N(3) = 324**（323 SAT / 324 UNSAT 完整），日志 `logs/bisect_{323,324,325,327,335}/` |
+| `gen_witness_lean.py` | 由 SAT/DFS 见证自动生成纯内核 `by decide` Lean 文件 | `Witness280/300/320.lean` |
+| `minimize_imports.py` + `fastbuild.sh` | 自动最小化 Lean 导入 + 增量编译 | 单文件 1–3 s / 1.6–1.7 GB（对比全量 Mathlib >7 min / 5.2 GB），见 `compile_bench.json` |
+
+**证据等级**：这些是有限区间上的严格计算结论（穷尽搜索 + 独立复核），对应
+`GoodFinset 3 324` 无解，从而由 `conjecture_iff_finite_threshold` 给出 M=3 的精确有限阈值。
+它们是可行性/不可行性的有限事实，不与无限集合的 Erdős–Turán 猜想等价；
+`DIRECTION.md` 给出了为何逐 M 数值前沿不能挣到猜想证明的四条依据。

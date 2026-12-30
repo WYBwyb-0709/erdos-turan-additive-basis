@@ -13,3 +13,5 @@ lean/build/
 __pycache__/
 experiments/goodfinset_dfs
 experiments/bcc_enum
+lean/.mi_*.lean
+lean/.lean_path

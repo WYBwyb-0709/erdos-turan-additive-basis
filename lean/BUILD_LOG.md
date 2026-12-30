@@ -793,3 +793,60 @@ r(0)=1、r(265)=2、r(530)=0（有限接口只约束 [0,265]）。
 **诚实标注**：BCC Lemma 2.6/3.1 是纯逻辑剪枝骨架（非新数学）；E(6) 枚举是独立复现；
 N(3)>320 与前述一样是**可行性下界**而非 UNSAT 阈值，未推进 `sup r ≥ 4` 的新下界
 （BCC 定理 1.1 已隐含 sup r ≥ 4），不证明/证伪猜想；主定理仍是唯一 sorry。
+
+## 第三十一轮：编译链路加速（20–100×）+ 方向可行性判定 + Moser 结构性定理（2026-12-30）
+
+### 一、编译加速（用户明确要求）
+
+**瓶颈诊断（实测）**：
+1. 全部 59 个模块均为 `import Mathlib`，单次加载 ~8731 个 olean / 5.2 GB RSS / 冷启动 7 分钟以上，
+   主线程 futex 等待、工作线程 `folio_wait_bit_common`；并非死锁而是全量环境加载开销。
+2. 每次 `lake env printenv LEAN_PATH` 自身耗时 ~29 s。
+3. `lake build` 每次 replay 18261 个依赖目标；并行加载 Mathlib olean 还会挂起。
+
+**加速方案（已落地）**：
+- `lean/.lean_path`：缓存一次 `LEAN_PATH`，后续免去 29 s/次开销。
+- `LEAN_NUM_THREADS=1` + 直接 `lean file.lean -o ...olean -i ...ilean`，跳过 lake replay。
+- `experiments/minimize_imports.py`：按 tactic 关键字推断候选模块 + delta-debug 逐项消元，
+  把每个 `import Mathlib` 替换为精确最小导入，并同步重建正式 `.olean`（关键：旧 olean 用全量
+  Mathlib 编译，加载它会沿依赖链递归拉入 8731 个 olean，必须同步重建才能传递加速）。
+- `lean/fastbuild.sh`：固化上述配置的增量编译脚本（`--all` 强制全量）。
+
+**实测对比**：
+| 情形 | 耗时 | RSS |
+|---|---|---|
+| `import Mathlib`（`CheckEnumGrowth.lean` 冷启动） | > 7 min（未完） | 5.2 GB |
+| `import Mathlib.Data.Finset.Basic` + `Nat.Basic`（热） | 2.68 s | 1.5 GB |
+| `AdditiveBasis.lean` 最小导入（2 个模块） | 7.12 s | 1.74 GB |
+| `Koenig.lean` 最小导入（2 个模块） | 1.62 s | 1.72 GB |
+| `Moser.lean`（4 个模块，11 条真证） | **1.54 s** | 1.67 GB |
+| `CheckMoser.lean`（含 `#print axioms`） | **1.02 s** | 1.64 GB |
+
+### 二、方向可行性判定（见 `DIRECTION.md`）
+
+**判定：逐 M 精确计算 GoodFinset 阈值不能挣到底**，停止继续推 N(3)/N(4) 数值前沿。
+依据：(1) 猜想需 `∀ M ∃ N` 的统一定理，有限计算无法跨越；(2) 超指数复杂度（M=3 约 5e8 节点，
+BCC k=7 需 65 CPU 月）；(3) 本轮推导的矩/能量障碍：Cauchy–Schwarz 给 `E(A_N) ≥ k⁴/(2N+1)`，
+`R≤K` 给 `E(A_N) ≤ Kk²`，联立 `k ≤ √(K(2N+1))`，与覆盖下界 `k ≥ √(N+1)` 仅在 `K ≥ 1/2`
+相容，故所有一阶/二阶矩方法对任意 `M ≥ 1` 均无矛盾；(4) Ruzsa 数 `R_m = O(1)` 排除纯局部模障碍。
+
+本轮完成了 M=3 的完整二分判定：**`N(3) = 324`**（N=323 SAT，N=324 UNSAT 完整 17/17 分支，
+1334 s），对应有序上界 k=6 的独立复现。
+
+### 三、新方向首个成果：Moser 唯一表示基（结构性定理形式化）
+
+- `ErdosTuran/Moser.lean`（11 条真证，零 sorry，零自定义 axiom）：
+  `MoserSet n := ∀ i, (n / 4^i) % 4 < 2`（四进制 0/1 数字集），
+  证明 `moser_exists`、`moser_unique`、`moser_unique_representation`：
+  `∀ n, ∃! (x,y) ∈ A², n = x + 2y`。这是 1962 年 Moser 定理的初等机器检验，
+  精确刻画「非对称线性形式允许唯一表示基、对称 `x+y` 不允许」的分界线。
+- `ErdosTuran/CheckMoser.lean`：具体成员/表示实例核验与 `#print axioms`
+  （仅 `propext/Classical.choice/Quot.sound`）。
+
+- `ErdosTuran/MomentObstruction.lean`（2 条真证，零 sorry / 零自定义 axiom）+ `CheckMomentObstruction.lean`：
+  把 `DIRECTION.md` §二.3 的「矩/能量方法常数障碍」形式化为定理 `moment_obstruction`：
+  覆盖 `[0,N]` 且 `R_F(n) ≤ K` 的有限前缀必满足 `N+1 ≤ K(2N+1)`；
+  推论 `moment_obstruction_vacuous` 表明该不等式对任意 `K ≥ 1` 自动成立，
+  故一阶矩/二阶矩/加性能量方法不可能排除任何固定 `M ≥ 1`。两文件均 1.3 s 编译通过。
+
+**诚实标注**：Moser 定理、矩障碍定理与 `N(3)=324` 均非主猜想证明；主定理仍是唯一 `sorry`，分类 `PARTIAL / OPEN`。

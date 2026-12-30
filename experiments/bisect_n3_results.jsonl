@@ -1,0 +1,5 @@
+{"N": 335, "sat": false, "unsat_complete": true, "time_sec": 1270.1, "lo": 320, "hi": 350, "new_lo": 320, "new_hi": 335}
+{"N": 327, "sat": false, "unsat_complete": true, "time_sec": 1267.6, "lo": 320, "hi": 335, "new_lo": 320, "new_hi": 327}
+{"N": 323, "sat": true, "unsat_complete": false, "time_sec": 199.1, "lo": 320, "hi": 327, "new_lo": 323, "new_hi": 327}
+{"N": 325, "sat": false, "unsat_complete": true, "time_sec": 1267.7, "lo": 323, "hi": 327, "new_lo": 323, "new_hi": 325}
+{"N": 324, "sat": false, "unsat_complete": true, "time_sec": 1334.1, "lo": 323, "hi": 325, "new_lo": 323, "new_hi": 324}

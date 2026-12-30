@@ -16,12 +16,13 @@
 | 路径 | 内容 |
 |---|---|
 | [`FINAL.md`](FINAL.md) | 最终报告与结论归类 |
+| [`DIRECTION.md`](DIRECTION.md) | 第三十一轮方向可行性判定（为何停止逐 M 数值前沿、转向结构性定理） |
 | [`env.md`](env.md) | 阶段 0 环境与权限探测、资源决策 |
 | [`status.md`](status.md) | 状态核查（OPEN + 依据） |
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（28 个形式化模块：AdditiveBasis / Koenig / Rho / MixRadix / Theorem57 / Tau / AlphaBounds / LimitEquiv / Theorem69 / CardLowerBound / NativeRho70 / Sigma / Prop615 / RhoSmall / RhoBreaks / Sparsity / BasisLowerBound / OddLevels / ETS1941 / Periodicity / AsymptoticSparsity / NoLongAP / LocalSparsity / Syndetic / PeriodicSet / GapLocation / EnumGrowth / FiniteWitness + 26 个验证文件）。**250 条真证 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；文献地图清单 100% 形式化，并新增 Li–Zhang 2026 奇层骨架、Erdős–Turán 1941 / Dirac 定理、"不最终周期"完全推广、渐近基计数 Θ(√N) 刻画、有界表示禁止长等差数列的局部结构刻画、稀疏性的局部化加强（任意窗口 O(√L) + 模算术类稀疏）、有界间隙 syndetic 集不可能有界表示、最终周期集结构刻画（有限或 syndetic）、空隙定量定位（空窗起点 O(M(g+1)²)）、枚举增长下界（第 k 个元素 aₖ=Ω(k²)）与 König 有限接口显式大见证纯内核真证（GoodFinset 3 265，N(3)>265） |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（34 个形式化模块，含新增 BCCPrefix / Witness280 / Witness300 / Witness320 / Moser / MomentObstruction + 29 个验证文件，共 63 个源文件）。**266 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、以及结构性定理 Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一轮 |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -178,13 +179,22 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
   比通用 SAT 快数个数量级（N=280 1.96s vs SAT 1923s），把可行前沿推到 N=320。
   ** 均为可行性下界与剪枝引理，不是 UNSAT 阈值，不证明/证伪猜想。
 
-Lean 合计 **264 条真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
+- **第31轮 `Moser.lean` + `CheckMoser.lean`**（方向转向后的首个结构性定理，11 条真证 +
+  核验文件）：定义四进制 0/1 数字集 `MoserSet n := ∀ i, (n / 4^i) % 4 < 2`，证明
+  `moser_exists` / `moser_unique` / `moser_unique_representation`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`
+  （Moser 1962 机器检验）。它刻画「非对称 `x+2y` 允许唯一表示基，而对称 `x+y` 不允许」的分界线。
+  同时完成精确二分 **`N(3) = 324`** 与编译链路加速（最小导入 + 缓存 LEAN_PATH + `fastbuild.sh`，
+  单文件编译从分钟级降至 1–3 s）。`DIRECTION.md` 给出停止逐 M 数值前沿的四条依据。
+
+Lean 合计 **266 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet ErdosTuran.GapLocation ErdosTuran.EnumGrowth ErdosTuran.FiniteWitness ErdosTuran.BCCPrefix ErdosTuran.Witness280 ErdosTuran.Witness300 ErdosTuran.Witness320
+./fastbuild.sh --all        # 推荐：最小导入 + 缓存 LEAN_PATH + 单线程直出 olean（20–100× 加速）
+# 或等价的标准构建：
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet ErdosTuran.GapLocation ErdosTuran.EnumGrowth ErdosTuran.FiniteWitness ErdosTuran.BCCPrefix ErdosTuran.Witness280 ErdosTuran.Witness300 ErdosTuran.Witness320 ErdosTuran.Moser
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证
