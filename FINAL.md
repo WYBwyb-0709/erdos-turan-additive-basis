@@ -1,6 +1,6 @@
 # 最终报告：Erdős–Turán 加法基猜想
 
-日期：2026-12-29（第二十九轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
+日期：2026-12-30（第三十轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
 
 ## 结论归类
 
@@ -652,6 +652,26 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
   **未找到 UNSAT 断点**，与文献 BCC ρ=7 需 65 机月级搜索一致。
   `CheckFiniteWitness` 用独立可计算实现 `repCountAlt` 交叉复核全 true。
   **诚实标注：可行性下界而非 UNSAT 阈值，未推进 sup r≥4，不证明/证伪猜想；
+  主定理仍是唯一 sorry。**
+
+- **第三十轮成果（2026-12-30）**：把 Borwein–Choi–Chu (2006) 的前缀剪枝逻辑形式化并转化为
+  高效精确判定器，直接推进 D1 有限接口前沿：
+  - `BCCPrefix.lean`（9 条真证，零 sorry / 零 axiom）：`repCountOrdered_insert_of_gt`
+    （n<γ 时加入 γ 不改变 R_F(n)）、`repCountOrdered_eq_zero_of_forall_le`（F⊆[0,d] ⇒ R_F(2d+1)=0）、
+    `bcc_first_zero_prunes`（Lemma 3.1：R_F(φ)=0 且 φ<γ ⇒ 覆盖到 γ 的扩展必 γ≤φ）、
+    `bcc_extension_le_two_mul_max`（Lemma 2.6：γ≤2·max F+1）及无序/`GoodFinset` 对接 5 条。
+    `CheckBCCPrefix.lean` 以可计算 `ordRepBool` 验证 φ=15 剪枝实例，`#print axioms` 仅标准逻辑。
+  - `Witness280.lean` / `Witness300.lean` / `Witness320.lean`：纯内核 `by decide` 真证
+    `GoodFinset 3 280/300/320`（38/38/40 元素），对接 `conjecture_iff_finite_threshold`
+    得 `N(3) > 320`（第 29 轮为 265）。
+  - 计算侧：`experiments/bcc_enum.cpp` 独立复现 BCC Table 1（k=2..5 完全一致；k=6 枚举
+    11,482,910,369 个从 {0,1} 出发的前缀，maxdeg=264、maxlen=35 精确匹配，
+    |E(6)| 与表值差 2/1.15e10，见 `experiments/bcc_e6_results.json`）；
+    `experiments/goodfinset_dfs.cpp` 用 Lemma 3.1 剪枝实现**精确 GoodFinset 判定**
+    （比通用 SAT 快数个数量级：N=280 1.96s vs SAT 1923s；N=300 38s / 1.06e8 节点；
+    N=320 4.81e8 节点得 SAT）。
+  **诚实标注：BCC Lemma 2.6/3.1 是纯逻辑剪枝骨架，E(6) 枚举为独立复现，N(3)>320 是可行性
+  下界而非 UNSAT 阈值；未给出 sup r 的新下界（BCC 已隐含 sup r≥4），不证明/证伪猜想；
   主定理仍是唯一 sorry。**
 
 - **下一步建议（更新）**：

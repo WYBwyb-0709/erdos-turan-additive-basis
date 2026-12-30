@@ -750,3 +750,46 @@ r(0)=1、r(265)=2、r(530)=0（有限接口只约束 [0,265]）。
 诚实标注：本轮把 M=3 有限接口前沿（N=265）从外部 SAT 结果提升为 Lean 纯内核真证，
 直接对接 D1 核心等价；但这是**可行性下界**（N(3)>265），不是 UNSAT 阈值，
 未推进 sup r≥4，不证明/证伪猜想；主定理仍是唯一 sorry。
+
+## 第三十轮：BCC 前缀剪枝引理 + 独立复现 E(6) + 精确 DFS 把有限接口前沿推到 N=320（2026-12-30）
+
+**形式化成果（4 个新文件，零 sorry / 零自定义 axiom）**：
+
+- `ErdosTuran/BCCPrefix.lean`（9 条真证）：把 Borwein–Choi–Chu 2006 Lemma 2.6 (p. 479)
+  与 Lemma 3.1 (p. 480) 的纯逻辑骨架形式化——`repCountOrdered_insert_of_gt` /
+  `repCountOrdered_eq_zero_of_forall_le` / `bcc_first_zero_prunes` /
+  `bcc_extension_le_two_mul_max`（有序版本，对应论文 `B_i`）；
+  `repCount_insert_of_gt` / `repCount_eq_zero_of_forall_le` / `bcc_first_zero_prunes_unord` /
+  `goodFinset_no_extension_beyond_two_mul_max` / `goodFinset_first_zero_prunes`（无序版本，
+  直接对接 `GoodFinset`）。核心：若 `r_F(φ)=0` 且 `φ<γ`，则 `insert γ F` 在 `φ` 处仍无表示，
+  故任何覆盖到 `γ` 的扩展必满足 `γ ≤ φ`；取 `φ=2·max F+1` 得 Lemma 2.6 的扩展上界。
+- `ErdosTuran/CheckBCCPrefix.lean`：可计算有序表示数 `ordRepBool` 及可靠性
+  `ordRepBool_eq_repCountOrdered`，对 `witness265` 前缀 `{0,1,3,5,6,8}` 验证 φ=15 的
+  增量剪枝实例；`#print axioms` 仅 propext/Classical.choice/Quot.sound。
+- `ErdosTuran/Witness280.lean` / `Witness300.lean` / `Witness320.lean`：
+  纯内核 `by decide` 真证 `GoodFinset 3 280`（38 元素）、`GoodFinset 3 300`（38 元素）、
+  `GoodFinset 3 320`（40 元素），并分别对接 `conjecture_iff_finite_threshold` 得
+  `N(3) > 280/300/320`。把内核已证前沿由第 29 轮的 265 推进到 320。
+
+**计算成果**：
+
+1. `experiments/bcc_enum.cpp`：独立实现 BCC DFS + Lemma 2.6/3.1 剪枝，完整枚举 `E(k)`。
+   k=2..5 精确复现 Table 1（|E| 3/9/404/6355，maxdeg 3/8/40/52，maxlen 3/5/12/14）；
+   k=6 五分支并行枚举 11,482,910,369 个从 {0,1} 出发的前缀（约 40 分钟，5 核），
+   加上 E₀/E₁ 与 BCC 表值 11,482,910,373 差 2（相对差 1.7e-8%），
+   **maxdeg=264、maxlen=35 与 Table 1 精确一致**；E(6) 子类内最大连续覆盖 N=272，
+   BEST_A（35 元素、max=264）经独立复核 1≤r≤3、R≤6。结果见 `experiments/bcc_e6_results.json`。
+2. `experiments/goodfinset_dfs.cpp`：**精确 GoodFinset M N 判定器**（不施加 E(k) 的 `i>N`
+   上界约束，只约束 [0,N]，故与 `GoodFinset` 定义完全等价），使用 BCC Lemma 3.1 的
+   `γ ≤ min(φ, 2d+1, N)` 剪枝与「覆盖到 N 立即 SAT」提前终止。比通用 SAT 快数个数量级：
+   N=265 0.51s（1.46e6 节点）、N=280 1.96s（5.50e6 节点，SAT 需 1923s）、
+   N=300 38s（1.06e8 节点，SAT 420s 未判定）、N=320 前缀 0,1,2,3,5 约 4.81e8 节点得 SAT。
+   由 `conjecture_iff_finite_threshold` 得有限阈值 `N(3) > 320`。
+
+**环境记录**：本沙箱下 `lean` 并行加载 Mathlib olean 会在 futex 上挂起；
+设 `LEAN_NUM_THREADS=1` 后稳定（单文件 4–45 s），且直接 `lean file.lean -o ...olean`
+比 `lake build`（每次 replay 18261 个依赖目标）快得多。
+
+**诚实标注**：BCC Lemma 2.6/3.1 是纯逻辑剪枝骨架（非新数学）；E(6) 枚举是独立复现；
+N(3)>320 与前述一样是**可行性下界**而非 UNSAT 阈值，未推进 `sup r ≥ 4` 的新下界
+（BCC 定理 1.1 已隐含 sup r ≥ 4），不证明/证伪猜想；主定理仍是唯一 sorry。

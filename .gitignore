@@ -11,3 +11,5 @@ lean/build/
 .DS_Store
 *.swp
 __pycache__/
+experiments/goodfinset_dfs
+experiments/bcc_enum

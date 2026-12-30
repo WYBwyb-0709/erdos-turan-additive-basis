@@ -1,0 +1,4 @@
+[progress] nodes=500000000 max_deg=242 max_len=34 max_cover_N=251
+[progress] nodes=1000000000 max_deg=242 max_len=35 max_cover_N=254
+[progress] nodes=1500000000 max_deg=242 max_len=35 max_cover_N=254
+[progress] nodes=2000000000 max_deg=244 max_len=35 max_cover_N=254

@@ -169,13 +169,22 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
   计算侧 `sat_unordered_m3.py` 扫描 M=3 前沿 N=270/280/300 在 N≈270 触顶，未找到 UNSAT 断点。
   ** 是可行性下界而非 UNSAT 阈值，不证明/证伪猜想。
 
-Lean 合计 **250 条真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
+- **第30轮 `BCCPrefix.lean` + `Witness280/300/320.lean`**（BCC Lemma 2.6/3.1 前缀剪枝的形式化
+  + 有限接口内核前沿推进，9+2+2+2 条真证 + `CheckBCCPrefix.lean`）：
+  形式化 `bcc_first_zero_prunes`（首个零点 φ 限制扩展 γ≤φ）、`bcc_extension_le_two_mul_max`（γ≤2·max F+1）
+  及无序/`GoodFinset` 对接版本；纯内核 `decide` 真证 `GoodFinset 3 280/300/320`，得 `N(3)>320`。
+  计算侧 `experiments/bcc_enum.cpp` 独立复现 BCC Table 1（k=6：maxdeg=264、maxlen=35、
+  |E(6)| 差 2/1.15e10）；`experiments/goodfinset_dfs.cpp` 用 Lemma 3.1 剪枝的精确 DFS
+  比通用 SAT 快数个数量级（N=280 1.96s vs SAT 1923s），把可行前沿推到 N=320。
+  ** 均为可行性下界与剪枝引理，不是 UNSAT 阈值，不证明/证伪猜想。
+
+Lean 合计 **264 条真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet ErdosTuran.GapLocation ErdosTuran.EnumGrowth ErdosTuran.FiniteWitness
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet ErdosTuran.GapLocation ErdosTuran.EnumGrowth ErdosTuran.FiniteWitness ErdosTuran.BCCPrefix ErdosTuran.Witness280 ErdosTuran.Witness300 ErdosTuran.Witness320
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证
@@ -201,6 +210,7 @@ lake env lean ErdosTuran/CheckPeriodicSet.lean # 最终周期集结构刻画复�
 lake env lean ErdosTuran/CheckGapLocation.lean # 空隙定量定位复核
 lake env lean ErdosTuran/CheckEnumGrowth.lean  # 枚举增长下界复核
 lake env lean ErdosTuran/CheckFiniteWitness.lean # König 有限接口见证复核
+lake env lean ErdosTuran/CheckBCCPrefix.lean # BCC Lemma 2.6/3.1 剪枝复核
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
 
