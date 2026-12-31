@@ -15,3 +15,5 @@ experiments/goodfinset_dfs
 experiments/bcc_enum
 lean/.mi_*.lean
 lean/.lean_path
+lean/.tmp_*.lean
+lean/.mr_*.lean

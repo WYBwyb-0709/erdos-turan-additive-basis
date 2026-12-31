@@ -54,7 +54,7 @@
 - 联立得 **`k ≤ √(K(2N+1))`**；
 - 而覆盖 `[0,N]` 只给 `k ≥ √(N+1)`。
 
-二者相容当且仅当 `K ≥ 1/2`，即**对所有 `K ≥ 1`（任意 `M ≥ 1`）都不产生矛盾**。事实上更简洁的纯求和计数已经给出同一上界：`∑_{n≤2N} R(n) = |A_N|² ≤ K(2N+1)`，与覆盖下界 `N+1 ≤ |A_N|²` 联立仅得 `N+1 ≤ K(2N+1)`，对任意 `K ≥ 1` 恒成立。该障碍已形式化为 `lean/ErdosTuran/MomentObstruction.lean` 的 `moment_obstruction` 与 `moment_obstruction_vacuous`（零 sorry）。这定量解释了为什么一阶矩、二阶矩、加性能量、局部稀疏、无长 AP、枚举增长等我们已形式化的全部结构性质，都只能给出「有界表示集必稀疏」，却无法排除「稀疏且是基」。
+二者相容当且仅当 `K ≥ (N+1)/(2N+1)`（渐近趋于 `1/2`），特别对**所有整数 `K ≥ 1`（任意 `M ≥ 1`）都不产生矛盾**。事实上更简洁的纯求和计数已经给出同一上界：`∑_{n≤2N} R(n) = |A_N|² ≤ K(2N+1)`，与覆盖下界 `N+1 ≤ |A_N|²` 联立仅得 `N+1 ≤ K(2N+1)`，对任意 `K ≥ 1` 恒成立。该障碍已形式化为 `lean/ErdosTuran/MomentObstruction.lean` 的 `moment_obstruction` 与 `moment_obstruction_vacuous`（零 sorry）。这定量解释了为什么一阶矩、二阶矩、加性能量、局部稀疏、无长 AP、枚举增长等我们已形式化的全部结构性质，都只能给出「有界表示集必稀疏」，却无法排除「稀疏且是基」。
 
 ### 4. 模类比反例：不存在纯局部代数障碍
 
@@ -89,7 +89,7 @@ Ruzsa 证明 Ruzsa 数 `R_m = O(1)`（Chen 改进为 `R_m ≤ 288`）：存在 `
 |---|---|---|---|
 | M1 | Moser 唯一表示基（`Moser.lean`） | **已完成** | 确立对称 `x+y` / 非对称 `x+2y` 的分界 |
 | M2 | 矩/能量常数障碍（`MomentObstruction.lean`） | **已完成** | 严格排除纯计数/矩方法，避免无效路径 |
-| M3 | 有限超图 Ramsey + Nešetřil–Serra `d`-bounded 定理 | 待办（已确认 mathlib `Combinatorics/HalesJewett.lean` 提供 `exists_mono_in_high_dimension`，可推出有限 Ramsey） | 首个不依赖大规模枚举的 ET 子类真证明 |
+| M3 | 有限超图 Ramsey + Nešetřil–Serra `d`-bounded 定理 | **进行中**：`HilbertCube.lean` 已完成「非退化 Hilbert 立方 ⇒ ET 性质」后半段；`FiniteRamsey.lean` 已完成 k=1、k=2 完整真证与 `focused_exists` 归纳模板；一般 k 与 2-bounded 着色对接待办 | 首个不依赖大规模枚举的 ET 子类真证明链条 |
 | M4 | Erdős–Fuchs 定理离散形式化 | 待办 | 定量刻画表示函数振动下界 |
 | M5 | 把 `d`-bounded 结构条件弱化到「表示函数有界」 | 长期 | 直接攻击主猜想 |
 
@@ -104,3 +104,31 @@ Ruzsa 证明 Ruzsa 数 `R_m = O(1)`（Chen 改进为 `R_m ≤ 288`）：存在 `
 
 由多维 HJ 可推出 Nešetřil–Serra Theorem 4.1 所需的有限 **k-子集超图 Ramsey**，
 因此 M3 无需从零建立 Ramsey 理论；这是本轮转向后确认的关键可行性支撑。
+
+**补充路线（更直接）**：有限 k-子集超图 Ramsey 定理本身可用 Erdős–Rado 的初等归纳
+（对 k 归纳，k=1 为鸽巢原理，k→k+1 用有穷移位序列）直接证明，无需经由 Hales–Jewett；
+该证明只涉及有限集与 Finset 计数，形式化成本可控。mathlib 的 Hales–Jewett 作为备选资源保留。
+
+---
+
+## 第三十二轮更新（2027-01-01）：M3 的两块结构性真证落地
+
+按上节「更直接」的 Erdős–Rado 路线推进，本轮新增两个独立模块（均零 sorry、公理仅标准三条）：
+
+1. **`lean/ErdosTuran/HilbertCube.lean`**：把 Nešetřil–Serra 2008 综述 §4 的纯初等后半段与超图 Ramsey 解耦并形式化。
+   - `HilbertCube A k h₀ h`：`∀ J ⊆ Fin k, h₀ + ∑_{i∈J} h_i ∈ A`；
+   - `CubeNondegenerate h₀ h`：`J ↦ h₀ + ∑_{i∈J} h_i` 单射；
+   - `cubeValues_compl_closed`：值集合 `V` 在 `v ↦ cubeCenter - v` 下封闭（J 与补集配对）；
+   - `cubeValues_card_le_ordered`：`|V| ≤ R_A(cubeCenter)`；
+   - `repCount_ge_two_pow_pred_of_hilbertCube`：非退化 ⇒ `r_A(cubeCenter) ≥ 2^(k-1)`；
+   - **`hilbertCube_unbounded`**：含任意维数非退化 Hilbert 立方 ⇒ `¬ IsBounded A`（即 Corollary 4.2 的 ET 性质核心）；
+   - `pow_two_sum_injective`（经 `Finset.equivBitIndices`）+ `univ_has_hilbertCubes`：`Set.univ` 含任意维数非退化立方，给出具体实例并复核 `univ_isBasis_and_unbounded` 的无界性。
+2. **`lean/ErdosTuran/FiniteRamsey.lean`**：按 Erdős–Rado 初等归纳模板形式化有限 k-子集超图 Ramsey 的定义与低维情形。
+   - `kSubsets` / `IsHomogeneous` / `FiniteRamsey`；
+   - `finiteRamsey_one`（鸽巢，k=1 全参数）；
+   - `focused_exists`（聚焦序列归纳，任意 c, m）与 `finiteRamsey_two`（图 Ramsey，k=2 全参数）；
+   - `pair_color_eq_col`（聚焦序列 + 同色索引集 ⇒ 齐次集）。
+
+对应核验文件 `CheckHilbertCube.lean`、`CheckFiniteRamsey.lean` 独立核对具体实例与公理。
+
+**剩余缺口（诚实标注）**：一般 `k ≥ 3` 的 `FiniteRamsey` 归纳步骤、以及 2-bounded 分解到 Ramsey 着色的对接（Theorem 4.1 前半段）尚未形式化；因此本轮**未**得到「2-bounded 基满足 ET 性质」的完整形式化证明，主定理仍是唯一 `sorry`，分类仍为 `PARTIAL / OPEN`。

@@ -1,5 +1,5 @@
-import Mathlib
 import ErdosTuran.MixRadix
+import Mathlib.Tactic.IntervalCases
 
 noncomputable section
 open Classical

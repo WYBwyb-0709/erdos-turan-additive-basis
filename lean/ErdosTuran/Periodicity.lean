@@ -1,4 +1,3 @@
-import Mathlib
 import ErdosTuran.AdditiveBasis
 import ErdosTuran.OddLevels
 import ErdosTuran.Sparsity

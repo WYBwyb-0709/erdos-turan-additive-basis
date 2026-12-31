@@ -1,4 +1,3 @@
-import Mathlib
 import ErdosTuran.OddLevels
 
 /-!
@@ -57,4 +56,3 @@ def checkOddCard (A : Finset ℕ) (N : ℕ) : Bool :=
 #print axioms odd_levels_zero_density
 
 end ErdosTuran
-

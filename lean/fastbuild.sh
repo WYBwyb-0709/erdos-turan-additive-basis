@@ -31,7 +31,7 @@ MAIN_ORDER=(
   Sparsity BasisLowerBound OddLevels ETS1941 Periodicity AsymptoticSparsity
   NoLongAP LocalSparsity Syndetic PeriodicSet GapLocation EnumGrowth
   FiniteWitness BCCPrefix Witness280 Witness300 Witness320 Moser
-  MomentObstruction
+  MomentObstruction HilbertCube FiniteRamsey
 )
 build_one() {
   local b="$1"

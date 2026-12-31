@@ -1,6 +1,6 @@
 # 最终报告：Erdős–Turán 加法基猜想
 
-日期：2026-12-30（第三十一轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
+日期：2027-01-01（第三十二轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
 
 ## 结论归类
 
@@ -688,6 +688,25 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
      精确刻画非对称线性形式允许唯一表示基而对称 `x+y` 不允许的分界线；
      `CheckMoser.lean` 独立核验。另形式化 `MomentObstruction.lean`（矩方法常数障碍，2 条真证）。全库现为 **266 条 `theorem`/`lemma` 真证 + 1 个 sorry（仅主定理）**。
 
+- **第三十二轮（M3 结构性真证 + 全库最小导入收尾）**：
+  1. **`HilbertCube.lean`**（Nešetřil–Serra 2008 §4 后半段与超图 Ramsey 解耦）：
+     定义 `HilbertCube A k h₀ h`、`CubeNondegenerate h₀ h`、`cubeValues`、`cubeCenter`；
+     证明值集合在 `v ↦ cubeCenter - v` 下封闭（J 与补集配对），从而
+     `|V| ≤ R_A(cubeCenter) ≤ 2·r_A(cubeCenter)`；非退化时 `|V| = 2^k`，故
+     `r_A(cubeCenter) ≥ 2^(k-1)`，推出 **`hilbertCube_unbounded`**：
+     「含任意维数非退化 Hilbert 立方的集合必满足 ET 性质（表示函数无界）」。
+     `CheckHilbertCube.lean` 独立核验实例与公理。
+  2. **`FiniteRamsey.lean`**（Erdős–Rado 初等归纳模板）：定义 `kSubsets`、`IsHomogeneous`、
+     `FiniteRamsey`；完整真证 `finiteRamsey_one`（k=1 全参数）、`focused_exists`（聚焦序列归纳）
+     与 `finiteRamsey_two`（k=2 全参数图 Ramsey），以及 `pair_color_eq_col`。
+     `CheckFiniteRamsey.lean` 独立核验。
+  3. **编译加速收尾**：`experiments/minimize_remaining.py` 以拓扑序重建尾段 15 个文件的
+     官方 olean，全库 **67 个源文件零 `import Mathlib`**，消除了 Theorem69 下游的
+     全量环境递归加载瓶颈。全库现为 **286 条 `theorem`/`lemma` 真证 + 1 个 sorry（仅主定理）**。
+  **诚实标注**：一般 `k ≥ 3` 的 `FiniteRamsey` 与 2-bounded 分解到 Ramsey 着色的对接
+  （Theorem 4.1 前半段）尚未形式化，因此尚未得到「2-bounded 基满足 ET 性质」的完整
+  形式化证明；主定理仍是唯一 `sorry`，猜想仍 `OPEN`，分类仍 `PARTIAL`。
+
 - **下一步建议（更新）**：
 
   1. ~~形式化 König 引理 / D1 全链~~ **已完成**；~~ρ 函数对接~~ **已完成**；~~ρ 单调性~~ **已完成**；
@@ -705,11 +724,13 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
   3. ~~确定 N(3) 精确阈值~~ **已完成**（第三十一轮：N(3)=324，323 SAT / 324 UNSAT 完整分支）；
      不再投入算力推进 M=4 的数值前沿——`DIRECTION.md` 已给出四条不能挣到底的依据；
   4. **新主攻方向（结构性定理形式化）**：~~Moser 唯一表示基~~ **已完成**（第三十一轮）；
-     后续依次为 Nešetřil–Serra 的 `d`-bounded 基 ET 性质（需先在 mathlib 建立有限超图 Ramsey）
-     与 Erdős–Fuchs 定理的离散形式化，目标是建立不依赖大规模枚举的统一步骤；
+     ~~Hilbert 立方 ⇒ ET 性质~~ **已完成**（第三十二轮 `HilbertCube.lean`）；
+     ~~有限超图 Ramsey k=1、k=2~~ **已完成**（第三十二轮 `FiniteRamsey.lean`）；
+     下一步依次为一般 `k ≥ 3` 的 Erdős–Rado 归纳、2-bounded 分解与 Ramsey 着色的对接
+     （Theorem 4.1 + Corollary 4.2 完整链条）、以及 Erdős–Fuchs 定理的离散形式化；
   5. 主定理 `erdos_turan_additive_basis` 仍为唯一 `sorry`，猜想为 `OPEN`，分类为 `PARTIAL`，
      不声称证明或证伪。
 
 ## 交付物清单
-`env.md` · `status.md` · `literature.md` · `proof_attempts.md` · `FINAL.md` ·
-`lean/`（代码：`AdditiveBasis.lean`/`Koenig.lean`/`Rho.lean`/`MixRadix.lean`/`Theorem57.lean`/`Tau.lean`/`AlphaBounds.lean`/`LimitEquiv.lean`/`Theorem69.lean`/`CardLowerBound.lean`/`NativeRho70.lean`/`Sigma.lean`/`Prop615.lean`/`RhoSmall.lean`/`RhoBreaks.lean`/`Sparsity.lean`/`BasisLowerBound.lean`/`OddLevels.lean`/`ETS1941.lean`/`Periodicity.lean`/`AsymptoticSparsity.lean`/`NoLongAP.lean`/`LocalSparsity.lean`/`Syndetic.lean`/`PeriodicSet.lean`/`GapLocation.lean`/`EnumGrowth.lean`/`FiniteWitness.lean` + 26 个 `Check*.lean` 验证 + 编译日志）· `experiments/`（代码+参数+日志+结果+复现命令，含 `sat_rho_ordered.py` 有序计数 SAT）· `adversary.md`（对抗复核）
+`env.md` · `status.md` · `literature.md` · `proof_attempts.md` · `DIRECTION.md` · `FINAL.md` ·
+`lean/`（36 个形式化模块 + 31 个 `Check*.lean` 验证，含第三十轮 `BCCPrefix`/`Witness280`/`Witness300`/`Witness320`、第三十一轮 `Moser`/`MomentObstruction` 与第三十二轮 `HilbertCube`/`FiniteRamsey`；`fastbuild.sh` 与 `verify_all.sh` 加速/核查脚本；`BUILD_LOG.md` 编译日志）· `experiments/`（Rust/C++/Python 代码+参数+日志+结果+复现命令，含 `bcc_enum.cpp`/`goodfinset_dfs.cpp`/`bisect_n3.py`/`minimize_imports.py`/`minimize_remaining.py`/`compile_bench.json`/`verify_repo.sh`）· `adversary.md`（对抗复核）

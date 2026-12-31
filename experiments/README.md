@@ -101,6 +101,7 @@ E2 上界趋势：N=100→3、200→4、500→5、1000→6、2000→6（随 N �
 | `bisect_n3.py` + `bisect_n3_results.jsonl` | 完整二分确定 M=3 的有限阈值 | **N(3) = 324**（323 SAT / 324 UNSAT 完整），日志 `logs/bisect_{323,324,325,327,335}/` |
 | `gen_witness_lean.py` | 由 SAT/DFS 见证自动生成纯内核 `by decide` Lean 文件 | `Witness280/300/320.lean` |
 | `minimize_imports.py` + `fastbuild.sh` | 自动最小化 Lean 导入 + 增量编译 | 单文件 1–3 s / 1.6–1.7 GB（对比全量 Mathlib >7 min / 5.2 GB），见 `compile_bench.json` |
+| `minimize_remaining.py`（第三十二轮） | 按拓扑序单趟消除尾段 15 个文件的全量导入并重建官方 olean | 47 s 全部完成，全库 67 文件零 `import Mathlib`；消除了 `Theorem69` 下游 0.8 s CPU / 90 s wall 的 olean 递归加载瓶颈 |
 
 **证据等级**：这些是有限区间上的严格计算结论（穷尽搜索 + 独立复核），对应
 `GoodFinset 3 324` 无解，从而由 `conjecture_iff_finite_threshold` 给出 M=3 的精确有限阈值。

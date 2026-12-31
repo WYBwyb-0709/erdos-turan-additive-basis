@@ -1,4 +1,3 @@
-import Mathlib
 import ErdosTuran.Tau
 
 noncomputable section

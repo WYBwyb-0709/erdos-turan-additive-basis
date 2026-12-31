@@ -1,6 +1,7 @@
-import Mathlib
 import ErdosTuran.Syndetic
 import ErdosTuran.ETS1941
+import Mathlib.Data.Real.Sqrt
+import Mathlib.Data.ENat.Basic
 
 noncomputable section
 open Classical

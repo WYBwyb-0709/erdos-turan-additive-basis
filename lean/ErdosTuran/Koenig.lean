@@ -1,5 +1,6 @@
-import Mathlib
 import ErdosTuran.AdditiveBasis
+import Mathlib.Order.KonigLemma
+import Mathlib.Data.Set.Card
 
 noncomputable section
 open Classical

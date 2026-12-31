@@ -1,4 +1,3 @@
-import Mathlib
 import ErdosTuran.FiniteWitness
 import ErdosTuran.Koenig
 

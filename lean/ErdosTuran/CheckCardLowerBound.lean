@@ -1,4 +1,3 @@
-import Mathlib
 import ErdosTuran.CardLowerBound
 
 noncomputable section

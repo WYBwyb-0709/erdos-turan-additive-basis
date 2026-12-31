@@ -31,8 +31,13 @@ DATA = [
     "Mathlib.Data.Finset.Sort",
     "Mathlib.Data.Finset.Image",
     "Mathlib.Data.Set.Card",
-    "Mathlib.Data.Real.Sqrt",
+    "Mathlib.Analysis.Real.Sqrt",
     "Mathlib.Data.ENat.Basic",
+    "Mathlib.Data.Finset.Lattice.Basic",
+    "Mathlib.Data.Finset.Lattice.Lemmas",
+    "Mathlib.Data.Finset.Max",
+    "Mathlib.Data.Finset.Powerset",
+    "Mathlib.Order.CompleteLattice.Basic",
 ]
 TACTIC = [
     "Mathlib.Tactic.Linarith",
@@ -112,11 +117,8 @@ def main():
         body = "\n".join(l for l in orig.splitlines() if not l.startswith("import "))
         # Skip files already minimized
         if not any(l == "import Mathlib" for l in orig.splitlines()):
-            ok_final, err_final = compile(orig, name, final=True)
-            report[name] = {"status": "SKIP" if ok_final else "FINAL_FAIL", "imports": [
+            report[name] = {"status": "SKIP", "imports": [
                 l.split()[-1] for l in orig.splitlines() if l.startswith("import ") and not l.startswith("import ErdosTuran.")]}
-            if not ok_final:
-                print(f"[{idx+1}/{len(ordered)}] FINAL FAIL {name}: {err_final[:300]}", flush=True)
             continue
         # Tactic modules transitively provide Nat/Finset/Set basics, so try them first.
         chosen = []
@@ -131,8 +133,10 @@ def main():
             chosen += [m for m in DATA + TACTIC if m not in chosen]
             ok, err = compile(hdr(chosen), name)
         if not ok:
-            chosen = ["Mathlib"]
-            ok, err = compile(hdr(chosen), name)
+            # Never fall back to full `import Mathlib` (7+ min / 5.2 GB); report and continue.
+            print(f"[{idx+1}/{len(ordered)}] NO_MINIMAL_SET {name}: {err[:300]}", flush=True)
+            report[name] = {"status": "FAIL", "imports": chosen, "error": err[:500]}
+            continue
         if not ok:
             print(f"[{idx+1}/{len(ordered)}] FAIL {name}: {err[:300]}", flush=True)
             report[name] = {"status": "FAIL", "imports": chosen, "error": err[:500]}

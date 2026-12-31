@@ -850,3 +850,38 @@ BCC k=7 需 65 CPU 月）；(3) 本轮推导的矩/能量障碍：Cauchy–Schwa
   故一阶矩/二阶矩/加性能量方法不可能排除任何固定 `M ≥ 1`。两文件均 1.3 s 编译通过。
 
 **诚实标注**：Moser 定理、矩障碍定理与 `N(3)=324` 均非主猜想证明；主定理仍是唯一 `sorry`，分类 `PARTIAL / OPEN`。
+
+---
+
+## 第三十二轮（2027-01-01）：全库零 `import Mathlib` 收尾 + M3 结构性真证
+
+### 一、尾段最小导入瓶颈定位与消除
+
+第三十一轮自动最小化在 `[48/63]` 处停下，剩余 16 个文件仍含 `import Mathlib`。
+诊断发现两个叠加原因：
+
+1. `Mathlib.Order.CompleteLattice` 在本版 mathlib 无预编译 olean（实际模块为
+   `Mathlib.Order.CompleteLattice.Basic`），导致 `Theorem69` 的候选集失败；
+2. `Theorem69.olean` 仍由全量 `import Mathlib` 编译，沿依赖链递归加载约 8731 个 olean，
+   使所有下游文件（如 `BasisLowerBound`）出现 **0.8 s CPU / 90 s wall** 的 IO 等待。
+
+修复：`Theorem69` 改用 `Mathlib.Data.ENat.Lattice` 等 10 个最小模块（1.2 s 编译并重建
+官方 olean），再以 `experiments/minimize_remaining.py` 按拓扑序单趟处理剩余 15 个文件
+（47 s 全部成功，**不做 delta-debug**，每文件 16 个显式小模块）。
+
+结果：**67 个源文件零 `import Mathlib`**，单文件编译稳定在 1–3 s，长阻塞消除。
+
+### 二、M3 结构性真证（零 sorry，公理仅标准三条）
+
+| 模块 | 内容 | 编译耗时 |
+|---|---|---|
+| `HilbertCube.lean` | `HilbertCube` / `CubeNondegenerate` / 补集封闭 / `hilbertCube_unbounded` | 1.09 s |
+| `CheckHilbertCube.lean` | `cubeValues` 具体枚举、`repCount_univ` 交叉核对、`#print axioms` | 1.0 s |
+| `FiniteRamsey.lean` | `kSubsets` / `IsHomogeneous` / `FiniteRamsey` / `finiteRamsey_one` / `focused_exists` / `finiteRamsey_two` / `pair_color_eq_col` | 1.20 s |
+| `CheckFiniteRamsey.lean` | `kSubsets` 枚举、k=1/k=2 实例、`#print axioms` | 0.9 s |
+
+诊断注记：`CheckHilbertCube` 中 `repCount Set.univ` 含 Prop 成员判断，无计算性 Decidable，
+改由 `repCount_univ` 的闭式 `n/2+1` 交叉核对；`#print axioms` 前不得直接接 doc comment
+（docstring 只能附着于 declaration，改用普通 `--` 注释）。
+
+**诚实标注**：一般 `k ≥ 3` 超图 Ramsey 与 2-bounded 对接尚未形式化；主定理仍是唯一 `sorry`。

@@ -1,5 +1,6 @@
-import Mathlib
 import ErdosTuran.Koenig
+import Mathlib.Data.Real.Sqrt
+import Mathlib.Data.ENat.Basic
 
 noncomputable section
 open Classical

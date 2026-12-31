@@ -1,5 +1,6 @@
-import Mathlib
 import ErdosTuran.GapLocation
+import Mathlib.Data.Real.Sqrt
+import Mathlib.Data.ENat.Basic
 
 /-!
 # 第27轮数值交叉验证：空隙的定量定位

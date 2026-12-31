@@ -16,13 +16,13 @@
 | 路径 | 内容 |
 |---|---|
 | [`FINAL.md`](FINAL.md) | 最终报告与结论归类 |
-| [`DIRECTION.md`](DIRECTION.md) | 第三十一轮方向可行性判定（为何停止逐 M 数值前沿、转向结构性定理） |
+| [`DIRECTION.md`](DIRECTION.md) | 第三十一轮方向可行性判定（为何停止逐 M 数值前沿、转向结构性定理）+ 第三十二轮 M3 进展 |
 | [`env.md`](env.md) | 阶段 0 环境与权限探测、资源决策 |
 | [`status.md`](status.md) | 状态核查（OPEN + 依据） |
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（34 个形式化模块，含新增 BCCPrefix / Witness280 / Witness300 / Witness320 / Moser / MomentObstruction + 29 个验证文件，共 63 个源文件）。**266 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、以及结构性定理 Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一轮 |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（36 个形式化模块，含新增 BCCPrefix / Witness280 / Witness300 / Witness320 / Moser / MomentObstruction / HilbertCube / FiniteRamsey + 31 个验证文件，共 67 个源文件）。**286 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；全库已消除 `import Mathlib`（均改为精确最小导入）。文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`），以及第三十二轮结构性定理 `HilbertCube.lean`（非退化 Hilbert 立方 ⇒ ET 性质）与 `FiniteRamsey.lean`（有限 k-子集超图 Ramsey 的 k=1、k=2 完整真证）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一/三十二轮 |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -186,15 +186,25 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
   同时完成精确二分 **`N(3) = 324`** 与编译链路加速（最小导入 + 缓存 LEAN_PATH + `fastbuild.sh`，
   单文件编译从分钟级降至 1–3 s）。`DIRECTION.md` 给出停止逐 M 数值前沿的四条依据。
 
-Lean 合计 **266 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
+- **第32轮 `HilbertCube.lean` + `FiniteRamsey.lean`**（M3 结构性路线两块真证落地，零 sorry）：
+  `HilbertCube.lean` 把 Nešetřil–Serra §4 后半段与超图 Ramsey 解耦，证明值集合补集封闭
+  `|V| ≤ R_A(cubeCenter) ≤ 2 r_A(cubeCenter)`，从而非退化 Hilbert 立方 ⇒ `r_A ≥ 2^(k-1)` 与
+  `hilbertCube_unbounded`（含任意维非退化 Hilbert 立方 ⇒ `¬ IsBounded A`）；
+  `FiniteRamsey.lean` 按 Erdős–Rado 初等归纳给出 `finiteRamsey_one`（k=1）、`focused_exists`
+  与 `finiteRamsey_two`（k=2 图 Ramsey）完整真证。同时完成全库最小导入重构：**67 个源文件
+  零 `import Mathlib`**，尾段 olean 全量加载瓶颈消除。尚未形式化一般 `k ≥ 3` Ramsey 与
+  2-bounded 到 Ramsey 着色的对接；主定理仍是唯一 `sorry`。
+
+Lean 合计 **286 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
 cd lean
 lake update && lake exe cache get
 ./fastbuild.sh --all        # 推荐：最小导入 + 缓存 LEAN_PATH + 单线程直出 olean（20–100× 加速）
+cd .. && ./experiments/verify_repo.sh   # 导入解析 + 全量编译 + 唯一 sorry/公理 + token 扫描
 # 或等价的标准构建：
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet ErdosTuran.GapLocation ErdosTuran.EnumGrowth ErdosTuran.FiniteWitness ErdosTuran.BCCPrefix ErdosTuran.Witness280 ErdosTuran.Witness300 ErdosTuran.Witness320 ErdosTuran.Moser
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet ErdosTuran.GapLocation ErdosTuran.EnumGrowth ErdosTuran.FiniteWitness ErdosTuran.BCCPrefix ErdosTuran.Witness280 ErdosTuran.Witness300 ErdosTuran.Witness320 ErdosTuran.Moser ErdosTuran.HilbertCube ErdosTuran.FiniteRamsey
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证
@@ -221,6 +231,8 @@ lake env lean ErdosTuran/CheckGapLocation.lean # 空隙定量定位复核
 lake env lean ErdosTuran/CheckEnumGrowth.lean  # 枚举增长下界复核
 lake env lean ErdosTuran/CheckFiniteWitness.lean # König 有限接口见证复核
 lake env lean ErdosTuran/CheckBCCPrefix.lean # BCC Lemma 2.6/3.1 剪枝复核
+lake env lean ErdosTuran/CheckHilbertCube.lean # Hilbert 立方 ⇒ ET 性质复核
+lake env lean ErdosTuran/CheckFiniteRamsey.lean # 有限超图 Ramsey k=1/k=2 复核
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
 

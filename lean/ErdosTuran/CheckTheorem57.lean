@@ -1,4 +1,3 @@
-import Mathlib
 import ErdosTuran.Theorem57
 
 noncomputable section

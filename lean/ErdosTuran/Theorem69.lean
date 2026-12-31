@@ -1,4 +1,13 @@
-import Mathlib
+import Mathlib.Data.ENat.Lattice
+import Mathlib.Data.Finset.Card
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ext
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.FinCases
 import ErdosTuran.LimitEquiv
 import ErdosTuran.NativeRho70
 

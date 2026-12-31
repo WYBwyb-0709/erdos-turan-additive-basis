@@ -1,4 +1,3 @@
-import Mathlib
 import ErdosTuran.BCCPrefix
 import ErdosTuran.FiniteWitness
 

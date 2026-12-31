@@ -1,7 +1,22 @@
-import Mathlib
 import ErdosTuran.AdditiveBasis
 import ErdosTuran.Theorem69
 import ErdosTuran.Rho
+import Mathlib.Data.ENat.Lattice
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Finset.Lattice.Basic
+import Mathlib.Data.Finset.Lattice.Lemmas
+import Mathlib.Data.Finset.Max
+import Mathlib.Data.Finset.Sort
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ext
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Cases
+import Mathlib.Tactic.CongrExclamation
 
 noncomputable section
 open Classical
