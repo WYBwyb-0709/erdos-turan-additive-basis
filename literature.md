@@ -877,6 +877,7 @@ def IsBoundedBy (A : Set ℕ) (f : ℕ → ℕ) : Prop :=
 | **Corollary 4.3**（结论部分） | `sparseBlock_ET`：`X_l` 的每个加法基满足 ET 猜想结论（`¬ IsBounded A`） | `SparseBlockET.lean` |
 | **Corollary 4.3**（密度部分，整数形式） | `sparseBlock_density : |X_l ∩ [0, 2^k)| = 2^{k − ⌊(k−1)/l⌋}` | `SparseBlockDensity.lean` |
 | **Corollary 4.3 证明的 `d`-进推广**（原文一句 "easily extends"） | `support_block_le_d : |S_d(x)∪S_d(y)| ≤ l·|S_d(x+y)|`；`sparseBlockD_isBoundedBy : IsBoundedByD d A (fun k => l*k)` | `SparseBlockD.lean` |
+| **Corollary 4.3 的 `d`-进密度精确计数**（"easily extends" 的计数部分） | `sparseBlockD_density : |X_{d,l} ∩ [0,d^k)| = d^{k−⌊(k−1)/l⌋}` | `SparseBlockDensityD.lean` |
 
 ### 五、需要诚实标注的细节
 
@@ -992,3 +993,35 @@ NS 2008 综述 §4 在 Corollary 4.3 的证明结尾注明：
 3. 这是**文献已知结果**（NS 原文一句 "easily extends"）的**形式化**，
    **不构成新数学**；**不改变**主猜想的 `OPEN` 状态（唯一 `sorry` 仍在
    `AdditiveBasis.lean:434`）。
+
+## 第三十九轮文献补充（2027-01-01）：`d`-进密度精确计数
+
+### 一、原文（接第三十八轮核对）
+
+NS 2008 综述 §4 在 Corollary 4.3 证明结尾给出密度估计（二进制）：
+
+> By choosing `l > ⌈1/ε⌉` we have `X(n) ≥ 2^{x−x/l} > 2^{x(1−ε)} = n^{1−ε}`
+> where `x = log₂ n`；The proof of Theorem 4.1 easily extends to
+> `d`-adic expansions with `d ≥ 2`.
+
+### 二、本仓库形式化对应（第三十九轮 `SparseBlockDensityD.lean`）
+
+| 原文成分（`d`-进计数） | 本仓库声明 | 文件 |
+|---|---|---|
+| `X_{d,l} ∩ [0,d^k)` 的精确计数 | `sparseBlockD_density : |X_{d,l} ∩ [0,d^k)| = d^{k−⌊(k−1)/l⌋}`（`d ≥ 2`、`l ≥ 1`） | `SparseBlockDensityD.lean` |
+| 自由位参数化（`d^{#free}` 个元素） | 递归乘积双射：`(c,u) ↦ c·d^j + u` 在 `range d ×ˢ X_j` 上的像；平移引理 `dDigit_add_d_pow_of_ne` | `SparseBlockDensityD.lean` |
+| 禁止位计数 `⌊(k−1)/l⌋` | 指数递归：强制位步不变（`⌊(k−1)/l⌋ = m`、`⌊(k−2)/l⌋ = m−1`）、自由位步加一（`j/l = (j−1)/l`） | `SparseBlockDensityD.lean` |
+| 数值实例 | `d = 3, l = 2`：`k = 0..4` 时 card `1, 3, 9, 9, 27`；`4 = 11₃`、`5 = 12₃ ∈ X_{3,2}`、`9 = 100₃ ∉` | `CheckSparseBlockDensityD.lean` |
+
+### 三、诚实标注
+
+1. NS 原文密度段只写二进制（`2^{x−x/l}`）；`d`-进精确计数是原文
+   「easily extends to `d`-adic expansions」的自然组成部分（同一计数
+   论证，把底数 `2` 换 `d`、自由位每个取 `d` 种系数），仍属**文献已知
+   结果的形式化**，**不构成新数学**。
+2. 证明结构与二进制版不同：二进制用「支撑求和恒等式
+   `Σ_{i∈S(x)} 2^i = x` + 支撑提取」双射；`d`-进系数非二元、支撑求和
+   不还原原数，改用**递归乘积双射**（强制零位步计数不变、自由位步计数
+   乘 `d`），完全避开系数唯一性引理。
+3. **不改变**主猜想的 `OPEN` 状态（唯一 `sorry` 仍在
+   `AdditiveBasis.lean:434`）；整体分类仍 `PARTIAL`。

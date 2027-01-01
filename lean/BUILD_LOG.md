@@ -1476,3 +1476,96 @@ axiom: NONE
 
 `CheckSparseBlockD.lean` 的 11 条 `#print axioms` 全部仅
 `[propext, Classical.choice, Quot.sound]`。
+
+---
+
+## 第三十九轮：`d`-进密度精确计数（`SparseBlockDensityD.lean` + `CheckSparseBlockDensityD.lean`，零 sorry）——D‑H 收官
+
+### 一、目标与成果
+
+把第三十六轮二进制密度引擎 `sparseBlock_density`
+（`|X_l ∩ [0,2^k)| = 2^{k−⌊(k−1)/l⌋}`）平移到任意底数 `d ≥ 2`：
+
+* **主定理** `sparseBlockD_density`：`|X_{d,l} ∩ [0,d^k)| = d^{k−⌊(k−1)/l⌋}`
+  （`d ≥ 2`、`l ≥ 1`、任意 `k ≥ 0`）——NS 2008 原文密度论证
+  `X(n) ≥ 2^{x−x/l}` 的 `d`-进精确整数形式；
+* **辅助引理 5 条**：`div_mul_cancel`（`a·e/e = a`，夹逼自证，零 axiom）、
+  `div_mul_add_lt`（`(a·e+u)/e = a`）、`dDigit_add_d_pow_of_ne`（平移引理：
+  加 `c·d^j` 不改变第 `i ≠ j` 位系数）、`sparseBlockD_of_lt`
+  （`x < d^l ⟹ 成员`）、`div_eq_of_eq_mul`（`j = l·m ⟹ j/l = m`）；
+* **证明结构（递归乘积双射，比二进制版的双集合单射省力）**：
+  * `k = 0`：`range 1` filter 恰 `{0}`，card `1 = d^0`；
+  * 强制零位步（`k−1 = l·m`）：`[d^j, d^{j+1}) ∩ X_{d,l} = ∅`
+    （位 `j` 系数非零），filter 集合相等，card 不变；
+  * 自由位步（`j` 非 `l·m` 型）：`X_{d,l} ∩ [0,d·d^j)` 恰是
+    `(c, u) ↦ c·d^j + u` 在 `range d ×ˢ X_j` 上的像——平移引理双向、
+    除法引理单射、`Finset.card_product` 给 `card(k) = d·card(k−1)`；
+  * 指数递归：强制位步 `⌊(k−1)/l⌋ = m`、`⌊(k−2)/l⌋ = m−1`（指数不变）；
+    自由位步 `j/l = (j−1)/l`（指数加一）。
+* **与二进制版的结构差异**：二进制用支撑求和恒等式
+  `Σ_{i∈S(x)} 2^i = x` 与支撑提取构造双射；`d`-进系数非二元，
+  支撑求和不还原原数——改用递归计数，**完全避开系数唯一性引理**。
+
+### 二、证明要点
+
+* **平移引理** `dDigit_add_d_pow_of_ne`：`i < j` 时
+  `c·d^j = d^i·(c·d^{j−i})`（`pow_add` 重排），
+  `(d^i·w + u)/d^i = w + u/d^i`（`Nat.mul_add_div`，除数在前），
+  `% d` 吸收 `d` 的倍数（`add_mul_mod_self_right`，先 `add_comm`）；
+  `i > j` 时两侧截断系数皆 0（`c·d^j + u < d^{j+1} ≤ d^i`，
+  其中 `(c+1)·d^j ≤ d·d^j` 由 `succ_mul` 展开 + `mul_le_mul`）。
+* **乘积单射**：`c·d^j + u = c'·d^j + u'`（`u,u' < d^j`）两边除以 `d^j`
+  得 `c = c'`（`div_mul_add_lt`），再 omega 线性得 `u = u'`；
+* **hinq**：`j` 非 `l·m` 型 ⟹ `j % l ≠ 0`（否则 `j = l·(j/l)` 且
+  `j/l ≥ 1` 反证）⟹ `(j−1)/l = j/l`（`j%l ≥ 1` 由 `Nat.pos_of_ne_zero`）；
+* **Check 数值实例**（`d=3, l=2`）：`k=0..4` 时 card `1, 3, 9, 9, 27`
+  （= `3^{1,2,2,3}`，指数 `k−⌊(k−1)/2⌋`）；`4 = 11₃`、`5 = 12₃` 成员而
+  `9 = 100₃` 不是（位 2 = 2·1 系数 1）。
+
+### 三、本轮踩过的 Lean 陷阱（可复用）
+
+1. **`Nat.pow_succ` 的声明形状是 `a ^ b.succ`**：`rw [Nat.pow_succ]` 的
+   keyed matching 对目标中的 `a ^ (b + 1)` **失败**（head 是 HAdd）——
+   必须 `have hps : d ^ (q + 1) = d ^ q * d := Nat.pow_succ d q`
+   （defeq 赋值，`q+1` defeq `q.succ`）后再 `rw [hps]`；
+   对偶地 `Nat.mul_succ` 同形。
+2. **`rw [h]` 的重复替换灾难**：`rw [← hms]` 把目标中**所有**模式实例
+   （包括 RHS 内嵌套的）替换——`m → m−1+1` 会把 `l*(m−1)` 变成
+   `l*(m−1+1−1)`——用 `conv_lhs => rw [...]` 限定重写范围，或改用
+   `calc` 显式推导。
+3. **omega 对变量除法/取模 atom 不施加非负约束**（纯黑盒可取"负"）：
+   `j / l = 0` 从 `j / l < 1` 推不出（反例 `j/l = −5`）——须显式
+   `have hnn : 0 ≤ j / l := Nat.zero_le _`；`j % l ≠ 0 → 0 < j % l`
+   须 `Nat.pos_of_ne_zero`；乘积 `l * m ≥ 1`（`l,m ≥ 1`）omega 不知，
+   需 `Nat.mul_pos`。
+4. **数学方向要在纸上验一遍**：`h1 : j−1 ≤ l*(m−1)` 在 `l ≥ 2` 时
+   **为假**（正确方向是 `(j−1)/l < m ⟺ j−1 < m*l`）——omega 报反例
+   时先手算数学真假再修 tactic。
+5. **`rw [hmj]` 方向**：`hmj : j = l*m`，目标 `dDigit d x j = 0` 要变
+   `dDigit d x (l*m)` 用 `rw [hmj]`（正向），`rw [← hmj]` 找 `l*m`
+   会失败。
+6. **`Finset.mem_filter.mp` 返回的分量是 mem 形状**（`x ∈ range n`），
+   omega 与下游引理需要 `<` 形状——显式 `Finset.mem_range.mp` 转换。
+7. **`rintro ⟨p, hp, hpx⟩` 对 `x ∈ image` 目标失败**（whnf 到
+   Quot.lift 层）——用 `intro hx; obtain ⟨p, hp, hpx⟩ :=
+   Finset.mem_image.mp hx`。
+8. **rw 链中的递归替换**：`rw [key1, key2, hEq']` 在 key1/key2 的 RHS
+   含模式子项时会嵌套展开——改用 `calc c = ... := key1; _ = ... := hEq2;
+   _ = c' := key2.symm` 全显式。
+9. **`have` 的 statement 里 `DecidablePred` 实例**：`SparseBlockD` 的
+   filter 需要 `open Classical in`（statement 层面固定实例），
+   Check 文件的目标 statement 同理。
+
+### 四、构建与核查
+
+```
+FASTBUILD OK: compiled 94 modules in 190s
+source files: 94
+theorem/lemma: 439
+sorry:  lean/ErdosTuran/AdditiveBasis.lean:434  (唯一，仍是主猜想)
+axiom: NONE
+```
+
+`CheckSparseBlockDensityD.lean` 的 5 条 `#print axioms` 全部仅
+`[propext, Classical.choice, Quot.sound]`
+（`div_mul_cancel` 零 axiom 依赖——纯构造证明）。

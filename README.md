@@ -22,7 +22,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（55 个形式化模块 + 37 个验证文件，共 92 个源文件）。**433 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；全库已消除 `import Mathlib`（均改为精确最小导入）。文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`），第三十二轮结构性定理 `HilbertCube.lean`（非退化 Hilbert 立方 ⇒ ET 性质）与 `FiniteRamsey.lean`（有限 k-子集超图 Ramsey 的 k=1、k=2 完整真证），第三十三轮 **Nešetřil–Serra 2004 Theorem 2（d=2, h=2）的完整定量形式化**（`TwoBoundedMain.lean`：`twoBounded_repCount_lower`：2-bounded 渐近基 ⇒ `r_A(m) ≥ 2^{N/2-1}` 无界），第三十四轮 **NS 2004 Theorem 3（划分版，`d=2,h=2`）的完整形式化**（`TwoBoundedPartition.lean`：`twoBounded_partition_some_part_ET`：有限划分的某一块必具二阶 ET 性质），第三十五轮 **Nešetřil–Serra 2008 Theorem 4.1 与 Corollary 4.2 的完整形式化**（`TwoBoundedCube.lean`：`twoBounded_hilbertCube`：2-bounded 基含任意大的非退化 Hilbert 立方；`twoBounded_hilbertCube_unbounded`：**不经无序对计数**的第二条 ET 路线），第三十六轮 **Nešetřil–Serra 2008 Corollary 4.3 的完整形式化**（`SparseBlock.lean`：稀疏块集合 `X_l = {x : 位 l·m (m≥1) 全零}` 的每个加法基都是 2-bounded，精确界 `support_block_le`：`|S(x)∪S(y)| ≤ l·|S(x+y)|`；`SparseBlockET.lean`：`X_l` 的每个基满足 ET 结论；`SparseBlockDensity.lean`：`|X_l ∩ [0,2^k)| = 2^{k−⌊(k−1)/l⌋}`——NS 2008 §4 全部三个可形式化陈述至此均为机器核验真证）；第三十八轮 **NS 2008 Corollary 4.3 的 `d`-进推广**（`SparseBlockD.lean`：NS 原文「The proof of Theorem 4.1 easily extends to `d`-adic expansions with `d ≥ 2`」——`dDigit`/`carryD`/`dSupp` 基础层、精确界 `support_block_le_d : |S_d(x)∪S_d(y)| ≤ l·|S_d(x+y)|`、`IsBoundedByD`（`d`-进 2-bounded）与 `sparseBlockD_isBoundedBy`，块分解计数框架进制无关直接复用；`CheckSparseBlockD.lean`：`d = 3, l = 2` 数值实例）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一/三十二/三十三/三十四/三十五/三十六/三十七/三十八轮 |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（56 个形式化模块 + 38 个验证文件，共 94 个源文件）。**439 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；全库已消除 `import Mathlib`（均改为精确最小导入）。文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`），第三十二轮结构性定理 `HilbertCube.lean`（非退化 Hilbert 立方 ⇒ ET 性质）与 `FiniteRamsey.lean`（有限 k-子集超图 Ramsey 的 k=1、k=2 完整真证），第三十三轮 **Nešetřil–Serra 2004 Theorem 2（d=2, h=2）的完整定量形式化**（`TwoBoundedMain.lean`：`twoBounded_repCount_lower`：2-bounded 渐近基 ⇒ `r_A(m) ≥ 2^{N/2-1}` 无界），第三十四轮 **NS 2004 Theorem 3（划分版，`d=2,h=2`）的完整形式化**（`TwoBoundedPartition.lean`：`twoBounded_partition_some_part_ET`：有限划分的某一块必具二阶 ET 性质），第三十五轮 **Nešetřil–Serra 2008 Theorem 4.1 与 Corollary 4.2 的完整形式化**（`TwoBoundedCube.lean`：`twoBounded_hilbertCube`：2-bounded 基含任意大的非退化 Hilbert 立方；`twoBounded_hilbertCube_unbounded`：**不经无序对计数**的第二条 ET 路线），第三十六轮 **Nešetřil–Serra 2008 Corollary 4.3 的完整形式化**（`SparseBlock.lean`：稀疏块集合 `X_l = {x : 位 l·m (m≥1) 全零}` 的每个加法基都是 2-bounded，精确界 `support_block_le`：`|S(x)∪S(y)| ≤ l·|S(x+y)|`；`SparseBlockET.lean`：`X_l` 的每个基满足 ET 结论；`SparseBlockDensity.lean`：`|X_l ∩ [0,2^k)| = 2^{k−⌊(k−1)/l⌋}`——NS 2008 §4 全部三个可形式化陈述至此均为机器核验真证）；第三十八轮 **NS 2008 Corollary 4.3 的 `d`-进推广**（`SparseBlockD.lean`：NS 原文「The proof of Theorem 4.1 easily extends to `d`-adic expansions with `d ≥ 2`」——`dDigit`/`carryD`/`dSupp` 基础层、精确界 `support_block_le_d : |S_d(x)∪S_d(y)| ≤ l·|S_d(x+y)|`、`IsBoundedByD`（`d`-进 2-bounded）与 `sparseBlockD_isBoundedBy`，块分解计数框架进制无关直接复用；`CheckSparseBlockD.lean`：`d = 3, l = 2` 数值实例）；第三十九轮 **`d`-进密度精确计数**（`SparseBlockDensityD.lean`：`sparseBlockD_density : |X_{d,l} ∩ [0,d^k)| = d^{k−⌊(k−1)/l⌋}`——递归乘积双射（强制零位步计数不变、自由位步计数乘 `d`），平移引理 `dDigit_add_d_pow_of_ne`，完全避开系数唯一性；`CheckSparseBlockDensityD.lean`：`d = 3, l = 2` 时 `|X_{3,2} ∩ [0,d^k)|` 在 `k=0..4` 为 `1,3,9,9,27`）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一/三十二/三十三/三十四/三十五/三十六/三十七/三十八/三十九轮 |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -307,6 +307,15 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
 - `#print axioms` 核查：仅 `propext` / `Classical.choice` / `Quot.sound`，**零 `sorry`、零自定义 axiom**。全库 **90 源文件 / 409 条真证声明 / 唯一 `sorry` 仍是主猜想 `AdditiveBasis.lean:434` / 零自定义 axiom**。
 - **诚实标注**：文献已知结果的**整数形式化**，**不是新数学**；NS 2008 §4 至此在本仓库范围内**全部形式化完毕**。主猜想仍 `OPEN`、分类仍 `PARTIAL`。
 
+**第三十九轮（2027-01-01）：`d`-进密度精确计数——D‑H 收官（零 sorry）。** 新增 2 个模块（`SparseBlockDensityD` / `CheckSparseBlockDensityD`，共 492 行）：
+
+- **主定理**：`sparseBlockD_density : |X_{d,l} ∩ [0,d^k)| = d^{k−⌊(k−1)/l⌋}`（`d ≥ 2`、`l ≥ 1`、任意 `k ≥ 0`）——NS 2008 原文密度论证 `X(n) ≥ 2^{x−x/l}` 的 `d`-进精确整数形式，第三十六轮二进制 `sparseBlock_density` 的同构平移。
+- **证明结构（递归乘积双射）**：强制零位步（`k−1 = l·m`）`[d^{k−1},d^k) ∩ X_{d,l} = ∅`，计数不变；自由位步 `X_{d,l} ∩ [0,d·d^{k−1})` 恰是 `(c,u) ↦ c·d^{k−1}+u` 在 `range d ×ˢ X_{k−1}` 上的像（平移引理 `dDigit_add_d_pow_of_ne` 双向、除法引理 `div_mul_add_lt` 单射、`Finset.card_product` 计数），`card(k) = d·card(k−1)`——与二进制版的「支撑求和 + 支撑提取」双射相比**完全避开系数唯一性引理**（`d`-进系数非二元，支撑求和不还原原数）。
+- **指数递归**：强制位步 `⌊(k−1)/l⌋ = m`、`⌊(k−2)/l⌋ = m−1`（指数不变）；自由位步 `j/l = (j−1)/l`（指数加一）——两条分支与计数递归逐点匹配。
+- **数值实例（`d = 3, l = 2`）**：`k = 0..4` 时 `|X_{3,2} ∩ [0,3^k)|` 为 `1, 3, 9, 9, 27`（`k=2` 与 `k=3` 相等——位 2 是强制零位）；`4 = 11₃`、`5 = 12₃` 是成员而 `9 = 100₃` 不是。
+- `#print axioms` 核查：5 条声明全部仅依赖 `propext` / `Classical.choice` / `Quot.sound`（`div_mul_cancel` 零 axiom 依赖——纯构造证明），**零 `sorry`、零自定义 axiom**。全库 **94 源文件 / 439 条真证声明 / 唯一 `sorry` 仍是主猜想 `AdditiveBasis.lean:434` / 零自定义 axiom**。
+- **诚实边界**：NS 原文密度段只写二进制（`2^{x−x/l}`）；`d`-进精确计数是原文「easily extends to `d`-adic expansions」的自然组成部分（同一计数论证），仍属**文献已知结果的形式化**，**不是新数学**。主猜想仍 `OPEN`、分类仍 `PARTIAL`。
+
 **第三十八轮（2027-01-01）：NS 2008 Corollary 4.3 的 `d`-进推广——D‑E 收官（零 sorry）。** 新增 2 个模块（`SparseBlockD` / `CheckSparseBlockD`，共 677 行）：
 
 - **原文依据**：NS 2008 综述 §4 在 Corollary 4.3 证明结尾注明「The proof of Theorem 4.1 easily extends to `d`-adic expansions with `d ≥ 2`」——本轮把第三十六轮的二进制机制**逐字平移**到任意底数 `d ≥ 2`。
@@ -318,7 +327,7 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
 - `#print axioms` 核查：11 条声明全部仅依赖 `propext` / `Classical.choice` / `Quot.sound`，**零 `sorry`、零自定义 axiom**。全库 **92 源文件 / 433 条真证声明 / 唯一 `sorry` 仍是主猜想 `AdditiveBasis.lean:434` / 零自定义 axiom**。
 - **诚实边界**：`IsBoundedByD`（`d`-进支撑）与 `IsBoundedBy`（二进制支撑）是**不同谓词**；把 `d`-进 2-bounded 连接到 Erdős–Turán 结论需将 `TwoBounded*` 模块链的支撑概念参数化，为后续工作（二进制情形的完整连接已由第三十六轮机器核验）。`d`-进密度精确计数（`|X_{d,l} ∩ [0,d^k)| = d^{k−⌊(k−1)/l⌋}`，需支撑求和恒等式 `x = Σ_{i∈S_d(x)} d^i`）留作后续。主猜想仍 `OPEN`、分类仍 `PARTIAL`。
 
-Lean 合计 **433 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
+Lean 合计 **439 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash

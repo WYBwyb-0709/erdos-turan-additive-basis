@@ -37,7 +37,7 @@ MAIN_ORDER=(
   TwoBoundedRead TwoBoundedExtract TwoBoundedSupport
   TwoBoundedPairs TwoBoundedTagged TwoBoundedMain TwoBoundedPartition
   TwoBoundedCube
-  SparseBlock SparseBlockET SparseBlockDensity SparseBlockCount SparseBlockD
+  SparseBlock SparseBlockET SparseBlockDensity SparseBlockCount SparseBlockD SparseBlockDensityD
 )
 build_one() {
   local b="$1"

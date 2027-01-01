@@ -490,3 +490,73 @@ extends to `d`-adic expansions with `d ≥ 2`」——本轮把第三十六轮�
 | **D‑I（推荐）** | **TwoBounded 链支撑参数化**：把 `binSupport` 抽象为一般支撑函数 `S : ℕ → Finset ℕ`，使 `twoBounded_hilbertCube_unbounded` 对 `dSupp` 同样成立 | **能到底**（机械参数化，但涉及 12 个模块；完成后 `d`-进 2-bounded ⇒ ET 结论全线打通） |
 | **D‑J** | NS 2004 一般 `(d,h)` 参数化 | 工作量大，边际收益递减 |
 | ~~D‑F~~ / ~~D‑G~~ / ~~D‑E~~ | ~~NS 2008 Cor 4.3~~ / ~~密度下界~~ / ~~`d`-进推广~~ | **已完成** |
+
+---
+
+# 第三十九轮（2027-01-01）：`d`-进密度精确计数——D‑H 收官
+
+## 结论先行
+
+**第三十八轮推荐的 D‑H 已完成（零 sorry、零自定义 axiom）。**
+把第三十六轮二进制密度引擎 `sparseBlock_density`
+（`|X_l ∩ [0,2^k)| = 2^{k−⌊(k−1)/l⌋}`）平移到任意底数 `d ≥ 2`：
+
+> **`sparseBlockD_density`：`|X_{d,l} ∩ [0,d^k)| = d^{k−⌊(k−1)/l⌋}`**
+
+NS 2008 原文密度段只写二进制（`2^{x−x/l}`）；`d`-进精确计数是原文
+「easily extends to `d`-adic expansions」的自然组成部分（同一计数论证），
+仍属文献已知结果的形式化，**不是新数学**。主猜想仍 `OPEN`、整体仍 `PARTIAL`。
+
+## 一、本轮交付
+
+| 模块 | 内容 |
+|---|---|
+| `SparseBlockDensityD.lean`（新，411 行，6 条 lemma/theorem） | 主定理 `sparseBlockD_density` + 5 条辅助引理：`div_mul_cancel`（夹逼自证，零 axiom）、`div_mul_add_lt`、`dDigit_add_d_pow_of_ne`（平移引理）、`sparseBlockD_of_lt`、`div_eq_of_eq_mul` |
+| `CheckSparseBlockDensityD.lean`（新，81 行） | `d = 3, l = 2`：`k = 0..4` 时 card `1, 3, 9, 9, 27`（`k=2`/`k=3` 相等——位 2 强制零）；`4 = 11₃`、`5 = 12₃ ∈ X_{3,2}`、`9 = 100₃ ∉`；5 条 `#print axioms` 仅标准三条 |
+
+## 二、证明结构（递归乘积双射——比二进制版省力）
+
+* **强制零位步**（`k−1 = l·m`）：`[d^{k−1}, d^k) ∩ X_{d,l} = ∅`
+  （位 `k−1` 系数非零），filter 集合相等，card 不变；
+* **自由位步**（`k−1` 非 `l·m` 型）：`X_{d,l} ∩ [0,d·d^{k−1})` 恰是
+  `(c,u) ↦ c·d^{k−1} + u` 在 `range d ×ˢ X_{k−1}` 上的像——
+  平移引理双向、除法引理单射、`Finset.card_product` 给
+  `card(k) = d·card(k−1)`；
+* **与二进制版的结构差异**：二进制用「支撑求和恒等式
+  `Σ_{i∈S(x)} 2^i = x` + 支撑提取」构造双射；`d`-进系数非二元，
+  支撑求和不还原原数——递归计数**完全避开系数唯一性引理**。
+
+## 三、本轮踩坑记录（详见 BUILD_LOG 第三十九轮）
+
+* `Nat.pow_succ`/`Nat.mul_succ` 的声明形状是 `.succ`——`rw` 的 keyed
+  matching 对目标中的 `+1` 形状失败，须 `have` defeq 转换后再 `rw`；
+* `rw [h]` 的重复替换：`m → m−1+1` 会波及目标内嵌套的 `m`——用
+  `conv_lhs` 限定或 `calc` 显式；
+* **omega 对变量除法/取模 atom 不施加非负约束**（纯黑盒）：
+  `j/l = 0` 需显式 `Nat.zero_le _`、`j % l ≠ 0 → 0 < j % l` 需
+  `Nat.pos_of_ne_zero`、`l*m ≥ 1` 需 `Nat.mul_pos`；
+* 数学方向先纸上验证：`j−1 ≤ l*(m−1)` 在 `l ≥ 2` 时为假
+  （正确是 `(j−1)/l < m ⟺ j−1 < m*l`）。
+
+## 四、NS 2008 §4 形式化完成度（最终形态）
+
+| 原文陈述 | 状态 |
+|---|---|
+| Theorem 4.1（2-bounded 基含任意大 Hilbert 立方） | ✅ 第三十五轮 |
+| Corollary 4.2（2-bounded 基满足 ET 结论） | ✅ 第三十五轮 |
+| Corollary 4.3（机制 + 结论） | ✅ 第三十六轮 |
+| Corollary 4.3（密度 `2^{x−x/l}`，整数形式） | ✅ 第三十六/三十七轮 |
+| Corollary 4.3 证明的 `d`-进推广（机制层） | ✅ 第三十八轮 |
+| Corollary 4.3 的 `d`-进密度精确计数 | ✅ 本轮 |
+
+**NS 2008 §4 的全部可形式化陈述（含 `d`-进推广的全部两个层面）至此
+机器核验完毕。**
+
+## 五、下一步候选
+
+| 候选 | 内容 | 挣到底性评估 |
+|---|---|---|
+| **D‑I（推荐）** | **TwoBounded 链支撑参数化**：把 `binSupport` 抽象为一般支撑函数，使 `twoBounded_hilbertCube_unbounded` 对 `dSupp` 同样成立，打通 `d`-进 2-bounded ⇒ ET 结论全线 | **能到底**（机械参数化，但涉及 12 个模块） |
+| **D‑J** | `d`-进密度下界的任意区间版本（对 `n` 而非 `d^k`，如第三十七轮 D‑G 的 `d`-进版） | **能到底**（第 37 轮同构平移） |
+| **D‑K** | NS 2004 一般 `(d,h)` 参数化 | 工作量大，边际收益递减 |
+| ~~D‑F~~ / ~~D‑G~~ / ~~D‑E~~ / ~~D‑H~~ | ~~NS 2008 Cor 4.3~~ / ~~密度下界~~ / ~~`d`-进推广~~ / ~~`d`-进密度~~ | **已完成** |

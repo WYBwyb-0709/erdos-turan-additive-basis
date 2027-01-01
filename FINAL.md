@@ -321,13 +321,14 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 433 条辅助引理/定理（第三十二轮时点为 286 条；
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 439 条辅助引理/定理（第三十二轮时点为 286 条；
   第三十三轮新增 72 条：10 个 `TwoBounded*`/`BinaryCarry`/`FiniteRamseyGeneral` 模块 + `CheckTwoBoundedMain`；
   第三十四轮新增 12 条：`TwoBoundedTagged` / `TwoBoundedPartition` / `CheckTwoBoundedPartition`；
   第三十五轮新增 14 条：`TwoBoundedPairs` / `TwoBoundedCube` / `CheckTwoBoundedCube`（另 `TwoBoundedTagged` 薄层化后净减 1 条重复）；
   第三十六轮新增 24 条：`SparseBlock`（15）+ `SparseBlockET`（3）+ `SparseBlockDensity`（6）+ `CheckSparseBlock`；
   第三十七轮新增 1 条：`SparseBlockCount`（密度下界 `sparseBlock_count_lower`）；
   第三十八轮新增 24 条：`SparseBlockD`（22）+ `CheckSparseBlockD`（2）；
+  第三十九轮新增 6 条：`SparseBlockDensityD`（`sparseBlockD_density` 等）；
   13 条 `AdditiveBasis.lean`、
   6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`、
   22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、8 条 `NativeRho70.lean`、5 条 `Theorem69.lean`、
@@ -701,6 +702,33 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
   证明 13 行（`Nat.log2_self_le` → filter 单调 → 接 `sparseBlock_density (k := K)`
   → `Nat.div_le_div_right` → 幂单调）；全库 90 源文件 / 409 条真证。
 
+- **第三十九轮（`d`-进密度精确计数——D‑H 收官，零 sorry）**：
+  1. **主定理**：`sparseBlockD_density : |X_{d,l} ∩ [0,d^k)| = d^{k−⌊(k−1)/l⌋}`
+     （`d ≥ 2`、`l ≥ 1`、任意 `k ≥ 0`）——NS 2008 原文密度论证
+     `X(n) ≥ 2^{x−x/l}` 的 `d`-进精确整数形式
+     （`SparseBlockDensityD.lean` 411 行 + `CheckSparseBlockDensityD.lean` 81 行）；
+  2. **证明结构（递归乘积双射，比二进制版省力）**：
+     强制零位步（`k−1 = l·m`）`[d^{k−1}, d^k) ∩ X_{d,l} = ∅`，计数不变；
+     自由位步 `X_{d,l} ∩ [0,d·d^{k−1})` 恰是 `(c,u) ↦ c·d^{k−1}+u` 在
+     `range d ×ˢ X_{k−1}` 上的像——平移引理 `dDigit_add_d_pow_of_ne`
+     （加 `c·d^j` 不改变第 `i ≠ j` 位系数）双向、除法引理
+     `div_mul_add_lt` 单射、`Finset.card_product` 计数；
+     **完全避开系数唯一性引理**（`d`-进系数非二元，支撑求和不还原原数，
+     二进制版的「支撑求和 + 支撑提取」双射不适用，改用递归计数）；
+  3. **指数递归**：强制位步 `⌊(k−1)/l⌋ = m`、`⌊(k−2)/l⌋ = m−1`
+     （指数不变）；自由位步 `j/l = (j−1)/l`（指数加一）——
+     两条分支与计数递归逐点匹配；
+  4. **数值实例（`d = 3, l = 2`）**：`k = 0..4` 时
+     `|X_{3,2} ∩ [0,3^k)|` 为 `1, 3, 9, 9, 27`（`k=2` 与 `k=3` 相等——
+     位 2 是强制零位）；`4 = 11₃`、`5 = 12₃` 是成员而 `9 = 100₃` 不是；
+  5. `#print axioms` 核查：5 条声明全部仅依赖 `propext` /
+     `Classical.choice` / `Quot.sound`（`div_mul_cancel` 零 axiom 依赖——
+     纯构造证明）；全库 **94 源文件 / 439 条真证 / 唯一 `sorry` 仍是主猜想**；
+  6. **诚实边界**：NS 原文密度段只写二进制（`2^{x−x/l}`）；`d`-进精确计数
+     是原文「easily extends to `d`-adic expansions」的自然组成部分
+     （同一计数论证），仍是**文献已知结果的形式化**，**不是新数学**；
+     主猜想仍 `OPEN`、分类仍 `PARTIAL`。
+
 - **第三十八轮（NS 2008 Corollary 4.3 的 `d`-进推广——D‑E 收官，零 sorry）**：
   1. **原文依据**：NS 2008 §4 在 Corollary 4.3 证明结尾注明
      「The proof of Theorem 4.1 easily extends to `d`-adic expansions with `d ≥ 2`」——
@@ -888,4 +916,4 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 交付物清单
 `env.md` · `status.md` · `literature.md` · `proof_attempts.md` · `DIRECTION.md` · `FINAL.md` ·
-`lean/`（55 个形式化模块 + 37 个 `Check*.lean` 验证，共 92 个源文件，含第三十轮 `BCCPrefix`/`Witness280`/`Witness300`/`Witness320`、第三十一轮 `Moser`/`MomentObstruction`、第三十二轮 `HilbertCube`/`FiniteRamsey`、第三十三轮 `BinaryCarry`/`FiniteRamseyGeneral`/`TwoBounded*`（10 个 NS 2004 定理 2 形式化模块）与第三十四轮 `TwoBoundedTagged`/`TwoBoundedPartition`（NS 2004 定理 3 划分版形式化模块）、第三十五/三十六/三十七/三十八轮 `TwoBoundedCube`/`SparseBlock`/`SparseBlockET`/`SparseBlockDensity`/`SparseBlockCount`/`SparseBlockD`（NS 2008 §4 全部陈述 + `d`-进推广形式化模块）；`fastbuild.sh` 与 `verify_all.sh` 加速/核查脚本；`BUILD_LOG.md` 编译日志）· `experiments/`（Rust/C++/Python 代码+参数+日志+结果+复现命令，含 `bcc_enum.cpp`/`goodfinset_dfs.cpp`/`bisect_n3.py`/`minimize_imports.py`/`minimize_remaining.py`/`compile_bench.json`/`verify_repo.sh`）· `adversary.md`（对抗复核）
+`lean/`（56 个形式化模块 + 38 个 `Check*.lean` 验证，共 94 个源文件，含第三十轮 `BCCPrefix`/`Witness280`/`Witness300`/`Witness320`、第三十一轮 `Moser`/`MomentObstruction`、第三十二轮 `HilbertCube`/`FiniteRamsey`、第三十三轮 `BinaryCarry`/`FiniteRamseyGeneral`/`TwoBounded*`（10 个 NS 2004 定理 2 形式化模块）与第三十四轮 `TwoBoundedTagged`/`TwoBoundedPartition`（NS 2004 定理 3 划分版形式化模块）、第三十五/三十六/三十七/三十八/三十九轮 `TwoBoundedCube`/`SparseBlock`/`SparseBlockET`/`SparseBlockDensity`/`SparseBlockCount`/`SparseBlockD`/`SparseBlockDensityD`（NS 2008 §4 全部陈述 + `d`-进推广与 `d`-进密度精确计数形式化模块）；`fastbuild.sh` 与 `verify_all.sh` 加速/核查脚本；`BUILD_LOG.md` 编译日志）· `experiments/`（Rust/C++/Python 代码+参数+日志+结果+复现命令，含 `bcc_enum.cpp`/`goodfinset_dfs.cpp`/`bisect_n3.py`/`minimize_imports.py`/`minimize_remaining.py`/`compile_bench.json`/`verify_repo.sh`）· `adversary.md`（对抗复核）
