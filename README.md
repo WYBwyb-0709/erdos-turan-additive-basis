@@ -22,7 +22,7 @@
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（53 个形式化模块 + 35 个验证文件，共 88 个源文件）。**408 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；全库已消除 `import Mathlib`（均改为精确最小导入）。文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`），第三十二轮结构性定理 `HilbertCube.lean`（非退化 Hilbert 立方 ⇒ ET 性质）与 `FiniteRamsey.lean`（有限 k-子集超图 Ramsey 的 k=1、k=2 完整真证），第三十三轮 **Nešetřil–Serra 2004 Theorem 2（d=2, h=2）的完整定量形式化**（`TwoBoundedMain.lean`：`twoBounded_repCount_lower`：2-bounded 渐近基 ⇒ `r_A(m) ≥ 2^{N/2-1}` 无界），第三十四轮 **NS 2004 Theorem 3（划分版，`d=2,h=2`）的完整形式化**（`TwoBoundedPartition.lean`：`twoBounded_partition_some_part_ET`：有限划分的某一块必具二阶 ET 性质），第三十五轮 **Nešetřil–Serra 2008 Theorem 4.1 与 Corollary 4.2 的完整形式化**（`TwoBoundedCube.lean`：`twoBounded_hilbertCube`：2-bounded 基含任意大的非退化 Hilbert 立方；`twoBounded_hilbertCube_unbounded`：**不经无序对计数**的第二条 ET 路线），第三十六轮 **Nešetřil–Serra 2008 Corollary 4.3 的完整形式化**（`SparseBlock.lean`：稀疏块集合 `X_l = {x : 位 l·m (m≥1) 全零}` 的每个加法基都是 2-bounded，精确界 `support_block_le`：`|S(x)∪S(y)| ≤ l·|S(x+y)|`；`SparseBlockET.lean`：`X_l` 的每个基满足 ET 结论；`SparseBlockDensity.lean`：`|X_l ∩ [0,2^k)| = 2^{k−⌊(k−1)/l⌋}`——NS 2008 §4 全部三个可形式化陈述至此均为机器核验真证）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一/三十二/三十三/三十四/三十五/三十六轮 |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（54 个形式化模块 + 36 个验证文件，共 90 个源文件）。**409 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；全库已消除 `import Mathlib`（均改为精确最小导入）。文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`），第三十二轮结构性定理 `HilbertCube.lean`（非退化 Hilbert 立方 ⇒ ET 性质）与 `FiniteRamsey.lean`（有限 k-子集超图 Ramsey 的 k=1、k=2 完整真证），第三十三轮 **Nešetřil–Serra 2004 Theorem 2（d=2, h=2）的完整定量形式化**（`TwoBoundedMain.lean`：`twoBounded_repCount_lower`：2-bounded 渐近基 ⇒ `r_A(m) ≥ 2^{N/2-1}` 无界），第三十四轮 **NS 2004 Theorem 3（划分版，`d=2,h=2`）的完整形式化**（`TwoBoundedPartition.lean`：`twoBounded_partition_some_part_ET`：有限划分的某一块必具二阶 ET 性质），第三十五轮 **Nešetřil–Serra 2008 Theorem 4.1 与 Corollary 4.2 的完整形式化**（`TwoBoundedCube.lean`：`twoBounded_hilbertCube`：2-bounded 基含任意大的非退化 Hilbert 立方；`twoBounded_hilbertCube_unbounded`：**不经无序对计数**的第二条 ET 路线），第三十六轮 **Nešetřil–Serra 2008 Corollary 4.3 的完整形式化**（`SparseBlock.lean`：稀疏块集合 `X_l = {x : 位 l·m (m≥1) 全零}` 的每个加法基都是 2-bounded，精确界 `support_block_le`：`|S(x)∪S(y)| ≤ l·|S(x+y)|`；`SparseBlockET.lean`：`X_l` 的每个基满足 ET 结论；`SparseBlockDensity.lean`：`|X_l ∩ [0,2^k)| = 2^{k−⌊(k−1)/l⌋}`——NS 2008 §4 全部三个可形式化陈述至此均为机器核验真证）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一/三十二/三十三/三十四/三十五/三十六轮 |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -300,7 +300,14 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
 - `#print axioms` 核查：12 条声明全部仅依赖 `propext` / `Classical.choice` / `Quot.sound`，**零 `sorry`、零自定义 axiom**。全库 **88 源文件 / 408 条真证声明 / 唯一 `sorry` 仍是主猜想 `AdditiveBasis.lean:434` / 零自定义 axiom**。
 - **诚实标注**：这仍是 NS 2008 的**文献已知结果**的**独立形式化**（对每个 `ε > 0` 存在大密度集合 `X`，其上的每个基都满足 ET 结论——正面构造），**不是新的数学定理，也不是 Erdős–Turán 猜想本身**；主猜想仍 `OPEN`、分类仍 `PARTIAL`。至此 NS 2008 综述 §4 的全部三个可形式化陈述（Theorem 4.1 / Corollary 4.2 / Corollary 4.3）均为机器核验真证。
 
-Lean 合计 **408 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
+**第三十七轮（2027-01-01）：密度下界的完整整数形式——D‑G 收官（零 sorry）。** 新增 2 个模块（`SparseBlockCount` / `CheckSparseBlockCount`，共 104 行）：
+
+- **`sparseBlock_count_lower`**：对**所有** `n ≥ 1`（不再限于 `n = 2^k`），`|X_l ∩ [0, n)| ≥ 2^{K − ⌊K/l⌋}`（`K = ⌊log₂ n⌋`）——NS 2008 原文结尾 `X(n) ≥ 2^{x−x/l} > 2^{x(1−ε)} = n^{1−ε}`（`x = log₂ n`）的**整数版本**，无需实数幂。证明 13 行：`2^K ≤ n`（core `Nat.log2_self_le`）⟹ `[0,2^K) ⊆ [0,n)` ⟹ filter 单调 ⟹ 接第三十六轮 `sparseBlock_density (k := K)` 的精确值 ⟹ `(K−1)/l ≤ K/l`（`Nat.div_le_div_right`）⟹ 幂单调。
+- **具体实例（`CheckSparseBlockCount.lean`）**：`n = 5, l = 2`：下界 2 ≤ `|X_2 ∩ [0,5)| = 4`；`n = 1`：下界 1 ≤ 1；`n = 16`：下界 4 ≤ 8（`Nat.log2` 的值经 kernel `decide`）。
+- `#print axioms` 核查：仅 `propext` / `Classical.choice` / `Quot.sound`，**零 `sorry`、零自定义 axiom**。全库 **90 源文件 / 409 条真证声明 / 唯一 `sorry` 仍是主猜想 `AdditiveBasis.lean:434` / 零自定义 axiom**。
+- **诚实标注**：文献已知结果的**整数形式化**，**不是新数学**；NS 2008 §4 至此在本仓库范围内**全部形式化完毕**。主猜想仍 `OPEN`、分类仍 `PARTIAL`。
+
+Lean 合计 **409 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash

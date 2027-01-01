@@ -390,3 +390,48 @@ NS 2008 综述 §4 的全部三个可形式化陈述（Theorem 4.1、Corollary 4
   **不声称新数学**。
 - 密度等式给出的是 `n = 2^k` 处的整数形式；对所有 `n` 的实数形式 `X(n) > n^{1−ε}`
   需额外的单调性论证（见 D‑G），本轮**未完成**、如实标注。
+
+# 第三十七轮（2027-01-01）：密度下界的完整整数形式——D‑G 收官
+
+## 结论先行
+
+**第三十六轮推荐的 D‑G 已完成（零 sorry、零自定义 axiom）。**
+`sparseBlock_count_lower`：对**所有** `n ≥ 1`（不再限于 `n = 2^k`），
+`|X_l ∩ [0, n)| ≥ 2^{K − ⌊K/l⌋}`（`K = ⌊log₂ n⌋`）——NS 2008 原文结尾
+`X(n) ≥ 2^{x−x/l} > 2^{x(1−ε)} = n^{1−ε}` 的整数版本，无需实数幂。
+主猜想本身仍为 `OPEN`，整体分类仍为 `PARTIAL`。
+
+## 一、本轮交付
+
+| 模块 | 内容 |
+|---|---|
+| `SparseBlockCount.lean`（新，54 行） | **`sparseBlock_count_lower`**：`2^K ≤ n`（core 的 `Nat.log2_self_le`）⟹ `[0,2^K) ⊆ [0,n)` ⟹ filter 单调 ⟹ 接 `sparseBlock_density (k := K)` ⟹ `(K−1)/l ≤ K/l`（`Nat.div_le_div_right`）⟹ 幂单调 |
+| `CheckSparseBlockCount.lean`（新，50 行） | 3 个具体实例（`n=5, l=2`：下界 2 ≤ 4；`n=1`：下界 1 ≤ 1；`n=16`：下界 4 ≤ 8，`Nat.log2` 值 kernel `decide`）+ `#print axioms` 仅标准三条 |
+
+## 二、NS 2008 §4 形式化完成度
+
+| 原文陈述 | 状态 |
+|---|---|
+| Theorem 4.1（2-bounded 基含任意大 Hilbert 立方） | ✅ 第三十五轮 `twoBounded_hilbertCube` |
+| Corollary 4.2（2-bounded 基满足 ET 结论） | ✅ 第三十五轮 `twoBounded_hilbertCube_unbounded` |
+| Corollary 4.3（机制 + 结论） | ✅ 第三十六轮 `sparseBlock_isBoundedBy` + `sparseBlock_ET` |
+| Corollary 4.3（密度 `X(n) ≥ 2^{x−x/l}`，`x = log₂ n`） | ✅ 本轮 `sparseBlock_count_lower`（整数形式，对所有 `n ≥ 1`） |
+
+**NS 2008 综述 §4 至此全部形式化完毕**（本仓库范围内可机器核验的所有陈述）。
+
+## 三、下一步的三条候选（按「能否挣到底」排序）
+
+| 候选 | 内容 | 挣到底性评估 |
+|---|---|---|
+| **D‑E（推荐）** | **NS 2008 §4 的 `d`-进推广**：把 `binSupport` 换成 `d`-进支撑，得到「`d`-bounded 基 ⇒ ET 性质」 | **能到底**（结构与二进制版同构）；工作量约为本轮 2 倍，涉及多个既有模块参数化 |
+| **D‑H（新）** | **`X_l ∩ [0,n)` 的精确计数公式**（对所有 `n`，不止下界）：按 `n` 的位分解做字典序组合计数 | **能到底**（纯计数，但分支较多）；价值中等（下界已够 NS 用途） |
+| **D‑C** | 弱化到「表示函数有界 ⇒ 2-bounded 或其它已证类」 | **不能确定**（高风险） |
+| ~~D‑F~~ / ~~D‑G~~ | ~~NS 2008 Cor 4.3~~ / ~~密度下界完整整数形式~~ | **已完成** |
+
+## 四、诚实边界
+
+- **未证明、未证伪** Erdős–Turán 猜想；`erdos_turan_additive_basis` 仍是全库唯一 `sorry`
+  （`AdditiveBasis.lean:434`）。
+- 本轮是**文献已知结果**（NS 2008 Cor 4.3 结尾一句）的**整数形式化**，
+  **不声称新数学**；`2^{K−⌊K/l⌋}` 与原文实数式 `2^{x−x/l}`（`x = log₂ n`）
+  在 `K = ⌊x⌋` 处逐点相容（`(K−1)/l ≤ K/l ≤ x/l`）。

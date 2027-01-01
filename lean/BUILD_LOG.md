@@ -1308,3 +1308,62 @@ axiom: NONE
 'ErdosTuran.card_forbiddenBits' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ErdosTuran.sparseBlock_density' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
+
+## 第三十七轮（2027-01-01）：密度下界的完整整数形式——D‑G 收官（零 sorry）
+
+### 一、成果
+
+新增 2 个 Lean 模块（`SparseBlockCount.lean` 54 行 + `CheckSparseBlockCount.lean` 50 行），
+把第三十六轮 `sparseBlock_density`（仅 `n = 2^k` 处的精确计数）扩展到**所有** `n ≥ 1`：
+
+```lean
+theorem sparseBlock_count_lower {l : ℕ} (hl : 0 < l) {n : ℕ} (hn : 0 < n) :
+    2 ^ (Nat.log2 n - Nat.log2 n / l)
+      ≤ ((Finset.range n).filter (fun x => SparseBlock l x)).card
+```
+
+即 `|X_l ∩ [0, n)| ≥ 2^{K − ⌊K/l⌋}`（`K = ⌊log₂ n⌋`）——NS 2008 原文结尾
+「By choosing `l > ⌈1/ε⌉` we have `X(n) ≥ 2^{x−x/l} > 2^{x(1−ε)} = n^{1−ε}`
+where `x = log₂ n`」的**整数版本**，无需实数幂。
+
+### 二、证明结构（13 行主体）
+
+1. `2^K ≤ n`（`Nat.log2_self_le`，Lean 4 core `Init/Data/Nat/Lemmas.lean:1388`）；
+2. `[0, 2^K) ⊆ [0, n)`（`Finset.mem_range` 逐点 + omega）；
+3. filter 单调 + 基数单调（`Finset.filter_subset_filter` + `Finset.card_le_card`）；
+4. `sparseBlock_density (k := K)` 给 `n = 2^K` 处的精确值 `2^{K − (K−1)/l}`；
+5. `(K−1)/l ≤ K/l`（`Nat.div_le_div_right` + `Nat.sub_le`）⟹ 幂单调
+   （`Nat.pow_le_pow_right`）⟹ omega 组装。
+
+### 三、机器核验的具体实例（`CheckSparseBlockCount.lean`）
+
+* `n = 5, l = 2`：`K = 2`，下界 `2^{2−1} = 2 ≤ |X_2 ∩ [0,5)| = 4`；
+* `n = 1, l = 2`：`K = 0`，下界 `2^0 = 1 ≤ |X_2 ∩ [0,1)| = 1`；
+* `n = 16, l = 2`：`K = 4`，下界 `2^{4−2} = 4 ≤ |X_2 ∩ [0,16)| = 8`；
+* `#print axioms`：仅 `[propext, Classical.choice, Quot.sound]`。
+
+### 四、本轮踩过的 Lean 陷阱（可复用的经验）
+
+1. **`open Classical in` 必须覆盖 statement**：theorem 的 statement 里
+   `Finset.filter (fun x => SparseBlock l x)` 需要 `DecidablePred` 实例；
+   `classical` tactic 只在 proof body 生效，statement 的 elaboration 在其之前——
+   必须 `open Classical in` 放在 doc comment 之前作用于整个声明
+   （与第三十六轮 `SparseBlockDensity.lean` 的教训一致，本轮一开始又忘了一次）。
+2. **`Nat.log2_spec` 不在 core**：core 提供的是 `Nat.log2_self_le (h : n ≠ 0) :
+   2 ^ n.log2 ≤ n` 与 `Nat.lt_log2_self : n < 2 ^ (n.log2 + 1)`
+   （`Init/Data/Nat/Lemmas.lean`）；Mathlib 的 `Nat.log2_spec` 名字不可用。
+3. **`Nat.log2` 的具体值可 `decide`**：`Nat.log2 5 = 2`、`Nat.log2 16 = 4`
+   均可 kernel 归约（WF 递归 4 步以内），`by decide` 直接闭合。
+4. **`omega` 对 `x / y`（y 非字面量）整项抽象为原子**：`(K−1)/l ≤ K/l` 作为
+   原子不等式参与线性推理，无需展开除法——这正是能 omega 组装
+   `K − K/l ≤ K − (K−1)/l` 的原因。
+
+### 五、构建与核查
+
+```
+FASTBUILD OK: compiled 90 modules in 191s
+source files: 90
+theorem/lemma: 409
+sorry:  lean/ErdosTuran/AdditiveBasis.lean:434  (唯一，仍是主猜想)
+axiom: NONE
+```

@@ -931,3 +931,31 @@ def IsBoundedBy (A : Set ℕ) (f : ℕ → ℕ) : Prop :=
    `AdditiveBasis.lean:434`）。
 3. 至此 NS 2008 综述 §4 的**全部三个可形式化陈述**（Theorem 4.1、Corollary 4.2、
    Corollary 4.3）在本仓库均为**机器核验真证**。
+
+## 第三十七轮文献补充（2027-01-01）：Corollary 4.3 密度下界的完整整数形式
+
+### 一、原文（接第三十六轮核对）
+
+> By choosing `l > ⌈1/ε⌉` we have `X(n) ≥ 2^{x−x/l} > 2^{x(1−ε)} = n^{1−ε}`
+> where `x = log₂ n`.
+
+### 二、本仓库形式化对应
+
+| 原文成分 | 本仓库声明 | 文件 |
+|---|---|---|
+| `X(n) ≥ 2^{x−x/l}`（`x = log₂ n`，对所有 `n`） | `sparseBlock_count_lower : |X_l ∩ [0,n)| ≥ 2^{K − ⌊K/l⌋}`（`K = ⌊log₂ n⌋`，`n ≥ 1`） | `SparseBlockCount.lean` |
+
+机制：`2^K ≤ n`（core `Nat.log2_self_le`）⟹ `[0,2^K) ⊆ [0,n)` ⟹ filter 单调
+⟹ `sparseBlock_density (k := K)` 的精确值 ⟹ `(K−1)/l ≤ K/l` ⟹ 幂单调。
+`Nat.log2` 取自 Lean 4 core（`Init/Data/Nat/Lemmas.lean`：`log2_self_le` /
+`lt_log2_self` / `log2_lt` / `log2_eq_iff`），无需 Mathlib。
+
+### 三、诚实标注
+
+1. **整数形式与原文实数式的关系**：`2^{K−⌊K/l⌋} ≥ 2^{K−K/l} = 2^{K(1−1/l)}`；
+   取 `l > 1/ε` 时 `K(1−1/l) > K(1−ε)`，故本仓库下界超过 `2^{K(1−ε)}`——
+   原文 `n^{1−ε} = 2^{x(1−ε)}`（`x = log₂ n` 实数）的整数对应物在
+   `K = ⌊x⌋` 处逐点被覆盖。完整实数指数版本仍需 Mathlib 实数幂（当前全库
+   零 `import Mathlib`），如实标注。
+2. 这是**文献已知结果**的**形式化**，**不构成新数学**；**不改变**主猜想的
+   `OPEN` 状态（唯一 `sorry` 仍在 `AdditiveBasis.lean:434`）。
