@@ -186,3 +186,54 @@ theorem twoBounded_repCount_lower {A : Set ℕ} {f : ℕ → ℕ} (h2f : IsBound
 - NS 2004 Theorem 2 是**文献已知结果**（原文明证），本仓库工作是**独立形式化**，**不声称新数学**。
 - 计数口径：原文 `r_A` 为有序对计数，本仓库 `repCount` 为无序对计数；原文的「different expressions」
   即无序对，故本仓库形式化的是原文结论的无序版本（更细粒度），与原文相容。
+
+
+---
+
+# 第三十四轮（2027-01-01）：NS 2004 定理 3（划分版）的完整形式化——D‑A 收官
+
+## 结论先行
+
+**D‑A 的第二半（Theorem 3，划分版）已完成形式化（零 sorry、零自定义 axiom）。**
+主猜想本身仍为 `OPEN`，整体分类仍为 `PARTIAL`；本轮**没有**证明或证伪 Erdős–Turán 猜想。
+
+## 一、本轮交付
+
+| 模块 | 内容 |
+|---|---|
+| `TwoBoundedTagged.lean` | 把第三十三轮证明主体泛化为**带标签版本** `twoBounded_tagged_repCount_lower`（Ramsey 着色追加标签坐标 = NS 原文的 `α(n)`）；`twoBounded_repCount_lower` 保持原 API 作为推论 |
+| `TwoBoundedPartition.lean` | `partIndex` / `partIndex_mem`（覆盖 → 块索引，即 `α(n)`）、`twoBounded_partition_repCount_lower`、`twoBounded_partition_some_part_ET`（**NS 2004 Theorem 3**）、`twoBounded_partition_repCount_ge_two_pow` |
+| `TwoBoundedMain.lean`（改写） | 薄推论层 + `twoBounded_repCount_ge_two_pow`（论文精确形式 `2^(N/2-1)`）+ `IsBoundedBy_isAsymptoticBasis` |
+| `CheckTwoBoundedPartition.lean` | 10 条 `#print axioms` 核查 + 具体实例（`Set.univ` 的偶/奇二分 ⇒ 某块无界） |
+
+全库 **81 源文件 / 370 条真证声明 / 唯一 `sorry` 仍是主猜想 / 零自定义 axiom**。
+
+## 二、方向判定：D‑A 的「能到底」部分已全部到底
+
+1. **已到底**：Theorem 2（`d = h = 2`）与 Theorem 3（划分版）都已 100% 进入 Lean 核。
+   NS 2004 这条线的**有限、可判定**部分已穷尽。
+2. **仍未到底**：NS 2004 的**一般 `(d, h)` 参数化**（`d ≥ 2` 一般、`h ≥ 2` 的一般情形）。
+   本仓库目前只做 `d = 2`（二进制支撑）与 `h = 2`（二阶基）。
+   NS 原文用 `d`-进位展开 `S_d(n)` 与 `h`-元组分解，两处推广都会牵动
+   `binSupport` / `valPattern` / `repCount` 三个核心定义的**参数化改写**，
+   工作量约为第三十三轮的 2–3 倍，且仍属「文献已知结果的独立形式化」，数学新意为零。
+3. **判断**：D‑A 的一般化**技术上可行**（结构同构、无隐藏缺口），但**边际收益低**——
+   它只会把同一份证明抄成 `(d,h)` 版本，不产生新的数学洞见。
+   本轮不启动一般化；保留为「有闲时做」的低优先项。
+
+## 三、下一步的三条候选（按「能否挣到底」排序）
+
+| 候选 | 内容 | 挣到底性评估 |
+|---|---|---|
+| **D‑B（推荐）** | 把「2-bounded ⇒ ET 性质」与本仓库 `HilbertCube.lean`（Hilbert 立方 ⇒ ET 性质）**对接**：NS 2008 §4 Theorem 4.1 / Corollary 4.2 与 Hilbert 立方条件的等价性 | **能到底**（两条都已证，交叉陈述可机械核验）；数学价值中等：它检验两条独立路线是否覆盖同一批集合 |
+| **D‑D（推荐）** | NS 2008 §4 的**精确假设**核对：`Theorem 4.1`（Hilbert 立方 ⇒ ET）与 `Corollary 4.2` 的原文表述逐句对齐，补进 `literature.md` | **能到底**（纯文献核对 + 少量 Lean 注释/引理） |
+| **D‑C** | 弱化到「表示函数有界 ⇒ 2-bounded 或其它已证类」 | **不能确定**（这实质上等价于猜想的困难部分，属高风险） |
+| ~~D‑A 一般化~~ | NS 2004 一般 `(d,h)` | 技术可行但边际收益低，本轮不做 |
+
+## 四、诚实边界
+
+- **未证明、未证伪** Erdős–Turán 猜想；`erdos_turan_additive_basis` 仍是全库唯一 `sorry`。
+- NS 2004 Theorem 3 是**文献已知结果**（原文明证），本仓库工作是**独立形式化**，**不声称新数学**。
+- 计数口径：原文 `r_A` 为有序对计数，本仓库 `repCount` 为无序对计数；原文的「different expressions」
+  即无序对，故本仓库形式化的是原文结论的无序版本（更细粒度），与原文相容。
+- 划分版定理的**互不相交性未被使用**（只需覆盖），这比原文假设更弱，属精确性改进而非差异。

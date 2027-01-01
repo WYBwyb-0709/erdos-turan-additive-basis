@@ -895,7 +895,7 @@ BCC k=7 需 65 CPU 月）；(3) 本轮推导的矩/能量障碍：Cauchy–Schwa
 新增 11 个 Lean 模块（10 个主体 + 1 个 Check），把
 
 > Nešetřil–Serra, *The Erdős–Turán property for a class of bases*,
-> Acta Arith. **115.3** (2004), 289–299，Theorem 2
+> Acta Arith. **115(3)** (2004), 245–254，Theorem 2
 
 在 `d = 2, h = 2` 情形的**定量形式**完整形式化：
 
@@ -962,4 +962,111 @@ theorem twoBounded_basis_not_bounded {A : Set ℕ} {f : ℕ → ℕ}
 
 - **Erdős–Turán 猜想本身仍未证明、未证伪**，主定理 `erdos_turan_additive_basis` 仍是全库唯一的 `sorry`，整体分类仍为 `PARTIAL`。
 - 本轮证明的是 **NS 2004 的一个充分条件**（2-bounded ⇒ ET 性质），不是猜想本身；猜想要求的是「任意渐近基」，本轮尚未把结构条件弱化到「表示函数有界」。
-- NS 2004 原文已下载核对（`/tmp/ns2004.pdf`，Acta Arith. 115.3, 2004, 289–299）；Theorem 2 与本仓库形式化陈述逐项对应，系数 `2^{N/h-1}` 在 `h = 2` 时即 `2^{N/2-1}`。
+- NS 2004 原文已下载核对（`/tmp/ns2004.pdf`，Acta Arith. **115(3)** (2004), **245–254**，Zbl 1062.11008）；Theorem 2 与本仓库形式化陈述逐项对应，系数 `2^{N/h-1}` 在 `h = 2` 时即 `2^{N/2-1}`。
+
+
+---
+
+## 第三十四轮（2027-01-01）：NS 2004 Theorem 3（划分版，`d = 2, h = 2`）完整形式化（零 sorry）
+
+### 一、成果
+
+新增 3 个 Lean 模块（2 个主体 + 1 个 Check），把
+
+> Nešetřil–Serra, *The Erdős–Turán property for a class of bases*,
+> Acta Arith. **115(3)** (2004), 245–254，**Theorem 3**
+
+在 `d = 2, h = 2` 情形的**完整形式**搬进 Lean 核：
+
+```lean
+theorem twoBounded_partition_some_part_ET {A : Set ℕ} {f : ℕ → ℕ} {r : ℕ} (hr : 0 < r)
+    (parts : Fin r → Set ℕ) (hcover : ∀ a ∈ A, ∃ i : Fin r, a ∈ parts i)
+    (h2f : IsBoundedBy A f) :
+    ∃ (i : Fin r), ¬ IsBounded (parts i)
+```
+
+即 **NS 2004 Theorem 3**：若 `A` 是 2-bounded 基且 `A = A₁ ∪ … ∪ A_r` 是有限划分，
+则**某个部分** `A_i` 的表示函数无界（具二阶 Erdős–Turán 性质）。
+
+本轮的技术关键是把第三十三轮的证明主体**泛化为带标签版本**：
+
+```lean
+theorem twoBounded_tagged_repCount_lower {A : Set ℕ} {f : ℕ → ℕ} {Tag : Type}
+    [Fintype Tag] [DecidableEq Tag] (h2f : IsBoundedBy A f) (N : ℕ) (hN : 2 ≤ N)
+    (P : Tag → Set ℕ) (tag : ℕ → Tag) (htag : ∀ a ∈ A, a ∈ P (tag a)) :
+    ∃ (t : Tag) (m s : ℕ), N ≤ 2 * s ∧ 2 ^ (s - 1) ≤ repCount (P t) m
+```
+
+标签坐标正是 NS 原文 Proof of Theorem 3 的 `α(n)`：着色变为 `c₀(S(n)) = (c(S(n)); α(n))`，
+齐次性保证**所有**被读回的元素落在同一块 `P (tag ·)` 中，于是 `m` 的 `2^(s-1)` 个表示
+其两个加数**同在 `A_α`**。
+
+### 二、模块清单（均零 sorry、公理仅标准三条）
+
+| 模块 | 内容 |
+|---|---|
+| `TwoBoundedTagged.lean` | `card_filter_lt_image` / `pair_min_determines`（自 `TwoBoundedMain` 迁入）、`taggedColTotal` / `taggedColTotal_eq`（带标签着色）、主定理 `twoBounded_tagged_repCount_lower` |
+| `TwoBoundedMain.lean`（改写为薄推论层） | `twoBounded_repCount_lower`（**API 与陈述不变**）、`twoBounded_repCount_ge_two_pow`（论文精确形式 `2^(N/2-1)`）、`IsBoundedBy_isAsymptoticBasis` |
+| `TwoBoundedPartition.lean` | `partIndex` / `partIndex_mem`（覆盖 → 块索引 = `α(n)`）、`twoBounded_partition_repCount_lower`、**`twoBounded_partition_some_part_ET`（NS 2004 Theorem 3）**、`twoBounded_partition_repCount_ge_two_pow` |
+| `CheckTwoBoundedPartition.lean` | `univ_isBoundedBy_succ`、`univ_cover_even_odd`、`univ_partition_some_part_ET`（偶/奇二分实例）、10 条 `#print axioms` |
+
+公理核查（`#print axioms`，全部仅 `propext` / `Classical.choice` / `Quot.sound`）：
+
+```
+'ErdosTuran.twoBounded_tagged_repCount_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_repCount_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_repCount_ge_two_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.IsBoundedBy_isAsymptoticBasis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_partition_repCount_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_partition_some_part_ET' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_partition_repCount_ge_two_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.partIndex_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.univ_partition_some_part_ET' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_basis_not_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 三、证明结构（忠实对应 NS 2004 Proof of Theorem 3）
+
+1. **标签化着色**：`taggedColTotal h2f tag N B R hB U = (twoBoundedColor …, tag (colorA …))`，
+   颜色类型从 `ColorType N B` 扩为 `ColorType N B × Tag`。
+2. **有限 Ramsey**：`finiteRamsey_fintype N (ColorType N B × Tag) nRow` 给出齐次集，
+   齐次性同时锁定窗口模式与标签（`hcolσ`）。
+3. **读回值落块**：`readVal_twoBoundedColor` 给出读回值 = `colorA`；齐次性给出
+   `tag (colorA …) = β.2`；覆盖假设给出 `colorA … ∈ P β.2` ⇒ `X σ ∈ P β.2`。
+4. **计数**：与第三十三轮完全同构（锚点/填充行布局 → `X σ + X σ̄ = m` → `2^(s-1)` 个不同无序对），
+   只是无序对落在 `P β.2` 中 ⇒ `2^(s-1) ≤ repCount (P β.2) m`。
+5. **抽屉原理（反证形式）**：若每块 `parts i` 都有界，取统一上界
+   `M = (univ : Finset (Fin r)).sup Mi`；取 `N = 2*(M+2)` 则 `N/2 - 1 = M+1`，
+   于是 `2^(M+1) ≤ repCount (parts i) m ≤ M`，与 `M < 2^(M+1)` 矛盾。
+
+### 四、本轮踩过的 Lean 陷阱（可复用的经验）
+
+1. **`if` 分支在目标里不会自动归约**：把 `if hU : U.card = N then … else …` 放进 `def` 后，
+   `rw [taggedColTotal_eq …]` 这类**显式引理**是唯一可靠的化简途径（`rw [partIndex]` 后 `simp only [dif_pos ha]`
+   会报「does not change the goal」，因为 `dif` 分支已随 `rw` 展开）。应把化简写成引理再 `rw`。
+2. **`congrArg Prod.fst` 拿不到内层坐标**：需要 `p.1.2`（模式）或 `p.2`（标签）时，
+   必须 `congrArg (fun p : ColorType N B × Tag => p.1.2) h`，再 `rw` 展开被函子应用的项。
+3. **`rw` 的方向要与目标匹配**：`hread : readVal … = colorA …` 要把 `Xv σ` 换成 `readVal …` 需 `rw [← hreadX σ]`；
+   把 `P β.2` 换成 `P (tag …)` 需 `rw [← htag']`（`htag'` 方向是 `tag … = β.2`）。
+4. **omega 无法比较 `2^x` 的大小关系**：`2^(M+1) ≤ M` 与 `M < 2^(M+1)` 之间的矛盾**不能**交给 omega
+   （两个幂是无关原子）；必须显式给出 `Nat.lt_two_pow_self` 与 `Nat.pow_le_pow_right` 再用 `le_trans` 组合。
+5. **`Nat.lt_two_pow_self` 的 `n` 是隐式参数**：写 `Nat.lt_two_pow_self (M : ℕ)` 会报「Function expected」；
+   应写 `have h1 : M < 2 ^ M := Nat.lt_two_pow_self`（由期望类型推断 `n`）。
+6. **`Nat.mul_div_cancel` 需要正确的乘法顺序**：`N / 2 = M + 2`（`N = 2*(M+2)`）用
+   `rw [hNdef, ← Nat.mul_comm (M + 2) 2, Nat.mul_div_cancel (M + 2) (by omega)]`；直接 `omega` 对
+   `2 * (M+2) / 2` 的归一化不可靠。
+7. **`min_le_max` 的参数是隐式的**：`min_le_max x y` 报「Function expected」；应写 `min_le_max`
+   （由期望类型推断 `a b`）。
+8. **`classical` 是必需的**：涉及 `Set` 成员判定（`a ∈ A`）与 `DecidablePred`（`repCount` 的过滤器）时，
+   `classical` 必须放在**定理体首行**（而不是 `def` 内部），否则 `Finset.card_pos.mpr` 找不到判定实例。
+
+### 五、诚实标注
+
+- **Erdős–Turán 猜想本身仍未证明、未证伪**，主定理 `erdos_turan_additive_basis` 仍是全库唯一的 `sorry`，
+  整体分类仍为 `PARTIAL`。
+- 本轮证明的是 **NS 2004 Theorem 3 的一个充分条件**（2-bounded 基的有限划分 ⇒ 某块具 ET 性质），
+  不是猜想本身；且**比原文更弱**——只需覆盖、不需各块互斥。
+- NS 2004 原文 Proof of Theorem 3 已逐句核对（`/tmp/ns2004.txt`，Acta Arith. **115(3)** (2004), **245–254**）；
+  原文用「无穷多个 `N` 取同一 `α(N)`」的抽屉原理，本仓库用等价的反证形式（统一上界 vs `2^(N/2-1) → ∞`）。
+- 计数口径：原文 `r_A` 为有序对计数，本仓库 `repCount` 为无序对计数；原文「different expressions」
+  即无序对，故本仓库形式化的是原文结论的无序版本（更细粒度），与原文相容。

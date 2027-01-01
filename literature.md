@@ -727,7 +727,7 @@ R_W(16)=9（奇，k=8∈W）、R_W(17)=0（偶）、R_W(14)=8（偶，k=7∉W �
 
 本轮下载并逐段核对 NS 2004 原文（IMPAN 官方 PDF：`https://www.impan.pl/shop/en/publication/transaction/download/product/83685?download.pdf`），把它形式化进仓库：
 
-- **J. Nešetřil, O. Serra, *The Erdős–Turán property for a class of bases*, Acta Arith. 115(3) (2004), 245–254.**（zbMATH: **Zbl 1062.11008**；本仓库所用 offprint 排版页 245–253，MSCS 2000: 11B13, 11B75；收稿 2003-10-31，修回 2004-02-16）
+- **J. Nešetřil, O. Serra, *The Erdős–Turán property for a class of bases*, Acta Arith. 115(3) (2004), 245–254.**（zbMATH: **Zbl 1062.11008**；本仓库所用 offprint 排版页 245–254，MSCS 2000: 11B13, 11B75；收稿 2003-10-31，修回 2004-02-16）
   - **定义**（原文 §1）：`S(n) ⊂ ℕ₀` 为 `n` 的二进制支撑（`n = Σ_{i∈S(n)} 2^i`）；`A ⊂ ℕ` 称为 **bounded**，若存在函数 `f` 使每个 `n ∈ A+A` 存在 `x, y ∈ A` 满足 `n = x+y` 且 `|S(x) ∪ S(y)| ≤ f(|S(n)|)`。原文举例：若 `A` 每个元素的二进制展开无两个相邻的 1，则 `A` 是 bounded（`f(n) = n`）。
   - **Theorem 1**（即 `(2,2)` 情形）：`A` 是 bounded 的二阶渐近基 ⇒ `lim sup r_A(n) = ∞`。
   - **Theorem 2**（一般 `(d,h)`）：设 `A` 是 `h` 阶（`h ≥ 2`）渐近基且 `d ≥ 2`；若 `A` 是 `(d,h)`-bounded，则 `A` 具有 `h`-Erdős–Turán 性质。
@@ -747,3 +747,48 @@ R_W(16)=9（奇，k=8∈W）、R_W(17)=0（偶）、R_W(14)=8（偶，k=7∉W �
   - **定位**：这是 NS 2008 综述 §4 Theorem 4.1 / Corollary 4.2（2-bounded ⇒ 含任意大 Hilbert 立方 ⇒ ET 性质）
     的**定量前驱版本**；两篇证明路线不同（2004 用二进制支撑模式着色 + 有限 Ramsey，2008 用 Hilbert 立方 + 超图 Ramsey）。
     本轮形式化的是 2004 版，**不改变** Erdős–Turán 猜想本身的 `OPEN` 状态。
+
+
+---
+
+## 第三十四轮文献补充（2027-01-01）：NS 2004 Proof of Theorem 3 的逐句核对与形式化
+
+本轮把 NS 2004 的 **Theorem 3（划分版）** 完整形式化进仓库，并逐句核对其 Proof of Theorem 3 与本仓库证明的对应关系。
+
+### 一、原文 Proof of Theorem 3（Acta Arith. 115(3) (2004), 249–250，逐句核对）
+
+> **Proof of Theorem 3.** The proof is similar to the above proof of Theorem 2. Given `n` and `τ(n) = (a₁, …, a_h)`
+> consider the following coloring of `S(n)`:
+> > `c₀(S(n)) = (c(S(n)); α(n))`,
+> > where `c(S(n))` is the coloring given in (2) and `α(n) = i` if `a₁ ∈ A_i`.
+> By the same argument as in the proof of Theorem 2, for each `N > 0` there is an infinite set `Y₀ ⊂ N`
+> such that all its `N`-subsets have the same color `β₀ = (β₁, …, β_N ; α)`, where `α = α(N)` identifies
+> the set of the partition which the corresponding `a₁` belongs to. Hence, there is a positive integer `m ∈ N`
+> which admits at least `2^{N/h−1}` different expressions as a sum of two elements in `A_{α(N)}`.
+> Since `A` is partitioned into a finite number of parts, there are infinitely many values of `N`
+> with the same value `α(N)`.
+
+### 二、逐句 → Lean 对应表
+
+| 原文元素 | 本仓库对应物 |
+|---|---|
+| 着色 `c(S(n))`（窗口位模式） | `twoBoundedColor`（`TwoBoundedColor.lean`）：`(Bool × (Fin N → Finset (Fin (B+1))))` |
+| 追加坐标 `α(n) = i if a₁ ∈ A_i` | `taggedColTotal`（`TwoBoundedTagged.lean`）：`ColorType N B × Tag`，`tag = partIndex` |
+| `α = α(N)` 齐次性 | `hcolσ`：Ramsey 齐次集使**所有**被读回元素的标签相同 |
+| 「`m` admits `2^{N/h−1}` different expressions as a sum of two elements in `A_{α(N)}`」 | `twoBounded_partition_repCount_lower`：`2^(s-1) ≤ repCount (parts i) m`，`s ≥ N/2` |
+| 「`A` is partitioned into a finite number of parts ⇒ infinitely many `N` with the same `α(N)`」 | `twoBounded_partition_some_part_ET`：反证——若每块有界则取统一上界 `M`，与 `2^(N/2-1) → ∞` 矛盾 |
+
+### 三、若干需要诚实标注的细节
+
+1. **计数口径**：与第三十三轮一致——原文 `r_A(n)` 为有序计数，本仓库 `repCount` 为无序计数；
+   原文「different expressions」即无序对，故本仓库形式化的是原文结论的**无序版本**（更细粒度），二者相容。
+2. **原文用 `α(n) = i if a₁ ∈ A_i`（首元素）**：本仓库的对应物是 `partIndex`，它作用于**被读回的元素**
+   （即 2-bounded 分解中被选中的那个加数 `colorA`）。因为齐次性使「被选中的加数」在所有 `N`-子集上一致，
+   这与原文「`α(n)` 在齐次集上取同一值」的结构完全平行。
+3. **本仓库比原文更弱的假设**：只需**覆盖**（`∀ a ∈ A, ∃ i, a ∈ parts i`），**不需要**各块互不相交。
+   原文写的是 partition（含互斥）；弱化不影响结论，属于精确性改进。
+4. **本仓库用反证法代替「无穷多个 `N` 取同一 `α(N)`」**：原文用抽屉原理（无限鸽笼），
+   Lean 侧等价地表述为「若每块都有界 ⇒ 存在统一上界 ⇒ 与 `2^(N/2-1)` 无界矛盾」，
+   在有限划分的语境下两者等价，且反证形式更便于机器核验。
+5. **定位不变**：Theorem 3 仍是 NS 2004 的**文献已知结果**（原文明证），本仓库工作是**独立形式化**，
+   **不声称新数学**，**不改变** Erdős–Turán 猜想本身的 `OPEN` 状态。

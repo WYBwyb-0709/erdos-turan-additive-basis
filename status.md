@@ -3,6 +3,12 @@
 核查对象：设 $A\subseteq\mathbb N_0$，$r_A(n)=\#\{(a,a'):a,a'\in A,\ a\le a',\ a+a'=n\}$。若存在 $N_0$ 使 $n\ge N_0$ 时 $r_A(n)\ge 1$，则 $A$ 为二阶渐近加法基。猜想：$\limsup_n r_A(n)=\infty$。
 
 核查日期：2026-12-05（外部复核：2026-12-30，第三十一轮再核，状态未变；
+2027-01-01 第三十四轮仅推进本仓库形式化增量：新增 2 个模块（`TwoBoundedTagged` /
+`TwoBoundedPartition`）+ `CheckTwoBoundedPartition.lean`，把
+**Nešetřil–Serra 2004 Theorem 3（划分版，`d = 2, h = 2`）的完整形式**形式化
+（`twoBounded_partition_some_part_ET`：`∃ i, ¬ IsBounded (parts i)`——有限划分的某一块必具二阶 ET 性质），
+并给出论文精确形式 `2^(N/2-1)` 与 `IsBoundedBy A f → IsAsymptoticBasis A`，
+零 sorry、公理仅标准三条；这是**文献已知结果的独立形式化**，**不改变**本猜想 `OPEN` 的判定；
 2027-01-01 第三十三轮仅推进本仓库形式化增量：新增 10 个模块 + `CheckTwoBoundedMain.lean`，
 把 **Nešetřil–Serra 2004 Theorem 2（`d = 2, h = 2`）的定量形式**完整形式化
 （`twoBounded_repCount_lower`：`∃ m s, N ≤ 2 s ∧ 2^(s-1) ≤ repCount A m`；推论

@@ -34,7 +34,8 @@ MAIN_ORDER=(
   MomentObstruction HilbertCube FiniteRamsey
   BinaryCarry FiniteRamseyGeneral
   TwoBoundedSetup TwoBoundedColor TwoBoundedRamsey TwoBoundedFill
-  TwoBoundedRead TwoBoundedExtract TwoBoundedSupport TwoBoundedMain
+  TwoBoundedRead TwoBoundedExtract TwoBoundedSupport
+  TwoBoundedTagged TwoBoundedMain TwoBoundedPartition
 )
 build_one() {
   local b="$1"

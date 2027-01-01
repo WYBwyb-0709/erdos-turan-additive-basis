@@ -16,13 +16,13 @@
 | 路径 | 内容 |
 |---|---|
 | [`FINAL.md`](FINAL.md) | 最终报告与结论归类 |
-| [`DIRECTION.md`](DIRECTION.md) | 第三十一轮方向可行性判定（为何停止逐 M 数值前沿、转向结构性定理）+ 第三十二轮 M3 进展 + 第三十三轮 NS 2004 定理 2（2-bounded ⇒ ET 性质）完整形式化 |
+| [`DIRECTION.md`](DIRECTION.md) | 第三十一轮方向可行性判定（为何停止逐 M 数值前沿、转向结构性定理）+ 第三十二轮 M3 进展 + 第三十三轮 NS 2004 定理 2（2-bounded ⇒ ET 性质）完整形式化 + 第三十四轮 NS 2004 定理 3（划分版）完整形式化 |
 | [`env.md`](env.md) | 阶段 0 环境与权限探测、资源决策 |
 | [`status.md`](status.md) | 状态核查（OPEN + 依据） |
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（46 个形式化模块，含新增 BCCPrefix / Witness280 / Witness300 / Witness320 / Moser / MomentObstruction / HilbertCube / FiniteRamsey / BinaryCarry / FiniteRamseyGeneral / TwoBoundedSetup / TwoBoundedColor / TwoBoundedRamsey / TwoBoundedFill / TwoBoundedRead / TwoBoundedExtract / TwoBoundedSupport / TwoBoundedMain + 32 个验证文件，共 78 个源文件）。**358 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；全库已消除 `import Mathlib`（均改为精确最小导入）。文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`），第三十二轮结构性定理 `HilbertCube.lean`（非退化 Hilbert 立方 ⇒ ET 性质）与 `FiniteRamsey.lean`（有限 k-子集超图 Ramsey 的 k=1、k=2 完整真证），以及第三十三轮 **Nešetřil–Serra 2004 Theorem 2（d=2, h=2）的完整定量形式化**（`TwoBoundedMain.lean`：`twoBounded_repCount_lower`：2-bounded 渐近基 ⇒ `r_A(m) ≥ 2^{N/2-1}` 无界）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一/三十二/三十三轮 |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（48 个形式化模块，含新增 BCCPrefix / Witness280 / Witness300 / Witness320 / Moser / MomentObstruction / HilbertCube / FiniteRamsey / BinaryCarry / FiniteRamseyGeneral / TwoBoundedSetup / TwoBoundedColor / TwoBoundedRamsey / TwoBoundedFill / TwoBoundedRead / TwoBoundedExtract / TwoBoundedSupport / TwoBoundedTagged / TwoBoundedMain / TwoBoundedPartition + 33 个验证文件，共 81 个源文件）。**370 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；全库已消除 `import Mathlib`（均改为精确最小导入）。文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`），第三十二轮结构性定理 `HilbertCube.lean`（非退化 Hilbert 立方 ⇒ ET 性质）与 `FiniteRamsey.lean`（有限 k-子集超图 Ramsey 的 k=1、k=2 完整真证），以及第三十三轮 **Nešetřil–Serra 2004 Theorem 2（d=2, h=2）的完整定量形式化**（`TwoBoundedMain.lean`：`twoBounded_repCount_lower`：2-bounded 渐近基 ⇒ `r_A(m) ≥ 2^{N/2-1}` 无界），第三十四轮 **NS 2004 Theorem 3（划分版，`d=2,h=2`）的完整形式化**（`TwoBoundedPartition.lean`：`twoBounded_partition_some_part_ET`：有限划分的某一块必具二阶 ET 性质）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一/三十二/三十三/三十四轮 |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -211,7 +211,36 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
 - `#print axioms` 核查：`twoBounded_repCount_lower`、`twoBounded_basis_not_bounded` 仅依赖 `propext` / `Classical.choice` / `Quot.sound`，**零 `sorry`、零自定义 axiom**。
 - **诚实标注**：这是 NS 2004 的一个**充分条件**（2-bounded ⇒ ET 性质），**不是 Erdős–Turán 猜想本身**；主猜想仍 `OPEN`、分类仍 `PARTIAL`。
 
-Lean 合计 **358 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
+**第三十四轮新增 2 个模块（`TwoBoundedTagged` / `TwoBoundedPartition`）+ `CheckTwoBoundedPartition`，零 sorry——Nešetřil–Serra 2004 Theorem 3（划分版，d = 2, h = 2）完整形式化：**
+
+- **技术前提（`TwoBoundedTagged.lean`）**：把第三十三轮的证明主体泛化为**带标签版本**，Ramsey 着色追加一个标签坐标（正是 NS 原文的 `α(n)`）：
+
+  ```lean
+  theorem twoBounded_tagged_repCount_lower {A : Set ℕ} {f : ℕ → ℕ} {Tag : Type}
+      [Fintype Tag] [DecidableEq Tag] (h2f : IsBoundedBy A f) (N : ℕ) (hN : 2 ≤ N)
+      (P : Tag → Set ℕ) (tag : ℕ → Tag) (htag : ∀ a ∈ A, a ∈ P (tag a)) :
+      ∃ (t : Tag) (m s : ℕ), N ≤ 2 * s ∧ 2 ^ (s - 1) ≤ repCount (P t) m
+  ```
+
+  取 `Tag = Unit`、`P := fun _ => A` 即还原第三十三轮的 `twoBounded_repCount_lower`（API 不变）。
+- **划分版主定理（`TwoBoundedPartition.lean`）**：
+
+  ```lean
+  theorem twoBounded_partition_some_part_ET {A : Set ℕ} {f : ℕ → ℕ} {r : ℕ} (hr : 0 < r)
+      (parts : Fin r → Set ℕ) (hcover : ∀ a ∈ A, ∃ i : Fin r, a ∈ parts i)
+      (h2f : IsBoundedBy A f) :
+      ∃ (i : Fin r), ¬ IsBounded (parts i)
+  ```
+
+  即 **NS 2004 Theorem 3**：若 `A` 是 2-bounded 基且 `A = A₁ ∪ … ∪ A_r` 是有限划分，则**某一部分** `A_i` 的表示函数无界（具二阶 ET 性质）。
+  机制忠实对应 NS 原文 Proof of Theorem 3：着色 `c₀(S(n)) = (c(S(n)); α(n))`，`α(n) = i` 当 `a₁ ∈ A_i`；齐次性保证所有被读回的元素落在同一块，于是 `m` 有 `2^{s-1}` 种「两个加数同在 `A_α`」的表示；再由「`A` 分成有限块 ⇒ 存在无穷多个 `N` 取同一 `α(N)`」得出某块无界（Lean 侧实现为反证法：若每块都有界则取统一上界 `M`，与 `2^{N/2-1} → ∞` 矛盾）。
+- **论文精确形式**：`twoBounded_repCount_ge_two_pow`（`∃ m, 2^(N/2 - 1) ≤ repCount A m`，对应原文 `2^{N/h-1}`，`h = 2`）与 `twoBounded_partition_repCount_ge_two_pow`（划分版同款）。
+- **冗余假设清理**：`IsBoundedBy_isAsymptoticBasis`：2-bounded 分解蕴含二阶渐近基（此前 `twoBounded_basis_not_bounded` 的渐近基假设是冗余的）。
+- **具体实例（`CheckTwoBoundedPartition.lean`）**：`univ_partition_some_part_ET`——把 2-bounded 基 `Set.univ` 分成偶数集与奇数集，则至少有一块的表示函数无界。
+- `#print axioms` 核查：上述 10 条声明全部仅依赖 `propext` / `Classical.choice` / `Quot.sound`，**零 `sorry`、零自定义 axiom**。
+- **诚实标注**：这仍是 NS 2004 的**充分条件**（2-bounded + 有限划分 ⇒ 某块 ET），**不是 Erdős–Turán 猜想本身**；主猜想仍 `OPEN`、分类仍 `PARTIAL`。
+
+Lean 合计 **370 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
@@ -224,7 +253,7 @@ lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.
   ErdosTuran.BinaryCarry ErdosTuran.FiniteRamseyGeneral ErdosTuran.TwoBoundedSetup \
   ErdosTuran.TwoBoundedColor ErdosTuran.TwoBoundedRamsey ErdosTuran.TwoBoundedFill \
   ErdosTuran.TwoBoundedRead ErdosTuran.TwoBoundedExtract ErdosTuran.TwoBoundedSupport \
-  ErdosTuran.TwoBoundedMain
+  ErdosTuran.TwoBoundedTagged ErdosTuran.TwoBoundedMain ErdosTuran.TwoBoundedPartition
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证

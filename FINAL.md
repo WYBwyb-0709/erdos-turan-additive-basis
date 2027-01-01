@@ -1,6 +1,6 @@
 # 最终报告：Erdős–Turán 加法基猜想
 
-日期：2027-01-01（第三十三轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
+日期：2027-01-01（第三十四轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
 
 ## 结论归类
 
@@ -321,8 +321,9 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 358 条辅助引理/定理（第三十二轮时点为 286 条；
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 370 条辅助引理/定理（第三十二轮时点为 286 条；
   第三十三轮新增 72 条：10 个 `TwoBounded*`/`BinaryCarry`/`FiniteRamseyGeneral` 模块 + `CheckTwoBoundedMain`；
+  第三十四轮新增 12 条：`TwoBoundedTagged` / `TwoBoundedPartition` / `CheckTwoBoundedPartition`；
   13 条 `AdditiveBasis.lean`、
   6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`、
   22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、8 条 `NativeRho70.lean`、5 条 `Theorem69.lean`、
@@ -690,6 +691,27 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
      精确刻画非对称线性形式允许唯一表示基而对称 `x+y` 不允许的分界线；
      `CheckMoser.lean` 独立核验。另形式化 `MomentObstruction.lean`（矩方法常数障碍，2 条真证）。全库现为 **266 条 `theorem`/`lemma` 真证 + 1 个 sorry（仅主定理）**。
 
+- **第三十四轮（NS 2004 Theorem 3 划分版的完整形式化，零 sorry）**：
+  1. **`TwoBoundedTagged.lean`**：把第三十三轮的证明主体**泛化为带标签版本**
+     `twoBounded_tagged_repCount_lower`——Ramsey 着色追加一个标签坐标（正是 NS 原文的 `α(n)`），
+     标签类型 `Tag` 有限、每个 `a ∈ A` 落在 `P (tag a)` 中即得
+     `∃ t, ∃ m s, N ≤ 2 s ∧ 2^(s-1) ≤ repCount (P t) m`；
+     取 `Tag = Unit`、`P := fun _ => A` 还原 `twoBounded_repCount_lower`（**原 API 不变**）；
+  2. **`TwoBoundedPartition.lean`**：`partIndex` / `partIndex_mem`（覆盖 → 块索引 = `α(n)`）、
+     `twoBounded_partition_repCount_lower`、
+     **`twoBounded_partition_some_part_ET`（Nešetřil–Serra 2004 Theorem 3，`d = 2, h = 2`）**：
+     若 `A` 是 2-bounded 基且 `A = A₁ ∪ … ∪ A_r` 有限划分，则**某一块** `A_i` 的表示函数无界（具二阶 ET 性质）、
+     `twoBounded_partition_repCount_ge_two_pow`（论文精确形式 `2^(N/2-1)`）；
+  3. **论文精确形式与冗余假设清理**：`twoBounded_repCount_ge_two_pow`（`∃ m, 2^(N/2-1) ≤ repCount A m`，
+     对应原文 `2^{N/h-1}`，`h = 2`）、`IsBoundedBy_isAsymptoticBasis`（2-bounded 分解蕴含二阶渐近基，
+     使 `twoBounded_basis_not_bounded` 的渐近基假设不再冗余）；
+  4. **具体实例**（`CheckTwoBoundedPartition.lean`）：`univ_partition_some_part_ET`——把 2-bounded 基
+     `Set.univ` 分成偶数集与奇数集，则至少有一块的表示函数无界；
+  5. `#print axioms` 核查：上述 10 条声明全部仅依赖 `propext` / `Classical.choice` / `Quot.sound`，
+     **零 `sorry`、零自定义 axiom**；全库 **81 源文件 / 370 条真证 / 唯一 `sorry` 仍是主猜想**；
+  6. **诚实标注**：这仍是 NS 2004 的**充分条件**（2-bounded + 有限划分 ⇒ 某块 ET），
+     **不是 Erdős–Turán 猜想本身**；主猜想仍 `OPEN`、分类仍 `PARTIAL`。
+
 - **第三十三轮（NS 2004 Theorem 2 的完整形式化，零 sorry）**：
   1. 新增 10 个 Lean 模块（`BinaryCarry` / `FiniteRamseyGeneral` / `TwoBoundedSetup` / `TwoBoundedColor` /
      `TwoBoundedRamsey` / `TwoBoundedFill` / `TwoBoundedRead` / `TwoBoundedExtract` / `TwoBoundedSupport` /
@@ -744,11 +766,14 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
      ~~有限超图 Ramsey k=1、k=2~~ **已完成**（第三十二轮 `FiniteRamsey.lean`）；
      ~~2-bounded 分解与 Ramsey 着色的对接（Theorem 2 完整链条）~~ **已完成**（第三十三轮：
      `TwoBoundedMain.lean` 给出 `twoBounded_repCount_lower` 与推论 `twoBounded_basis_not_bounded`）；
-     下一步依次为一般 `k ≥ 3` 的 Erdős–Rado 归纳、NS 2004 一般 `(d,h)` 参数化的对接
-     （Theorem 4.1 + Corollary 4.2）、以及 Erdős–Fuchs 定理的离散形式化；
+     ~~NS 2004 Theorem 3（划分版）~~ **已完成**（第三十四轮：`TwoBoundedPartition.lean` 给出
+     `twoBounded_partition_some_part_ET` 与论文精确形式）；
+     下一步优先为 **D‑B**（NS 2008 §4 Theorem 4.1 / Corollary 4.2 与本仓库 `HilbertCube.lean` 的对接）
+     与 **D‑D**（NS 2008 §4 精确假设逐句核对）；一般 `k ≥ 3` 的 Erdős–Rado 归纳、
+     NS 2004 一般 `(d,h)` 参数化、Erdős–Fuchs 定理的离散形式化列为后续（技术可行但边际收益递减）；
   5. 主定理 `erdos_turan_additive_basis` 仍为唯一 `sorry`，猜想为 `OPEN`，分类为 `PARTIAL`，
      不声称证明或证伪。
 
 ## 交付物清单
 `env.md` · `status.md` · `literature.md` · `proof_attempts.md` · `DIRECTION.md` · `FINAL.md` ·
-`lean/`（46 个形式化模块 + 32 个 `Check*.lean` 验证，共 78 个源文件，含第三十轮 `BCCPrefix`/`Witness280`/`Witness300`/`Witness320`、第三十一轮 `Moser`/`MomentObstruction`、第三十二轮 `HilbertCube`/`FiniteRamsey` 与第三十三轮 `BinaryCarry`/`FiniteRamseyGeneral`/`TwoBounded*`（10 个 NS 2004 定理 2 形式化模块）；`fastbuild.sh` 与 `verify_all.sh` 加速/核查脚本；`BUILD_LOG.md` 编译日志）· `experiments/`（Rust/C++/Python 代码+参数+日志+结果+复现命令，含 `bcc_enum.cpp`/`goodfinset_dfs.cpp`/`bisect_n3.py`/`minimize_imports.py`/`minimize_remaining.py`/`compile_bench.json`/`verify_repo.sh`）· `adversary.md`（对抗复核）
+`lean/`（48 个形式化模块 + 33 个 `Check*.lean` 验证，共 81 个源文件，含第三十轮 `BCCPrefix`/`Witness280`/`Witness300`/`Witness320`、第三十一轮 `Moser`/`MomentObstruction`、第三十二轮 `HilbertCube`/`FiniteRamsey`、第三十三轮 `BinaryCarry`/`FiniteRamseyGeneral`/`TwoBounded*`（10 个 NS 2004 定理 2 形式化模块）与第三十四轮 `TwoBoundedTagged`/`TwoBoundedPartition`（NS 2004 定理 3 划分版形式化模块）；`fastbuild.sh` 与 `verify_all.sh` 加速/核查脚本；`BUILD_LOG.md` 编译日志）· `experiments/`（Rust/C++/Python 代码+参数+日志+结果+复现命令，含 `bcc_enum.cpp`/`goodfinset_dfs.cpp`/`bisect_n3.py`/`minimize_imports.py`/`minimize_remaining.py`/`compile_bench.json`/`verify_repo.sh`）· `adversary.md`（对抗复核）
