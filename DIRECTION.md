@@ -332,3 +332,61 @@ Theorem 2/3 是 `(d,h)` 参数化版本（Theorem 3 为划分版）。本仓库�
 - NS 2004 原文的 2-bounded 定义是对 `n ∈ A + A` 成立；NS 2008 Definition (4.3)
   与本仓库 `IsBoundedBy` 都是对**每个 n** 成立。本仓库采用后者（更强假设 ⇒ 更弱结论），
   结论仍然正确。
+
+# 第三十六轮（2027-01-01）：NS 2008 Corollary 4.3 的完整形式化——D‑F 收官
+
+## 结论先行
+
+**第三十五轮推荐的 D‑F 已完成（零 sorry、零自定义 axiom）。**
+NS 2008 综述 §4 的全部三个可形式化陈述（Theorem 4.1、Corollary 4.2、**Corollary 4.3**）
+在本仓库均为机器核验真证。主猜想本身仍为 `OPEN`，整体分类仍为 `PARTIAL`；
+本轮**没有**证明或证伪 Erdős–Turán 猜想。
+
+## 一、本轮交付
+
+| 模块 | 内容 |
+|---|---|
+| `SparseBlock.lean`（新，494 行） | `SparseBlock l x`（位 `l·m (m≥1)` 全零的谓词形式）与 `SparseBlockSet l`（集合形式）及其等价；块分解 `blockIdx`/`blockI`（两两不交、覆盖 `ℕ≥1`）；进位链最大元论证 `carry_one_gives_bit`/`support_block_gives_bit`；**精确界 `support_block_le`：`|S(x)∪S(y)| ≤ l·|S(x+y)|`**；**`sparseBlock_isBoundedBy`：`X_l` 的每个加法基是 2-bounded（`f(k)=l·k`）** |
+| `SparseBlockET.lean`（新，63 行） | `isBasis_exists_repr`（`IsBasis → ∀ n, ∃ x∈A, ∃ y∈A, n=x+y`，`Finset.card_pos.mp`）；**`sparseBlock_ET`/`sparseBlock_ET_of_isBasis`：`X_l` 的每个加法基满足 ET 猜想结论**（末端复用第三十五轮 `twoBounded_hilbertCube_unbounded`） |
+| `SparseBlockDensity.lean`（新，230 行） | `forbiddenBits`/`freeBits`（分割 `[0,k)`）；**`card_forbiddenBits`：禁止位恰 `⌊(k−1)/l⌋` 个**（`m ↦ l·m` 单射 + `Finset.card_image_of_injOn`）；`binSupport_sum_self`/`two_pow_le_of_mem_binSupport`/`binSupport_subset_range`；**`sparseBlock_density`：`|X_l ∩ [0,2^k)| = 2^{k−⌊(k−1)/l⌋}`**（自由位幂集经 `S ↦ ∑_{i∈S} 2^i` 双向单射） |
+| `CheckSparseBlock.lean`（新，103 行） | 具体实例（`0,1 ∈ X_2`、`4 ∉ X_2`、`|X_2∩[0,8)|=4`、`|X_2∩[0,16)|=8`）+ 12 条 `#print axioms` 全部仅 `[propext, Classical.choice, Quot.sound]` |
+
+## 二、技术要点
+
+1. **块传递（机制部分的核心）**：`S(x) ∪ S(y)` 的每个非空块 `I_m = [l·m+1, l·(m+1)]`
+   在 `S(x+y)` 中必有元素——块内进位链的最大元若不进位则 `x+y` 该位为 1，矛盾；
+   这给出「每块至多 `l−1` 个自由位」与「块间一一对应」两个计数要素。
+2. **精确界无 `+l` 余项**：`1 + (l−1)·c ≤ l·c`（`Nat.add_mul` + `Nat.one_mul`），
+   空块不消耗配额，故界恰为 `l·|S(x+y)|` 而非 `l·|S(x+y)| + l`。
+3. **密度的双向单射**：下界经自由位幂集 `S ↦ ∑_{i∈S} 2^i`（`binSupport_sum_two_pow` 单射），
+   上界经 `x ↦ S(x)`（`binSupport_sum_self` 单射），两者像集恰好互为子集。
+4. **整数密度形式**：`X(n) > n^{1−ε}` 的整数版本取 `n = 2^k`：
+   `|X_l ∩ [0,2^k)| = 2^{k−⌊(k−1)/l⌋}`，`l > ⌈1/ε⌉` 时即 `2^{k(1−ε)+O(1)}`；
+   避免实数幂基础设施，保持全库零 `import Mathlib`。
+
+## 三、路线图更新
+
+| 路线 | 状态 |
+|---|---|
+| **R1（第三十三/三十四轮）** | 2-bounded ⇒ 锚点对 ⇒ `2^(s-1)` 个无序对 ⇒ `repCount` 无界（NS 2004 Thm 2/Thm 3） |
+| **R2（第三十五轮）** | 2-bounded ⇒ 锚点对 ⇒ Hilbert 立方 ⇒ `repCount` 无界（NS 2008 Thm 4.1 / Cor 4.2） |
+| **R3（本轮，D‑F 收官）** | **存在具体大密度集合 `X_l`（`|X_l∩[0,2^k)| = 2^{k−⌊(k−1)/l⌋}`），其上的每个基都 2-bounded，从而满足 ET 结论**（NS 2008 Cor 4.3） |
+
+## 四、下一步的三条候选（按「能否挣到底」排序）
+
+| 候选 | 内容 | 挣到底性评估 |
+|---|---|---|
+| **D‑E（推荐）** | **NS 2008 §4 的 `d`-进推广**：「The proof of Theorem 4.1 easily extends to `d`-adic expansions with `d ≥ 2`」——把 `binSupport` 换成 `d`-进支撑，得到「`d`-bounded 基 ⇒ ET 性质」 | **能到底**（结构与二进制版同构）；需把 `binSupport`/`valPattern` 参数化，工作量约为本轮 2 倍 |
+| **D‑G（推荐）** | **密度等式的实数版本**：`X(n) ≥ n^{1−1/l}` 对**所有** `n`（不仅 `n = 2^k`）——需要 `[n/2^{⌊log₂ n⌋}]` 型单调性论证或引入实数幂 | **能到底**（纯计数论证，可整数化）；数学价值中等 |
+| **D‑C** | 弱化到「表示函数有界 ⇒ 2-bounded 或其它已证类」 | **不能确定**（实质等价于猜想的困难部分，属高风险） |
+| ~~D‑A 一般化~~ | NS 2004 一般 `(d,h)` | 技术可行但边际收益低，仍不做 |
+| ~~D‑F~~ | ~~NS 2008 Corollary 4.3~~ | **本轮已完成** |
+
+## 五、诚实边界
+
+- **未证明、未证伪** Erdős–Turán 猜想；`erdos_turan_additive_basis` 仍是全库唯一 `sorry`
+  （`AdditiveBasis.lean:434`）。
+- NS 2008 Corollary 4.3 是**文献已知结果**（原文明证），本仓库工作是**独立形式化**，
+  **不声称新数学**。
+- 密度等式给出的是 `n = 2^k` 处的整数形式；对所有 `n` 的实数形式 `X(n) > n^{1−ε}`
+  需额外的单调性论证（见 D‑G），本轮**未完成**、如实标注。

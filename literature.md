@@ -873,7 +873,9 @@ def IsBoundedBy (A : Set ℕ) (f : ℕ → ℕ) : Prop :=
 |---|---|---|
 | **Theorem 4.1** | `twoBounded_hilbertCube : IsBoundedBy A f → N ≥ 2 → ∃ s h0 h, N ≤ 2*s ∧ HilbertCube A s h0 h ∧ CubeNondegenerate h0 h` | `TwoBoundedCube.lean` |
 | **Corollary 4.2** | `twoBounded_hilbertCube_unbounded : IsBoundedBy A f → ¬ IsBounded A` | `TwoBoundedCube.lean` |
-| Corollary 4.3 | *（未形式化；列为下一轮候选 D‑F）* | — |
+| **Corollary 4.3**（机制部分） | `sparseBlock_isBoundedBy : (∀ a ∈ A, SparseBlock l a) → (∀ n, ∃ x ∈ A, ∃ y ∈ A, n = x+y) → IsBoundedBy A (fun k => l*k)`；精确界 `support_block_le : |S(x)∪S(y)| ≤ l·|S(x+y)|` | `SparseBlock.lean` |
+| **Corollary 4.3**（结论部分） | `sparseBlock_ET`：`X_l` 的每个加法基满足 ET 猜想结论（`¬ IsBounded A`） | `SparseBlockET.lean` |
+| **Corollary 4.3**（密度部分，整数形式） | `sparseBlock_density : |X_l ∩ [0, 2^k)| = 2^{k − ⌊(k−1)/l⌋}` | `SparseBlockDensity.lean` |
 
 ### 五、需要诚实标注的细节
 
@@ -888,3 +890,44 @@ def IsBoundedBy (A : Set ℕ) (f : ℕ → ℕ) : Prop :=
    **不构成新的数学定理**，**不改变** Erdős–Turán 猜想本身的 `OPEN` 状态。
 4. **位置**：NS 2008 是**综述**，其 Theorem 4.1 的证明内容即 NS 2004 [22] 的论证
    （Corollary 4.2 明确标注「([22])」）。本仓库形式化的是该论证的 Hilbert 立方版本。
+
+## 第三十六轮文献补充（2027-01-01）：Nešetřil–Serra 2008 Corollary 4.3 的完整形式化
+
+### 一、原文（逐句核对，接第三十五轮 §4 核对）
+
+> **Corollary 4.3.** For every `ε > 0` there is a set `X ⊂ ℕ` with `X(n) > n^{1−ε}`
+> such that every additive basis `A ⊂ X` is 2–bounded. In particular `A` verifies
+> the ET–Conjecture.
+
+原文证明思路（§4）：取 `l > ⌈1/ε⌉`，令 `X = X_l = {x ∈ ℕ : x` 的二进制展开在
+位置 `l·1, l·2, l·3, …`（从 0 数起）全为 0`}`。
+
+1. **2-bounded 部分**：若 `x, y ∈ X_l`，把位按块 `I_m = [l·m+1, l·(m+1)]` 划分；
+   每块末端 `l·(m+1)` 在 `X_l` 中强制为零，故 `S(x) ∪ S(y)` 的每个块至多 `l−1` 个元素；
+   非空块在 `S(x+y)` 中必有元素（进位链论证），故
+   `|S(x) ∪ S(y)| ≤ 1 + (l−1)·|S(x+y)| ≤ l·|S(x+y)|`。
+2. **密度部分**：`X(n) ≥ 2^{x−x/l} > 2^{x(1−ε)} = n^{1−ε}`，其中 `x = log₂ n`。
+
+### 二、本仓库形式化对应（全部零 sorry、公理仅标准三条）
+
+| 原文成分 | 本仓库声明 | 文件 |
+|---|---|---|
+| `X_l` 的定义 | `SparseBlock l x`（谓词形式：`∀ m ≥ 1, l·m ∉ binSupport x`）/ `SparseBlockSet l`（集合形式） | `SparseBlock.lean` |
+| `|S(x) ∪ S(y)| ≤ l·|S(x+y)|`（精确界） | `support_block_le` | `SparseBlock.lean` |
+| 「每个基 `A ⊂ X_l` 是 2-bounded，界 `f(k) = l·k`」 | `sparseBlock_isBoundedBy` | `SparseBlock.lean` |
+| 「In particular `A` verifies the ET–Conjecture」 | `sparseBlock_ET` / `sparseBlock_ET_of_isBasis`（接第三十五轮 `twoBounded_hilbertCube_unbounded`） | `SparseBlockET.lean` |
+| `X(n) > n^{1−ε}` 的整数形式 `|X_l ∩ [0, 2^k)| = 2^{k − ⌊(k−1)/l⌋}` | `sparseBlock_density` + `card_forbiddenBits`（禁止位恰 `⌊(k−1)/l⌋` 个）+ `card_freeBits_add` | `SparseBlockDensity.lean` |
+| 具体实例 | `0, 1 ∈ X_2`、`4 ∉ X_2`、`|X_2 ∩ [0,8)| = 4`、`|X_2 ∩ [0,16)| = 8` | `CheckSparseBlock.lean` |
+
+### 三、诚实标注
+
+1. **密度等式的整数形式**：NS 原文的 `X(n) > n^{1−ε}` 涉及实数幂与 `log₂`；
+   本仓库 `sparseBlock_density` 给出其在 `n = 2^k` 处的**整数计数**形式
+   `2^{k − ⌊(k−1)/l⌋}`，取 `l > ⌈1/ε⌉` 时 `k − ⌊(k−1)/l⌋ ≥ k(1−ε)` 逐点成立，
+   故两者在 `n = 2^k` 处等价。完整实数版本需 Mathlib 实数幂基础设施，
+   当前全库零 `import Mathlib`，暂以整数形式给出（数学内容等价、完全机器可核验）。
+2. **这仍是文献已知结果的形式化**，**不是新的数学定理**；
+   **不改变** Erdős–Turán 猜想本身的 `OPEN` 状态（主猜想唯一 `sorry` 仍在
+   `AdditiveBasis.lean:434`）。
+3. 至此 NS 2008 综述 §4 的**全部三个可形式化陈述**（Theorem 4.1、Corollary 4.2、
+   Corollary 4.3）在本仓库均为**机器核验真证**。

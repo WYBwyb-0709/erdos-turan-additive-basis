@@ -1187,3 +1187,124 @@ theorem/lemma: 384
 sorry:  lean/ErdosTuran/AdditiveBasis.lean:434  (唯一，仍是主猜想)
 axiom: NONE
 ```
+
+## 第三十六轮（2027-01-01）：NS 2008 Corollary 4.3 完整形式化（零 sorry）——机制、ET 结论与密度等式
+
+### 一、成果
+
+新增 4 个 Lean 模块（3 个主体 + 1 个 Check），把
+
+> Nešetřil–Serra, *On a conjecture of Erdős and Turán for additive basis*,
+> J. Number Theory **122** (2008), 891–898，**Corollary 4.3**
+
+从「机制引用」升级为「完整形式化」。NS 原文：
+
+> **Corollary 4.3.** For every `ε > 0` there is a set `X ⊂ ℕ` with `X(n) > n^{1−ε}`
+> such that every additive basis `A ⊂ X` is 2–bounded. In particular `A` verifies
+> the ET–Conjecture.
+
+三个组成部分全部进核：
+
+1. **机制部分**（`SparseBlock.lean`）：稀疏块集合 `X_l = {x : 位 l·m (m ≥ 1) 全为 0}` 中
+   任意两数之和满足 `|S(x) ∪ S(y)| ≤ l·|S(x+y)|`（**精确界，无 `+l` 余项**），
+   从而 `X_l` 的每个加法基是 2-bounded（界函数 `f(k) = l·k`）；
+2. **结论部分**（`SparseBlockET.lean`）：由第三十五轮的
+   `twoBounded_hilbertCube_unbounded`（NS 2008 Cor 4.2）直接得
+   `X_l` 的每个加法基满足 ET 猜想结论（表示函数无界）；
+3. **密度部分**（`SparseBlockDensity.lean`，整数形式）：
+   `|X_l ∩ [0, 2^k)| = 2^{k − ⌊(k−1)/l⌋}`，
+   取 `l > ⌈1/ε⌉` 即 NS 原文的 `X(n) > n^{1−ε}`（整数计数形式，
+   避免引入实数幂仍完全机器可核验）。
+
+### 二、核心定理（全部零 sorry、公理仅标准三条）
+
+```lean
+-- SparseBlock.lean
+theorem support_block_le {l x y : ℕ} (hx : SparseBlock l x) (hy : SparseBlock l y)
+    (hl : 0 < l) :
+    (Finset.equivBitIndices x ∪ Finset.equivBitIndices y).card
+      ≤ l * (Finset.equivBitIndices (x + y)).card
+
+theorem sparseBlock_isBoundedBy {l : ℕ} (hl : 0 < l) {A : Set ℕ}
+    (hA : ∀ a ∈ A, SparseBlock l a)
+    (hBasis : ∀ n : ℕ, ∃ x ∈ A, ∃ y ∈ A, n = x + y) :
+    IsBoundedBy A (fun k => l * k)
+
+-- SparseBlockET.lean
+theorem sparseBlock_ET {l : ℕ} (hl : 0 < l) {A : Set ℕ}
+    (hA : ∀ a ∈ A, SparseBlock l a) (hBasis : ∀ n, ∃ x ∈ A, ∃ y ∈ A, n = x + y) :
+    ¬ IsBounded A
+
+-- SparseBlockDensity.lean
+theorem sparseBlock_density {l k : ℕ} (hl : 0 < l) :
+    ((Finset.range (2 ^ k)).filter (fun x => SparseBlock l x)).card
+      = 2 ^ (k - (k - 1) / l)
+```
+
+### 三、证明结构
+
+1. **块传递**（`blockIdx` / `blockI` / `carry_one_gives_bit` / `support_block_gives_bit`）：
+   位区间按块 `I_m = [l·m+1, l·(m+1)]`（m ≥ 0）划分，每块末端 `l·(m+1)`
+   在 `X_l` 成员中强制为零；和数进位链的最大元论证给出
+   「`S(x) ∪ S(y)` 的每个非空块在 `S(x+y)` 中必有元素」。
+2. **精确计数**（`card_filter_one_le_of_block` / `support_block_le`）：
+   非空块一一对应（`Finset.card_biUnion` + `PairwiseDisjoint`），
+   每块至多 `l−1` 个自由位，故 `|S(x)∪S(y)| ≤ 1 + (l−1)·|S(x+y)| ≤ l·|S(x+y)|`。
+3. **ET 结论**（`isBasis_exists_repr` + `sparseBlock_ET`）：
+   `IsBasis A → ∀ n, ∃ x ∈ A, ∃ y ∈ A, n = x + y`（`Finset.card_pos.mp`），
+   接上第三十五轮 `twoBounded_hilbertCube_unbounded`。
+4. **密度**（`forbiddenBits` / `freeBits` / `binSupport_sum_two_pow`）：
+   禁止位恰 `⌊(k−1)/l⌋` 个（`m ↦ l·m` 在 `[1, ⌊(k−1)/l⌋]` 上单射，
+   `Nat.eq_of_mul_eq_mul_left` + `Finset.card_image_of_injOn`）；
+   自由位幂集经 `S ↦ ∑_{i∈S} 2^i` 双向单射，两侧基数相等。
+
+### 四、机器核验的具体实例（`CheckSparseBlock.lean`）
+
+* `0 ∈ X_2`、`1 ∈ X_2`、`4 ∉ X_2`（`bitAt 4 2 = 1`，decide 级核验）；
+* `|X_2 ∩ [0, 8)| = 4`（`X_2 ∩ [0,8) = {0,1,2,3}`）与 `|X_2 ∩ [0,16)| = 8`；
+* 12 条 `#print axioms` 全部仅 `[propext, Classical.choice, Quot.sound]`。
+
+### 五、本轮踩过的 Lean 陷阱（可复用的经验）
+
+1. **`simp only [hFdef, Finset.mem_filter]` 的隐形深度展开**：`hFdef` 是
+   `set F := freeBits l k with hFdef` 的局部等式，仅用 `hFdef` 重写后
+   `freeBits` 仍不透明，`Finset.mem_filter` 匹配失败，simp 的 dsimp 组件会把
+   `t ∈ F` 一路展开到 `List.Mem t (List.filter (fun b => decide (…)) (List.range k))`
+   底层形式，后续 `.2` 投影与 `⟨…⟩` 匿名构造器全部失效。
+   **修复**：先 `rw [hFdef]`，再 `simp only [freeBits, Finset.mem_filter]`
+   （与文件中已验证的 `simp only [freeBits, forbiddenBits, Finset.mem_filter]` 模式一致）。
+2. **`Finset.mem_range` 是 iff 不是 defeq**：`x ∈ Finset.range (2^k)` 不能直接喂给
+   期望 `x < 2^k` 的参数，需 `Finset.mem_range.mp hxmem.1` 显式转换。
+3. **`convert h using 1` 对 Nat 字面量自动 defeq 消解**：`2^3` 与 `8`、
+   `2^(3-2/2)` 与 `4` 被 convert 的 defeq 检查直接 unify，不产生侧目标，
+   其后的 `decide` 报「No goals to be solved」——多余步骤要删。
+4. **悬空 doc comment 的又一形态**：`/-- … -/` 后跟另一个 doc comment（而非声明）
+   报 `unexpected token '/--'; expected 'lemma'`；说明性文字应改用 `-- …` 行注释。
+5. **`push_neg` 已 deprecated**：新写法是 `push Not at hcon`（本库已换用）。
+
+### 六、构建与核查
+
+```
+FASTBUILD OK: compiled 88 modules in 210s
+source files: 88
+theorem/lemma: 408
+sorry:  lean/ErdosTuran/AdditiveBasis.lean:434  (唯一，仍是主猜想)
+axiom: NONE
+```
+
+公理核查（本轮新增 12 条 `#print axioms`，全部仅标准三条）：
+
+```
+'ErdosTuran.carry_one_gives_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.support_block_gives_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.blockI_part_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.card_filter_one_le_of_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.support_block_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.sparseBlock_isBoundedBy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.isBasis_exists_repr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.sparseBlock_ET' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.sparseBlock_ET_of_isBasis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.card_freeBits_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.card_forbiddenBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.sparseBlock_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+```

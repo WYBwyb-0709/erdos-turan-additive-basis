@@ -321,10 +321,11 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 384 条辅助引理/定理（第三十二轮时点为 286 条；
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 408 条辅助引理/定理（第三十二轮时点为 286 条；
   第三十三轮新增 72 条：10 个 `TwoBounded*`/`BinaryCarry`/`FiniteRamseyGeneral` 模块 + `CheckTwoBoundedMain`；
   第三十四轮新增 12 条：`TwoBoundedTagged` / `TwoBoundedPartition` / `CheckTwoBoundedPartition`；
   第三十五轮新增 14 条：`TwoBoundedPairs` / `TwoBoundedCube` / `CheckTwoBoundedCube`（另 `TwoBoundedTagged` 薄层化后净减 1 条重复）；
+  第三十六轮新增 24 条：`SparseBlock`（15）+ `SparseBlockET`（3）+ `SparseBlockDensity`（6）+ `CheckSparseBlock`；
   13 条 `AdditiveBasis.lean`、
   6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`、
   22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、8 条 `NativeRho70.lean`、5 条 `Theorem69.lean`、
@@ -691,6 +692,39 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
      机器检验 Moser 1962 定理 `∀ n, ∃! (x,y) ∈ A², n = x + 2y`（四进制 0/1 数字集），
      精确刻画非对称线性形式允许唯一表示基而对称 `x+y` 不允许的分界线；
      `CheckMoser.lean` 独立核验。另形式化 `MomentObstruction.lean`（矩方法常数障碍，2 条真证）。全库现为 **266 条 `theorem`/`lemma` 真证 + 1 个 sorry（仅主定理）**。
+
+- **第三十六轮（NS 2008 Corollary 4.3 的完整形式化，零 sorry）**：
+  1. **机制部分**（`SparseBlock.lean`，494 行）：稀疏块集合 `X_l = {x : 位 l·m (m ≥ 1) 全为 0}`
+     （谓词 `SparseBlock l x` 与集合 `SparseBlockSet l` 及其等价 `sparseBlock_mem_iff`）；
+     块分解 `blockIdx`/`blockI`（块 `I_m = [l·m+1, l·(m+1)]` 两两不交、覆盖 `ℕ≥1`、每块末端强制为零）；
+     进位链最大元论证 `carry_one_gives_bit`/`support_block_gives_bit`；
+     **精确界 `support_block_le`：`x, y ∈ X_l ⇒ |S(x) ∪ S(y)| ≤ l·|S(x+y)|`**（无 `+l` 余项：
+     `1 + (l−1)·c ≤ l·c`，空块不消耗配额）；
+     **`sparseBlock_isBoundedBy`：`X_l` 的每个加法基都是 2-bounded（`f(k) = l·k`）**；
+  2. **结论部分**（`SparseBlockET.lean`，63 行）：`isBasis_exists_repr`
+     （`IsBasis A → ∀ n, ∃ x ∈ A, ∃ y ∈ A, n = x + y`，经 `Finset.card_pos.mp`）；
+     **`sparseBlock_ET` / `sparseBlock_ET_of_isBasis`：`X_l` 的每个加法基满足 Erdős–Turán
+     猜想的结论（表示函数无界）**——末端复用第三十五轮 `twoBounded_hilbertCube_unbounded`；
+  3. **密度部分**（`SparseBlockDensity.lean`，230 行，整数形式）：
+     `forbiddenBits`/`freeBits`（分割 `[0,k)`）、
+     **`card_forbiddenBits`：`[0,k)` 中禁止位恰 `⌊(k−1)/l⌋` 个**（`m ↦ l·m` 单射 +
+     `Nat.eq_of_mul_eq_mul_left` + `Finset.card_image_of_injOn` + `Nat.card_Icc`）；
+     **`sparseBlock_density`：`|X_l ∩ [0, 2^k)| = 2^{k − ⌊(k−1)/l⌋}`**
+     （下界：自由位幂集经 `S ↦ ∑_{i∈S} 2^i` 单射入 `X_l ∩ [0,2^k)`，由
+     `binSupport_sum_two_pow` + `Finset.card_image_of_injOn` + `Finset.card_powerset`；
+     上界：`x ↦ S(x)` 单射回去，由 `binSupport_sum_self`）；
+     取 `l > ⌈1/ε⌉` 即 NS 原文的 `X(n) > n^{1−ε}`（`n = 2^k` 处等价的整数计数形式）；
+  4. **具体实例**（`CheckSparseBlock.lean`，103 行）：`0 ∈ X_2`、`1 ∈ X_2`、`4 ∉ X_2`
+     （`bitAt 4 2 = 1`，decide 级核验）、`|X_2 ∩ [0,8)| = 4`（`X_2 ∩ [0,8) = {0,1,2,3}`）、
+     `|X_2 ∩ [0,16)| = 8`、`SparseBlockSet` 与谓词形式的连接、`0` 属于每个 `X_l`；
+  5. `#print axioms` 核查：12 条声明全部仅依赖 `propext` / `Classical.choice` / `Quot.sound`，
+     **零 `sorry`、零自定义 axiom**；全库 **88 源文件 / 408 条真证 / 唯一 `sorry` 仍是主猜想**；
+  6. **诚实标注**：这是 NS 2008 **文献已知结果**的**独立形式化**——
+     「对每个 `ε > 0` 存在集合 `X`，`X(n) > n^{1−ε}` 且 `X` 上的每个加法基都满足 ET 结论」
+     的**正面构造**（NS 2008 综述 §4 的第三个也是最后一个可形式化陈述），
+     **不是新的数学定理，不是 Erdős–Turán 猜想本身**；主猜想仍 `OPEN`、分类仍 `PARTIAL`；
+     密度等式给出的是 `n = 2^k` 处的整数形式，对所有 `n` 的实数形式 `X(n) > n^{1−ε}`
+     需额外单调性论证（已列为候选 D‑G），本轮未完成、如实标注。
 
 - **第三十五轮（NS 2008 Theorem 4.1 / Corollary 4.2 的完整形式化，零 sorry）**：
   1. **本轮的结构性洞见（非新数学）**：第三十四轮骨架里的锚点对 `(anch false j, anch true j)`
