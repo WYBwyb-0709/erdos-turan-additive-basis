@@ -16,13 +16,13 @@
 | 路径 | 内容 |
 |---|---|
 | [`FINAL.md`](FINAL.md) | 最终报告与结论归类 |
-| [`DIRECTION.md`](DIRECTION.md) | 第三十一轮方向可行性判定（为何停止逐 M 数值前沿、转向结构性定理）+ 第三十二轮 M3 进展 |
+| [`DIRECTION.md`](DIRECTION.md) | 第三十一轮方向可行性判定（为何停止逐 M 数值前沿、转向结构性定理）+ 第三十二轮 M3 进展 + 第三十三轮 NS 2004 定理 2（2-bounded ⇒ ET 性质）完整形式化 |
 | [`env.md`](env.md) | 阶段 0 环境与权限探测、资源决策 |
 | [`status.md`](status.md) | 状态核查（OPEN + 依据） |
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（36 个形式化模块，含新增 BCCPrefix / Witness280 / Witness300 / Witness320 / Moser / MomentObstruction / HilbertCube / FiniteRamsey + 31 个验证文件，共 67 个源文件）。**286 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；全库已消除 `import Mathlib`（均改为精确最小导入）。文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`），以及第三十二轮结构性定理 `HilbertCube.lean`（非退化 Hilbert 立方 ⇒ ET 性质）与 `FiniteRamsey.lean`（有限 k-子集超图 Ramsey 的 k=1、k=2 完整真证）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一/三十二轮 |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（46 个形式化模块，含新增 BCCPrefix / Witness280 / Witness300 / Witness320 / Moser / MomentObstruction / HilbertCube / FiniteRamsey / BinaryCarry / FiniteRamseyGeneral / TwoBoundedSetup / TwoBoundedColor / TwoBoundedRamsey / TwoBoundedFill / TwoBoundedRead / TwoBoundedExtract / TwoBoundedSupport / TwoBoundedMain + 32 个验证文件，共 78 个源文件）。**358 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；全库已消除 `import Mathlib`（均改为精确最小导入）。文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`），第三十二轮结构性定理 `HilbertCube.lean`（非退化 Hilbert 立方 ⇒ ET 性质）与 `FiniteRamsey.lean`（有限 k-子集超图 Ramsey 的 k=1、k=2 完整真证），以及第三十三轮 **Nešetřil–Serra 2004 Theorem 2（d=2, h=2）的完整定量形式化**（`TwoBoundedMain.lean`：`twoBounded_repCount_lower`：2-bounded 渐近基 ⇒ `r_A(m) ≥ 2^{N/2-1}` 无界）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一/三十二/三十三轮 |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -195,7 +195,23 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
   零 `import Mathlib`**，尾段 olean 全量加载瓶颈消除。尚未形式化一般 `k ≥ 3` Ramsey 与
   2-bounded 到 Ramsey 着色的对接；主定理仍是唯一 `sorry`。
 
-Lean 合计 **286 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
+**第三十三轮新增 10 个模块（`BinaryCarry` / `FiniteRamseyGeneral` / `TwoBoundedSetup` / `TwoBoundedColor` / `TwoBoundedRamsey` / `TwoBoundedFill` / `TwoBoundedRead` / `TwoBoundedExtract` / `TwoBoundedSupport` / `TwoBoundedMain`）+ `CheckTwoBoundedMain`，零 sorry——Nešetřil–Serra 2004 Theorem 2（d = 2, h = 2）完整形式化：**
+
+- **主定理**（`TwoBoundedMain.lean`）：
+
+  ```lean
+  theorem twoBounded_repCount_lower {A : Set ℕ} {f : ℕ → ℕ} (h2f : IsBoundedBy A f)
+      (N : ℕ) (hN : 2 ≤ N) :
+      ∃ m s : ℕ, N ≤ 2 * s ∧ 2 ^ (s - 1) ≤ repCount A m
+  ```
+
+  即：`A` 以 `f` 为 2-bounded（`∀ n, n = x + y`，`x, y ∈ A`，`|S(x) ∪ S(y)| ≤ f(|S(n)|)`，`S` 为二进制支撑）时，对每个 `N ≥ 2` 存在 `m` 使 `r_A(m) ≥ 2^{⌈N/2⌉-1}`。这正是 NS 2004 *Acta Arith.* 115.3 Theorem 2 在 `d = h = 2` 的定量形式（原文系数 `2^{N/h-1}`）。
+- **推论**（`CheckTwoBoundedMain.lean`）：`twoBounded_basis_not_bounded`：2-bounded 渐近基的 `r_A` 无界（NS 2004 Theorem 2 的结论形式）。
+- 证明忠实对应 NS 2004 Proof of Theorem 2：有限 Ramsey 齐次集 → 非空模式窗口集 `J`（`|J| ≥ N/2`）→ 锚点/填充行布局 → 齐次性读回 `X σ ∈ A` → 逐位互补给出与 `σ` 无关的和 `m` → 单射性给出 `2^{s-1}` 个不同无序对。
+- `#print axioms` 核查：`twoBounded_repCount_lower`、`twoBounded_basis_not_bounded` 仅依赖 `propext` / `Classical.choice` / `Quot.sound`，**零 `sorry`、零自定义 axiom**。
+- **诚实标注**：这是 NS 2004 的一个**充分条件**（2-bounded ⇒ ET 性质），**不是 Erdős–Turán 猜想本身**；主猜想仍 `OPEN`、分类仍 `PARTIAL`。
+
+Lean 合计 **358 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。
 
 复现（需自行安装 Lean 4.36.0 + mathlib4 v4.36.0）：
 ```bash
@@ -204,7 +220,11 @@ lake update && lake exe cache get
 ./fastbuild.sh --all        # 推荐：最小导入 + 缓存 LEAN_PATH + 单线程直出 olean（20–100× 加速）
 cd .. && ./experiments/verify_repo.sh   # 导入解析 + 全量编译 + 唯一 sorry/公理 + token 扫描
 # 或等价的标准构建：
-lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet ErdosTuran.GapLocation ErdosTuran.EnumGrowth ErdosTuran.FiniteWitness ErdosTuran.BCCPrefix ErdosTuran.Witness280 ErdosTuran.Witness300 ErdosTuran.Witness320 ErdosTuran.Moser ErdosTuran.HilbertCube ErdosTuran.FiniteRamsey
+lake build ErdosTuran.AdditiveBasis ErdosTuran.Koenig ErdosTuran.Rho ErdosTuran.MixRadix ErdosTuran.Theorem57 ErdosTuran.Tau ErdosTuran.AlphaBounds ErdosTuran.LimitEquiv ErdosTuran.Theorem69 ErdosTuran.CardLowerBound ErdosTuran.NativeRho70 ErdosTuran.Sigma ErdosTuran.Prop615 ErdosTuran.RhoSmall ErdosTuran.RhoBreaks ErdosTuran.Sparsity ErdosTuran.BasisLowerBound ErdosTuran.OddLevels ErdosTuran.ETS1941 ErdosTuran.Periodicity ErdosTuran.AsymptoticSparsity ErdosTuran.NoLongAP ErdosTuran.LocalSparsity ErdosTuran.Syndetic ErdosTuran.PeriodicSet ErdosTuran.GapLocation ErdosTuran.EnumGrowth ErdosTuran.FiniteWitness ErdosTuran.BCCPrefix ErdosTuran.Witness280 ErdosTuran.Witness300 ErdosTuran.Witness320 ErdosTuran.Moser ErdosTuran.HilbertCube ErdosTuran.FiniteRamsey \
+  ErdosTuran.BinaryCarry ErdosTuran.FiniteRamseyGeneral ErdosTuran.TwoBoundedSetup \
+  ErdosTuran.TwoBoundedColor ErdosTuran.TwoBoundedRamsey ErdosTuran.TwoBoundedFill \
+  ErdosTuran.TwoBoundedRead ErdosTuran.TwoBoundedExtract ErdosTuran.TwoBoundedSupport \
+  ErdosTuran.TwoBoundedMain
 lake env lean ErdosTuran/CheckKoenig.lean   # 数值交叉验证
 lake env lean ErdosTuran/CheckRho.lean      # ρ 单调性数值交叉验证
 lake env lean ErdosTuran/CheckMixRadix.lean # Lemma 5.4 数值交叉验证
@@ -233,6 +253,7 @@ lake env lean ErdosTuran/CheckFiniteWitness.lean # König 有限接口见证复�
 lake env lean ErdosTuran/CheckBCCPrefix.lean # BCC Lemma 2.6/3.1 剪枝复核
 lake env lean ErdosTuran/CheckHilbertCube.lean # Hilbert 立方 ⇒ ET 性质复核
 lake env lean ErdosTuran/CheckFiniteRamsey.lean # 有限超图 Ramsey k=1/k=2 复核
+lake env lean ErdosTuran/CheckTwoBoundedMain.lean # NS 2004 Theorem 2（d=2,h=2）定量形式化复核
 ```
 编译日志、迭代记录与边界验证见 [`lean/BUILD_LOG.md`](lean/BUILD_LOG.md)。
 

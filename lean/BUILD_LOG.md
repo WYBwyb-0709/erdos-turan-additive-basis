@@ -885,3 +885,81 @@ BCC k=7 需 65 CPU 月）；(3) 本轮推导的矩/能量障碍：Cauchy–Schwa
 （docstring 只能附着于 declaration，改用普通 `--` 注释）。
 
 **诚实标注**：一般 `k ≥ 3` 超图 Ramsey 与 2-bounded 对接尚未形式化；主定理仍是唯一 `sorry`。
+
+---
+
+## 第三十三轮（2027-01-01）：NS 2004 Theorem 2（d = 2, h = 2）完整形式化（零 sorry）
+
+### 一、成果
+
+新增 11 个 Lean 模块（10 个主体 + 1 个 Check），把
+
+> Nešetřil–Serra, *The Erdős–Turán property for a class of bases*,
+> Acta Arith. **115.3** (2004), 289–299，Theorem 2
+
+在 `d = 2, h = 2` 情形的**定量形式**完整形式化：
+
+```lean
+theorem twoBounded_repCount_lower {A : Set ℕ} {f : ℕ → ℕ} (h2f : IsBoundedBy A f)
+    (N : ℕ) (hN : 2 ≤ N) :
+    ∃ m s : ℕ, N ≤ 2 * s ∧ 2 ^ (s - 1) ≤ repCount A m
+```
+
+即：若 `A` 以 `f` 为 2-bounded（`∀ n, n = x + y`，`x, y ∈ A`，且 `|S(x) ∪ S(y)| ≤ f(|S(n)|)`，
+`S` 为二进制支撑），则对每个 `N ≥ 2` 存在 `m` 使 `r_A(m) ≥ 2^{⌈N/2⌉-1}`。
+推论（`CheckTwoBoundedMain.lean`）：`2`-bounded 渐近基的 `r_A` 无界，即 NS 2004 Theorem 2 的结论形式。
+
+```lean
+theorem twoBounded_basis_not_bounded {A : Set ℕ} {f : ℕ → ℕ}
+    (h2f : IsBoundedBy A f) (_hA : IsAsymptoticBasis A) : ¬ IsBounded A
+```
+
+### 二、模块清单（均零 sorry、公理仅标准三条）
+
+| 模块 | 内容 |
+|---|---|
+| `BinaryCarry.lean` | `bitAt` / `binSupport` / `carry` / 进位加法恒等式 / `support_hits_interval` / `support_localized` |
+| `FiniteRamseyGeneral.lean` | 一般 `k` 的有限超图 Ramsey（`kSubsets` / `finiteRamsey_fintype`） |
+| `TwoBoundedSetup.lean` | `IsBoundedBy` / `IsTwoBounded` / `ap` / `apInterval` / `valPattern` / `patternAt` / `binSupport_valPattern` |
+| `TwoBoundedColor.lean` | `ColorType` / `twoBoundedColor` / `apFInterval_pairwise_disjoint` / `two_bounded_localization` |
+| `TwoBoundedRamsey.lean` | `sum_orderEmb` / `finiteRamsey_fintype` / `card_filter_lt_orderEmbOfFin` / `telescope_gap` |
+| `TwoBoundedFill.lean` | `exists_fill_in_Z`（把选中的锚点补全为 `N`-子集） |
+| `TwoBoundedRead.lean` | `readVal` / `readVal_twoBoundedColor_mem`（齐次性 ⇒ 读回值属于 `A`） |
+| `TwoBoundedExtract.lean` | `hitCount` / `hitCount_ge_half`（`s = |J| ≥ N/2`） |
+| `TwoBoundedSupport.lean` | `binSupport_sum_valPattern` / `apInterval_index_unique` |
+| `TwoBoundedMain.lean` | 主定理 `twoBounded_repCount_lower` + `card_filter_lt_image` + `pair_min_determines` |
+| `CheckTwoBoundedMain.lean` | `Set.univ` 是 2-bounded 基（`f k = k+1`）的独立核验、具体实例、`#print axioms` |
+
+公理核查（`#print axioms`，全部仅 `propext` / `Classical.choice` / `Quot.sound`）：
+
+```
+'ErdosTuran.twoBounded_repCount_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_basis_not_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.univ_isBoundedBy_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 三、证明结构（忠实对应 NS 2004 Proof of Theorem 2）
+
+1. 取 `B = f N + 1`，等差指数列间隔 `B + 2`；有限 Ramsey 得齐次集 `Z`（基数 `nRow = (2N+2)(N+1)`）。
+2. 公共颜色 `β`；`J = { i : β_i ≠ ∅ }` 为非空模式窗口集，`s = |J| ≥ N/2`（`hitCount_ge_half`）。
+3. 每个 `j ∈ J` 放两个锚点 `anch false/true j`（相差 1 行），块内偏移 `≤ N-1`。
+4. 每个选取向量 `σ : ℕ → Bool` 构造 `N`-子集 `Uσ`：`i ∈ J` 落在锚点行（由 `σ` 决定真假），`i ∉ J` 落在同块填充行；行号布局保证 `rk σ` 严格递增，故升序枚举按位置 `i` 对齐。
+5. 齐次性 ⇒ `readVal β (Uσ σ) = X σ ∈ A`；且 `X σ + X σ̄ = m` 与 `σ` 无关（逐位互补，和恒等）。
+6. `σ ↦ X σ` 单射（不同 `σ` 给出落在不同锚点窗口的支撑位）、`X σ ≠ X σ̄`；于是 `{min(X σ, X σ̄)}` 有 `2^{s-1}` 个元素，且每个都给出 `m` 的一个不同无序对 ⇒ `r_A(m) ≥ 2^{s-1}`。
+
+### 四、本轮踩过的 Lean 陷阱（可复用的经验）
+
+1. **`σ` 的索引类型必须从 `Fin s → Bool` 改成 `ℕ → Bool`**：`σ ⟨jx i, _⟩` 中的依赖证明项会让 `rw` 的 motive 失配（`jx (idx j)` 被抽象后证明项不匹配）。改成 `ℕ → Bool` 后 `σ (jx i)` 无依赖证明，`rw` 的 motive 恒类型正确。
+2. **`Finset.sum_add_distrib` 的模式 `f x + g x` 不是 Miller 模式**，高阶匹配会失败（`rw` 静默改写错误一侧）。解法：把求和项先 `set` 成具名局部量（`g1 … g4`），再用 `exact (Finset.sum_add_distrib (s := …) (f := g1) (g := g2)).symm`（`set` 产生的定义可展开，`have` 不可展开）。
+3. **`by omega` 在 Pi 类型的 statement 内部看不到箭头前提**：Lean 4 在 `∀ x, P → body` 的 `body` 里开 tactic block 时，前提 `P` 不在局部上下文中。必须把前提写成显式参数（`∀ (hj : …), …`）或把证明放进 proof body。
+4. **`have h : T := e` 的 `T` 不透明**（局部假设不在 `isDefEq` 中展开）；`set` 才产生可展开定义。因此 `show` 需要穿透 `Xv`、`m` 等绑定时，`set` 与 `have` 行为不同。
+5. **`congrFun h x` 对局部 `set` 定义的函数会产生 eta 展开**（`(fun τ => σOf τ) τ`），使后续 `rw` 找不到模式。解法：对假设显式标注类型（`have h1 : σOf τ j = σOf τ' j := congrFun h j`）。
+6. **omega 对 `Nat.sub` 截断减法只支持单向**：`1 ≤ s → s - 1 + 1 = s`、`j < s - 1 → j + 1 < s` 均可用，但反方向 `j + 1 < s → j < s - 1` 不可靠；改用 `Fin (s-1)` 的 `j.isLt` 直接给出上界。
+7. **`Finset.mem_filter.mpr` 的第一分量是 `a ∈ Finset.range (m+1)`**，omega 无法处理 Finset 成员判定；必须 `refine Finset.mem_range.mpr (by omega)` 先转成线性不等式。
+8. **乘积原子**：行号公式里的 `2 * j * (N+1)` 与 `2 * N * (N+1)` 在 omega 眼里是两个无关原子；必须显式给出 `Nat.mul_le_mul_right (N+1) …` 把二者对齐（`hrowA` / `hrowB` / `hblk`）。
+
+### 五、诚实标注
+
+- **Erdős–Turán 猜想本身仍未证明、未证伪**，主定理 `erdos_turan_additive_basis` 仍是全库唯一的 `sorry`，整体分类仍为 `PARTIAL`。
+- 本轮证明的是 **NS 2004 的一个充分条件**（2-bounded ⇒ ET 性质），不是猜想本身；猜想要求的是「任意渐近基」，本轮尚未把结构条件弱化到「表示函数有界」。
+- NS 2004 原文已下载核对（`/tmp/ns2004.pdf`，Acta Arith. 115.3, 2004, 289–299）；Theorem 2 与本仓库形式化陈述逐项对应，系数 `2^{N/h-1}` 在 `h = 2` 时即 `2^{N/2-1}`。

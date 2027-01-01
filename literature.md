@@ -720,3 +720,30 @@ R_W(16)=9（奇，k=8∈W）、R_W(17)=0（偶）、R_W(14)=8（偶，k=7∉W �
     故非对称线性形式可以有唯一表示基，`a=b=1` 的对称性是 ET 猜想的本质困难。
   - §7 Problem 7.1 / 7.4：基的有限分拆与 s-ET（2-bounded 版本）仍开放。
 - 本轮 Lean 形式化 `Moser.lean` 对应 §6 的 Moser 1962 构造（四进制 0/1 数字集，`x+2y` 唯一表示）。
+
+---
+
+## 第三十三轮文献补充（2027-01-01）：Nešetřil–Serra 2004 原文核对与 Theorem 2 的定量形式
+
+本轮下载并逐段核对 NS 2004 原文（IMPAN 官方 PDF：`https://www.impan.pl/shop/en/publication/transaction/download/product/83685?download.pdf`），把它形式化进仓库：
+
+- **J. Nešetřil, O. Serra, *The Erdős–Turán property for a class of bases*, Acta Arith. 115(3) (2004), 245–254.**（zbMATH: **Zbl 1062.11008**；本仓库所用 offprint 排版页 245–253，MSCS 2000: 11B13, 11B75；收稿 2003-10-31，修回 2004-02-16）
+  - **定义**（原文 §1）：`S(n) ⊂ ℕ₀` 为 `n` 的二进制支撑（`n = Σ_{i∈S(n)} 2^i`）；`A ⊂ ℕ` 称为 **bounded**，若存在函数 `f` 使每个 `n ∈ A+A` 存在 `x, y ∈ A` 满足 `n = x+y` 且 `|S(x) ∪ S(y)| ≤ f(|S(n)|)`。原文举例：若 `A` 每个元素的二进制展开无两个相邻的 1，则 `A` 是 bounded（`f(n) = n`）。
+  - **Theorem 1**（即 `(2,2)` 情形）：`A` 是 bounded 的二阶渐近基 ⇒ `lim sup r_A(n) = ∞`。
+  - **Theorem 2**（一般 `(d,h)`）：设 `A` 是 `h` 阶（`h ≥ 2`）渐近基且 `d ≥ 2`；若 `A` 是 `(d,h)`-bounded，则 `A` 具有 `h`-Erdős–Turán 性质。
+  - **Theorem 3**：若 `A = A₁ ∪ … ∪ A_r` 是 `(d,h)`-bounded 的 `h` 阶渐近基的有限划分，则某个部分具有 `h`-ET 性质。
+  - **Proof of Theorem 2 的定量结论**（原文 p.249–250）：
+    > We may therefore assume that `S_d(a₁)` intersects `s ≥ N/h` of the intervals …
+    > Choose a subset `S = {z₁ < … < z_{2s}} ⊂ Y₀` of cardinality `2s` …
+    > Therefore, we get `2^{s−1} ≥ 2^{N/h−1}` different expressions of `m = x(U) + x(S\U)` …
+    > `m ∈ N` which admits at least `2^{N/h−1}` different expressions as a sum of two [elements of `A`]
+  - **与本仓库形式化的对应**：`d = h = 2` 时原文系数 `2^{N/h−1}` 即 `2^{N/2−1}`；本仓库
+    `lean/ErdosTuran/TwoBoundedMain.lean` 的 `twoBounded_repCount_lower` 给出
+    `∃ m s, N ≤ 2 s ∧ 2^(s-1) ≤ repCount A m`，与原文逐项对应（`s ≥ N/2` 由
+    `hitCount_ge_half` 给出），推论 `twoBounded_basis_not_bounded` 即原文 Theorem 1 的结论形式。
+  - **计数口径差异（诚实标注）**：原文 `r_A(n)` 统计**有序**对；本仓库 `repCount` 统计**无序**对。
+    原文的「different expressions」本身即无序对，故本仓库形式化的是原文结论的**无序版本**（更细的粒度），
+    二者相容：`repCount ≤ repCountOrdered`。
+  - **定位**：这是 NS 2008 综述 §4 Theorem 4.1 / Corollary 4.2（2-bounded ⇒ 含任意大 Hilbert 立方 ⇒ ET 性质）
+    的**定量前驱版本**；两篇证明路线不同（2004 用二进制支撑模式着色 + 有限 Ramsey，2008 用 Hilbert 立方 + 超图 Ramsey）。
+    本轮形式化的是 2004 版，**不改变** Erdős–Turán 猜想本身的 `OPEN` 状态。

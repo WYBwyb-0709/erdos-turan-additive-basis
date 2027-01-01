@@ -3,7 +3,13 @@
 核查对象：设 $A\subseteq\mathbb N_0$，$r_A(n)=\#\{(a,a'):a,a'\in A,\ a\le a',\ a+a'=n\}$。若存在 $N_0$ 使 $n\ge N_0$ 时 $r_A(n)\ge 1$，则 $A$ 为二阶渐近加法基。猜想：$\limsup_n r_A(n)=\infty$。
 
 核查日期：2026-12-05（外部复核：2026-12-30，第三十一轮再核，状态未变；
-2027-01-01 第三十二轮仅推进本仓库形式化增量：
+2027-01-01 第三十三轮仅推进本仓库形式化增量：新增 10 个模块 + `CheckTwoBoundedMain.lean`，
+把 **Nešetřil–Serra 2004 Theorem 2（`d = 2, h = 2`）的定量形式**完整形式化
+（`twoBounded_repCount_lower`：`∃ m s, N ≤ 2 s ∧ 2^(s-1) ≤ repCount A m`；推论
+`twoBounded_basis_not_bounded`：2-bounded 渐近基的 `r_A` 无界），零 sorry、公理仅标准三条；
+这是**文献已知结果的独立形式化**，**不改变**本猜想 `OPEN` 的判定（第三十二轮仅推进本仓库形式化增量：
+`HilbertCube.lean`「非退化 Hilbert 立方 ⇒ ET 性质」与 `FiniteRamsey.lean` k=1/k=2 完整真证，
+全库 67 文件零 `import Mathlib`；
 `HilbertCube.lean`「非退化 Hilbert 立方 ⇒ ET 性质」与 `FiniteRamsey.lean` k=1/k=2 完整真证，
 全库 67 文件零 `import Mathlib`；外部状态沿用第三十一轮核验结果，未重新访问 erdosproblems.com；
 新增文献 Li–Zhang 2026 见 §二.8、Asaka 2026-12 次对数构造见 §二.7）。

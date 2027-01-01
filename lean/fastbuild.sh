@@ -32,6 +32,9 @@ MAIN_ORDER=(
   NoLongAP LocalSparsity Syndetic PeriodicSet GapLocation EnumGrowth
   FiniteWitness BCCPrefix Witness280 Witness300 Witness320 Moser
   MomentObstruction HilbertCube FiniteRamsey
+  BinaryCarry FiniteRamseyGeneral
+  TwoBoundedSetup TwoBoundedColor TwoBoundedRamsey TwoBoundedFill
+  TwoBoundedRead TwoBoundedExtract TwoBoundedSupport TwoBoundedMain
 )
 build_one() {
   local b="$1"

@@ -1,6 +1,6 @@
 # 最终报告：Erdős–Turán 加法基猜想
 
-日期：2027-01-01（第三十二轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
+日期：2027-01-01（第三十三轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
 
 ## 结论归类
 
@@ -321,7 +321,9 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 250 条辅助引理/定理（13 条 `AdditiveBasis.lean`、
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 358 条辅助引理/定理（第三十二轮时点为 286 条；
+  第三十三轮新增 72 条：10 个 `TwoBounded*`/`BinaryCarry`/`FiniteRamseyGeneral` 模块 + `CheckTwoBoundedMain`；
+  13 条 `AdditiveBasis.lean`、
   6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`、
   22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、8 条 `NativeRho70.lean`、5 条 `Theorem69.lean`、
   10 条 `CardLowerBound.lean`、25 条 `Sigma.lean`、9 条 `Prop615.lean`、10 条 `RhoSmall.lean`、
@@ -688,6 +690,20 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
      精确刻画非对称线性形式允许唯一表示基而对称 `x+y` 不允许的分界线；
      `CheckMoser.lean` 独立核验。另形式化 `MomentObstruction.lean`（矩方法常数障碍，2 条真证）。全库现为 **266 条 `theorem`/`lemma` 真证 + 1 个 sorry（仅主定理）**。
 
+- **第三十三轮（NS 2004 Theorem 2 的完整形式化，零 sorry）**：
+  1. 新增 10 个 Lean 模块（`BinaryCarry` / `FiniteRamseyGeneral` / `TwoBoundedSetup` / `TwoBoundedColor` /
+     `TwoBoundedRamsey` / `TwoBoundedFill` / `TwoBoundedRead` / `TwoBoundedExtract` / `TwoBoundedSupport` /
+     `TwoBoundedMain`）与 `CheckTwoBoundedMain.lean`；
+  2. **主定理** `twoBounded_repCount_lower`：若 `A` 以 `f` 为 2-bounded，则对每个 `N ≥ 2`
+     存在 `m, s` 使 `N ≤ 2s` 且 `2^(s-1) ≤ repCount A m`——即
+     **Nešetřil–Serra, Acta Arith. 115.3 (2004), Theorem 2 在 `d = 2, h = 2` 的定量形式**
+     （原文系数 `2^{N/h-1}`）；推论 `twoBounded_basis_not_bounded`：2-bounded 渐近基的 `r_A` 无界；
+  3. 证明忠实对应 NS 2004 Proof of Theorem 2（有限 Ramsey 齐次集 → 非空模式窗口集 `|J| ≥ N/2` →
+     锚点/填充行布局 → 齐次性读回 `X σ ∈ A` → 逐位互补给出与 `σ` 无关的和 `m` →
+     单射性给出 `2^{s-1}` 个不同无序对）；
+  4. `#print axioms` 核查：仅 `propext` / `Classical.choice` / `Quot.sound`，**零 `sorry`、零自定义 axiom**；
+  5. **诚实标注**：这是 NS 2004 的**充分条件**，**不是 Erdős–Turán 猜想本身**；主猜想仍 `OPEN`、分类仍 `PARTIAL`。
+
 - **第三十二轮（M3 结构性真证 + 全库最小导入收尾）**：
   1. **`HilbertCube.lean`**（Nešetřil–Serra 2008 §4 后半段与超图 Ramsey 解耦）：
      定义 `HilbertCube A k h₀ h`、`CubeNondegenerate h₀ h`、`cubeValues`、`cubeCenter`；
@@ -726,11 +742,13 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
   4. **新主攻方向（结构性定理形式化）**：~~Moser 唯一表示基~~ **已完成**（第三十一轮）；
      ~~Hilbert 立方 ⇒ ET 性质~~ **已完成**（第三十二轮 `HilbertCube.lean`）；
      ~~有限超图 Ramsey k=1、k=2~~ **已完成**（第三十二轮 `FiniteRamsey.lean`）；
-     下一步依次为一般 `k ≥ 3` 的 Erdős–Rado 归纳、2-bounded 分解与 Ramsey 着色的对接
-     （Theorem 4.1 + Corollary 4.2 完整链条）、以及 Erdős–Fuchs 定理的离散形式化；
+     ~~2-bounded 分解与 Ramsey 着色的对接（Theorem 2 完整链条）~~ **已完成**（第三十三轮：
+     `TwoBoundedMain.lean` 给出 `twoBounded_repCount_lower` 与推论 `twoBounded_basis_not_bounded`）；
+     下一步依次为一般 `k ≥ 3` 的 Erdős–Rado 归纳、NS 2004 一般 `(d,h)` 参数化的对接
+     （Theorem 4.1 + Corollary 4.2）、以及 Erdős–Fuchs 定理的离散形式化；
   5. 主定理 `erdos_turan_additive_basis` 仍为唯一 `sorry`，猜想为 `OPEN`，分类为 `PARTIAL`，
      不声称证明或证伪。
 
 ## 交付物清单
 `env.md` · `status.md` · `literature.md` · `proof_attempts.md` · `DIRECTION.md` · `FINAL.md` ·
-`lean/`（36 个形式化模块 + 31 个 `Check*.lean` 验证，含第三十轮 `BCCPrefix`/`Witness280`/`Witness300`/`Witness320`、第三十一轮 `Moser`/`MomentObstruction` 与第三十二轮 `HilbertCube`/`FiniteRamsey`；`fastbuild.sh` 与 `verify_all.sh` 加速/核查脚本；`BUILD_LOG.md` 编译日志）· `experiments/`（Rust/C++/Python 代码+参数+日志+结果+复现命令，含 `bcc_enum.cpp`/`goodfinset_dfs.cpp`/`bisect_n3.py`/`minimize_imports.py`/`minimize_remaining.py`/`compile_bench.json`/`verify_repo.sh`）· `adversary.md`（对抗复核）
+`lean/`（46 个形式化模块 + 32 个 `Check*.lean` 验证，共 78 个源文件，含第三十轮 `BCCPrefix`/`Witness280`/`Witness300`/`Witness320`、第三十一轮 `Moser`/`MomentObstruction`、第三十二轮 `HilbertCube`/`FiniteRamsey` 与第三十三轮 `BinaryCarry`/`FiniteRamseyGeneral`/`TwoBounded*`（10 个 NS 2004 定理 2 形式化模块）；`fastbuild.sh` 与 `verify_all.sh` 加速/核查脚本；`BUILD_LOG.md` 编译日志）· `experiments/`（Rust/C++/Python 代码+参数+日志+结果+复现命令，含 `bcc_enum.cpp`/`goodfinset_dfs.cpp`/`bisect_n3.py`/`minimize_imports.py`/`minimize_remaining.py`/`compile_bench.json`/`verify_repo.sh`）· `adversary.md`（对抗复核）

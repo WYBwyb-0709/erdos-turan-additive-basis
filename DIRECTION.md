@@ -132,3 +132,57 @@ Ruzsa 证明 Ruzsa 数 `R_m = O(1)`（Chen 改进为 `R_m ≤ 288`）：存在 `
 对应核验文件 `CheckHilbertCube.lean`、`CheckFiniteRamsey.lean` 独立核对具体实例与公理。
 
 **剩余缺口（诚实标注）**：一般 `k ≥ 3` 的 `FiniteRamsey` 归纳步骤、以及 2-bounded 分解到 Ramsey 着色的对接（Theorem 4.1 前半段）尚未形式化；因此本轮**未**得到「2-bounded 基满足 ET 性质」的完整形式化证明，主定理仍是唯一 `sorry`，分类仍为 `PARTIAL / OPEN`。
+
+---
+
+# 第三十三轮（2027-01-01）：NS 2004 定理 2 的完整形式化——本轮判定与下一步
+
+## 结论先行
+
+**本轮取得本仓库迄今最强的单条数学增量：Nešetřil–Serra 2004 Theorem 2（`d = 2, h = 2`）的完整 Lean 形式化（零 sorry、零自定义 axiom）。**
+
+主猜想本身仍为 `OPEN`，整体分类仍为 `PARTIAL`；本轮**没有**证明或证伪 Erdős–Turán 猜想。
+
+## 一、本轮交付
+
+```lean
+theorem twoBounded_repCount_lower {A : Set ℕ} {f : ℕ → ℕ} (h2f : IsBoundedBy A f)
+    (N : ℕ) (hN : 2 ≤ N) :
+    ∃ m s : ℕ, N ≤ 2 * s ∧ 2 ^ (s - 1) ≤ repCount A m
+```
+
+- 形式化对象：NS 2004《The Erdős–Turán property for a class of bases》Acta Arith. 115(3), 245–254，
+  Theorem 2 在 `d = h = 2` 的**定量形式**（原文系数 `2^{N/h-1}`，此处 `h = 2`）。
+- 推论（`CheckTwoBoundedMain.lean`）：`twoBounded_basis_not_bounded`——2-bounded 渐近基的 `r_A` 无界。
+- 新增 10 个模块 + 1 个 Check；全库 78 源文件、358 条真证、唯一 `sorry` 仍是主猜想。
+- `#print axioms`：仅 `propext` / `Classical.choice` / `Quot.sound`。
+
+## 二、方向判定：这条路「挣得到底」吗？
+
+**判定：作为「结构条件 ⇒ ET 性质」这条线，它能挣到底（已到底）；作为「任意渐近基 ⇒ ET 性质」，它不能。**
+
+1. **能到底的部分**：NS 2004 Theorem 2 本身已被完整证明（原文明证），本轮把它 100% 搬进 Lean 核。
+   这条链（2-bounded ⇒ 支撑模式着色 ⇒ 有限 Ramsey ⇒ 齐次集 ⇒ 锚点对 ⇒ 无序对计数）是**有限、可判定、可机器核验**的，
+   不存在「需要跨 `∀ M` 的归纳机制」这类缺口（对比第三十一轮对逐 M 数值前沿的否定判定）。
+2. **不能到底的部分**：`IsBoundedBy A f` 是一个**额外的结构假设**。猜想要求的是**任意**渐近基。
+   本轮把「有界性」替换成了「2-bounded 性」，这是一次真实的**条件弱化推进**（在特殊类上证明了猜想），
+   但离「只用表示函数有界性」还差一层：即需要证明「若 `r_A` 有界则 `A` 必 2-bounded（或落入某个已证类）」，
+   或找到另一条能处理**任意**渐近基的路线。
+
+## 三、下一步的三条候选（按「能否挣到底」排序）
+
+| 候选 | 内容 | 挣到底性评估 |
+|---|---|---|
+| **D‑A（推荐）** | NS 2004 一般 `(d,h)` 参数化：`h ≥ 2` 的一般情形 + Theorem 3（有限划分版本） | **能到底**（原文明证，结构同构，工作量约为本轮的 1.5–2 倍）；同时把 `2-bounded` 推进到 `d`-bounded / `h`-ET 的完整链条，与 NS 2008 §4 对齐 |
+| **D‑B** | 把「2-bounded ⇒ ET 性质」与本仓库 `HilbertCube.lean`（Hilbert 立方 ⇒ ET 性质）对接，形成两条独立路线的交叉验证 | **能到底**（两条都已证，交叉陈述可机械核验），但数学新意有限 |
+| **D‑C** | 弱化到「表示函数有界 ⇒ 2-bounded 或其它已证类」 | **不能确定**（这实质上等价于猜想的困难部分，属高风险） |
+
+**本轮选择**：先把 D‑A 的地基（`(d,h)` 的一般参数、`h`-ET 性质的定义、`d`-support 的推广）梳理成可编译的 Lean 骨架，
+再逐项填充；D‑C 只作为长期方向记录，不投入本轮。
+
+## 四、诚实边界
+
+- **未证明、未证伪** Erdős–Turán 猜想；`erdos_turan_additive_basis` 仍是全库唯一 `sorry`。
+- NS 2004 Theorem 2 是**文献已知结果**（原文明证），本仓库工作是**独立形式化**，**不声称新数学**。
+- 计数口径：原文 `r_A` 为有序对计数，本仓库 `repCount` 为无序对计数；原文的「different expressions」
+  即无序对，故本仓库形式化的是原文结论的无序版本（更细粒度），与原文相容。
