@@ -1367,3 +1367,112 @@ theorem/lemma: 409
 sorry:  lean/ErdosTuran/AdditiveBasis.lean:434  (唯一，仍是主猜想)
 axiom: NONE
 ```
+
+---
+
+## 第三十八轮：NS 2008 Cor 4.3 的 `d`-进推广（`SparseBlockD.lean` + `CheckSparseBlockD.lean`，零 sorry）
+
+### 一、目标与成果
+
+NS 2008 综述 §4 在 Corollary 4.3 证明结尾注明：
+
+> The proof of Theorem 4.1 easily extends to `d`-adic expansions with `d ≥ 2`.
+
+本轮把第三十六轮的二进制机制**逐字平移**到任意底数 `d ≥ 2`：
+
+* **基础层**：`dDigit d x i = x / d^i % d`（`d`-进位系数）、
+  `dSupp`（`d`-进支撑）、`carryD`（`d`-进加法进位，`d ≥ 2` 时仍 0/1）、
+  截断恒等式 `div_add_div_add_carryD`（`x/d^m + y/d^m + carryD m = (x+y)/d^m`）
+  与逐位加法恒等式 `carryD_add_eq`（`dx + dy + c = dDigit(x+y) + d·carryD(m+1)`）；
+* **机制层**：`SparseBlockD d l x`（位置 `l·m`（`m ≥ 1`）系数全零）、
+  块传递 `carry_one_gives_bit_d` / `support_block_gives_bit_d`、
+  **精确界** `support_block_le_d : |S_d(x) ∪ S_d(y)| ≤ l·|S_d(x+y)|`；
+* **`d`-进 2-bounded**：`IsBoundedByD`（以 `dSupp` 表述）与
+  `sparseBlockD_isBoundedBy : IsBoundedByD d A (fun k => l * k)`；
+* **具体实例**（`CheckSparseBlockD.lean`）：`d = 3, l = 2` 时 `4 = 11₃`、`5 = 12₃`
+  是成员而 `9 = 100₃` 不是；`S₃(4) = {0,1}`、`S₃(9) = {2}`（decide 数值决定）；
+  计数实例 `|S₃(4) ∪ S₃(5)| = 2 ≤ 2·1`。
+
+### 二、诚实边界（重要）
+
+* `IsBoundedByD`（`d`-进支撑）与 `IsBoundedBy`（二进制支撑 `binSupport`）
+  是**不同谓词**：同一集合可在一种进制下 2-bounded 而在另一种进制下没有
+  相应已证界。NS 2008 原文的 `d`-进推广即按 `d`-进支撑解释 2-bounded。
+* 把 `IsBoundedByD` 连接到 Erdős–Turán 结论需要将 `TwoBounded*` 模块链
+  （`twoBounded_pairs_exists` → `twoBounded_hilbertCube` →
+  `twoBounded_hilbertCube_unbounded`）的支撑概念参数化——**后续工作**；
+  二进制情形的完整连接已由第三十六轮 `SparseBlockET.lean` 机器核验。
+* `dSupp` 非空性（`hKpos`）直接由 `dSupp_nonempty` 给出，**无需**二进制版的
+  支撑求和恒等式 `Σ 2^i = x`；`d`-进的支撑求和恒等式
+  `x = Σ_{i∈S_d(x)} d^i`（`d`-进密度精确计数的核心引理）留作后续（D-H 方向）。
+
+### 三、证明结构
+
+* **块分解复用**：`blockIdx` / `blockI` / `blockI_part_card_le` /
+  `card_filter_one_le_of_block` / `aux_split` 进制无关，从 `SparseBlock.lean`
+  直接复用；`dSupp` 替代 `equivBitIndices`、`mem_dSupp_iff` 替代
+  `mem_binSupport_iff`。
+* **进位链逐字同构**：末端情形（`s₁ = l·(m+1)` 两位系数皆 0、进位 1
+  迫使结果系数为 1）与非末端情形（结果系数为 0 时进位传到 `s₁+1`，
+  与块内「进位 = 1」最大性矛盾）与二进制版完全同构。
+* **变量乘积的显式桥接**：二进制版中「位和与进位的整除推理」由 omega 内建
+  （`2` 是 numeral，可除）；`d` 是变量时 omega 把 `d·c` 当不透明原子，
+  无法除法消去——新增两条显式代数引理：
+  * `dcarry_terminal : r + d·c' = 1 → d ≥ 2 → c' ≤ 1 → r = 1 ∧ c' = 0`；
+  * `dcarry_no_bit : dx+dy+c = d·c' → 1 ≤ dx+dy+c → c' ≤ 1 → c' = 1 ∧ dx+dy+c = d`。
+* **截断恒等式归纳步的原子化**（本轮最重的战术工程）：
+  1. `hmod`（模引理）：`mod_add_mod2` 显式引理处理 `% d`（变量模，omega 不支持）；
+  2. `hdm`（除法桥）：`hSdef`（`carryD(m+1) = S/d`，rfl）+ `Nat.div_add_mod`
+     + `hmod` 组装 `d·carryD(m+1) + 位(x+y) = 位和`；
+  3. `rw [hx, hy, hxy] at ih` 展开 `div_d_pow_succ`；
+  4. **8 个 `generalize` 把全部原子化为纯 fvar**（`A B Z C DX DY BXY CM`），
+     `clear` 全部泛化假设——omega 只见线性原子；
+  5. `key : d·A + d·B + d·C = d·Z`（由 ih 与 hdm 的**原子线性组合**，
+     omega 胜任——`h1 + hdm` 相加即得）；`refine Nat.eq_of_mul_eq_mul_left
+     hpos ?_` + `rw [Nat.mul_add, Nat.mul_add]` 显式消去变量因子 `d`。
+
+### 四、本轮踩过的 Lean 陷阱（可复用的经验）
+
+1. **omega 将「变量 × 变量」乘积整项抽象为原子**（`d * P` 是一个原子）：
+   * 可行：纯原子线性推理（`d·A + d·B + d·C = d·Z` 型组合）omega 胜任；
+   * 不可行：从 `d·C = S` 推 `C = 1` 型**除法消去**——omega 不知原子
+     `d·C` 与 `d`、`C` 的多项式语义，必须用 `Nat.eq_of_mul_eq_mul_left`
+     显式消去（先把目标改写为 `d·LHS = d·RHS` 形状，注意 `rw [Nat.mul_add]`
+     两次分配三层和）。
+2. **`refine Nat.eq_of_mul_eq_mul_left (by omega) ?_` 会失败**：
+   `by omega` 面对目标 `0 < ?a`（metavariable 未定）无法证——必须先
+   `have hpos : 0 < d := by omega` 再 `refine ... hpos ?_`。
+3. **结合括号不是 defeq**：`d*A + (d*B + d*C)` 与 `d*A + d*B + d*C`
+   （左结合） syntactic 不同，`Nat.add_assoc` 非 rfl——`have` 注解必须
+   与目标结合形状完全一致，或统一交给 omega。
+4. **omega 不深入 application 内部化简**：`dDigit 3 9 (2 * 1)` 与
+   `dDigit 3 9 2` 是**不同原子**（尽管 `2*1` defeq `2`）——需要显式
+   `have h1 : dDigit 3 9 2 = 0 := h 1 (by omega)`（defeq 注解归一）。
+5. **`generalize` 必须用纯 fvar**：`set` 引入带 body 的 fvar 会被 omega
+   展开 body 污染（第三十六轮已踩过，本轮再次确认）；
+   `generalize h : e = x at h1 h2 ⊢` 的多位置语法可靠，泛化后 `clear`
+   全部 `h` 假设让 omega 只见纯线性原子。
+6. **`% d`（变量模）omega 不支持**：须显式引理（`mod_add_mod2`）；
+   `/ d`（变量除数）同理——除法语义必须通过显式 rfl 桥
+   （`hSdef : carryD(m+1) = S/d := rfl`）与 `Nat.div_add_mod` 组装。
+7. **`Nat.pow_le_pow_right (hn : 1 ≤ n) (hij : i ≤ j)`**：core 签名
+   第一个参数是底数非零；具体数值 `3 ^ 2 = 9` omega 可 eval（literal pow），
+   但 `3 ^ (2 * m)` 是原子。
+8. **`have hle := carryD_le_one hd t` 的隐参合成失败**（第三十六轮已踩过，
+   本轮又忘了一次）：递归 def 的隐参 `x y` 从 hd 推不出——必须显式类型注解
+   `have hle : carryD d x y t ≤ 1 := carryD_le_one hd t`。
+9. **`intro` 数量要数清**：`Set.mem_ofPred_eq` 展开后 `SparseBlockD d l 0`
+   的 `∀ m, 1 ≤ m → ...` 只有 `intro m _` 两个 binder。
+
+### 五、构建与核查
+
+```
+FASTBUILD OK: compiled 92 modules in 190s
+source files: 92
+theorem/lemma: 433
+sorry:  lean/ErdosTuran/AdditiveBasis.lean:434  (唯一，仍是主猜想)
+axiom: NONE
+```
+
+`CheckSparseBlockD.lean` 的 11 条 `#print axioms` 全部仅
+`[propext, Classical.choice, Quot.sound]`。

@@ -435,3 +435,58 @@ NS 2008 综述 §4 的全部三个可形式化陈述（Theorem 4.1、Corollary 4
 - 本轮是**文献已知结果**（NS 2008 Cor 4.3 结尾一句）的**整数形式化**，
   **不声称新数学**；`2^{K−⌊K/l⌋}` 与原文实数式 `2^{x−x/l}`（`x = log₂ n`）
   在 `K = ⌊x⌋` 处逐点相容（`(K−1)/l ≤ K/l ≤ x/l`）。
+
+---
+
+# 第三十八轮（2027-01-01）：NS 2008 Cor 4.3 的 `d`-进推广——D‑E 收官
+
+## 结论先行
+
+**第三十七轮推荐的 D‑E 已完成（零 sorry、零自定义 axiom）。**
+NS 2008 §4 在 Corollary 4.3 证明结尾注明「The proof of Theorem 4.1 easily
+extends to `d`-adic expansions with `d ≥ 2`」——本轮把第三十六轮的二进制
+机制**逐字平移**到任意底数 `d ≥ 2`：`dDigit` / `carryD` / `dSupp` 基础层、
+截断恒等式 `div_add_div_add_carryD` 与逐位加法恒等式 `carryD_add_eq`
+（二进制版逐字同构）、块传递 `carry_one_gives_bit_d` / `support_block_gives_bit_d`、
+**精确界 `support_block_le_d : |S_d(x) ∪ S_d(y)| ≤ l·|S_d(x+y)|`**、
+`IsBoundedByD`（`d`-进 2-bounded）与 `sparseBlockD_isBoundedBy`。
+主猜想本身仍为 `OPEN`，整体分类仍为 `PARTIAL`。
+
+## 一、本轮交付
+
+| 模块 | 内容 |
+|---|---|
+| `SparseBlockD.lean`（新，549 行，22 条 lemma/theorem） | 基础层（`dDigit` / `dSupp` / `carryD` / 截断恒等式 / 逐位恒等式 / `dDigit_all_zero` / `dSupp_nonempty`）+ 机制层（`SparseBlockD` / 块传递两条 / `support_block_le_d`）+ `IsBoundedByD` / `sparseBlockD_isBoundedBy` + 显式进位代数 `dcarry_terminal` / `dcarry_no_bit` |
+| `CheckSparseBlockD.lean`（新，128 行） | `d = 3, l = 2` 数值实例：`4 = 11₃`、`5 = 12₃ ∈ X_{3,2}`，`9 = 100₃ ∉`；`S₃(4) = {0,1}`、`S₃(9) = {2}`（decide）；计数实例 `|S₃(4) ∪ S₃(5)| = 2 ≤ 2·1`；11 条 `#print axioms` 仅标准三条 |
+
+## 二、NS 2008 §4 形式化完成度（更新）
+
+| 原文陈述 | 状态 |
+|---|---|
+| Theorem 4.1（2-bounded 基含任意大 Hilbert 立方） | ✅ 第三十五轮 `twoBounded_hilbertCube` |
+| Corollary 4.2（2-bounded 基满足 ET 结论） | ✅ 第三十五轮 `twoBounded_hilbertCube_unbounded` |
+| Corollary 4.3（机制 + 结论） | ✅ 第三十六轮 `sparseBlock_isBoundedBy` + `sparseBlock_ET` |
+| Corollary 4.3（密度 `X(n) ≥ 2^{x−x/l}`，`x = log₂ n`） | ✅ 第三十七轮 `sparseBlock_count_lower` |
+| Corollary 4.3 证明的 `d`-进推广（原文一句 "easily extends"） | ✅ 本轮 `support_block_le_d` + `sparseBlockD_isBoundedBy`（`d ≥ 2` 任意底数） |
+
+## 三、诚实边界（本轮新增两条，均已写入源码 docstring）
+
+- **进制谓词不可互换**：`IsBoundedByD`（`dSupp` 表述）与 `IsBoundedBy`
+  （二进制 `binSupport` 表述）是**不同谓词**——同一集合可在一种进制下
+  2-bounded 而在另一种进制下没有相应已证界。把 `d`-进 2-bounded 连接到
+  Erdős–Turán 结论需要将 `TwoBounded*` 模块链（12 个模块）的支撑概念
+  参数化——**后续工作**；二进制情形的完整连接已由第三十六轮机器核验。
+- **`d`-进密度精确计数留作后续**：`|X_{d,l} ∩ [0,d^k)| = d^{k−⌊(k−1)/l⌋}`
+  需要支撑求和恒等式 `x = Σ_{i∈S_d(x)} d^i`（系数唯一性引理），本轮未做；
+  `dSupp` 非空性（`dSupp_nonempty`）已够机制层使用。
+- 本轮是**文献已知结果**（NS 原文一句 "easily extends"）的**形式化**，
+  **不声称新数学**。
+
+## 四、下一步候选
+
+| 候选 | 内容 | 挣到底性评估 |
+|---|---|---|
+| **D‑H（推荐）** | **`d`-进密度精确计数**：`dDigit_sum`（`x = Σ_{i<k} dDigit d x i · d^i`，截断和恒等式归纳）+ 系数唯一性 ⟹ `|X_{d,l} ∩ [0,d^k)| = d^{k−⌊(k−1)/l⌋}` | **能到底**（第 36 轮二进制版同构，把 `2` 换 `d`、加 `dDigit_sum` 与唯一性引理） |
+| **D‑I（推荐）** | **TwoBounded 链支撑参数化**：把 `binSupport` 抽象为一般支撑函数 `S : ℕ → Finset ℕ`，使 `twoBounded_hilbertCube_unbounded` 对 `dSupp` 同样成立 | **能到底**（机械参数化，但涉及 12 个模块；完成后 `d`-进 2-bounded ⇒ ET 结论全线打通） |
+| **D‑J** | NS 2004 一般 `(d,h)` 参数化 | 工作量大，边际收益递减 |
+| ~~D‑F~~ / ~~D‑G~~ / ~~D‑E~~ | ~~NS 2008 Cor 4.3~~ / ~~密度下界~~ / ~~`d`-进推广~~ | **已完成** |

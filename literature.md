@@ -876,6 +876,7 @@ def IsBoundedBy (A : Set ℕ) (f : ℕ → ℕ) : Prop :=
 | **Corollary 4.3**（机制部分） | `sparseBlock_isBoundedBy : (∀ a ∈ A, SparseBlock l a) → (∀ n, ∃ x ∈ A, ∃ y ∈ A, n = x+y) → IsBoundedBy A (fun k => l*k)`；精确界 `support_block_le : |S(x)∪S(y)| ≤ l·|S(x+y)|` | `SparseBlock.lean` |
 | **Corollary 4.3**（结论部分） | `sparseBlock_ET`：`X_l` 的每个加法基满足 ET 猜想结论（`¬ IsBounded A`） | `SparseBlockET.lean` |
 | **Corollary 4.3**（密度部分，整数形式） | `sparseBlock_density : |X_l ∩ [0, 2^k)| = 2^{k − ⌊(k−1)/l⌋}` | `SparseBlockDensity.lean` |
+| **Corollary 4.3 证明的 `d`-进推广**（原文一句 "easily extends"） | `support_block_le_d : |S_d(x)∪S_d(y)| ≤ l·|S_d(x+y)|`；`sparseBlockD_isBoundedBy : IsBoundedByD d A (fun k => l*k)` | `SparseBlockD.lean` |
 
 ### 五、需要诚实标注的细节
 
@@ -959,3 +960,35 @@ def IsBoundedBy (A : Set ℕ) (f : ℕ → ℕ) : Prop :=
    零 `import Mathlib`），如实标注。
 2. 这是**文献已知结果**的**形式化**，**不构成新数学**；**不改变**主猜想的
    `OPEN` 状态（唯一 `sorry` 仍在 `AdditiveBasis.lean:434`）。
+
+## 第三十八轮文献补充（2027-01-01）：Corollary 4.3 证明的 `d`-进推广
+
+### 一、原文（接第三十六/三十七轮核对）
+
+NS 2008 综述 §4 在 Corollary 4.3 的证明结尾注明：
+
+> The proof of Theorem 4.1 easily extends to `d`-adic expansions with `d ≥ 2`.
+
+### 二、本仓库形式化对应（第三十八轮 `SparseBlockD.lean`）
+
+| 原文成分（`d`-进） | 本仓库声明 | 文件 |
+|---|---|---|
+| `d`-进位系数与支撑 | `dDigit d x i = x / d^i % d`；`dSupp d x`（`mem_dSupp_iff` / `dSupp_nonempty`） | `SparseBlockD.lean` |
+| `d`-进加法进位（`d ≥ 2` 时仍 0/1） | `carryD` + `carryD_le_one` | `SparseBlockD.lean` |
+| 截断恒等式（二进制 `div_add_div_add_carry` 同构） | `div_add_div_add_carryD : x/d^m + y/d^m + carryD d x y m = (x+y)/d^m` | `SparseBlockD.lean` |
+| 逐位加法恒等式（二进制 `carry_add_eq` 同构） | `carryD_add_eq : dx + dy + c = dDigit d (x+y) m + d·carryD d x y (m+1)` | `SparseBlockD.lean` |
+| 块传递（`(S_d(x)∪S_d(y)) ∩ I_m ≠ ∅ ⇒ S_d(x+y) ∩ I_m ≠ ∅`） | `carry_one_gives_bit_d` / `support_block_gives_bit_d`（进位链最大元论证逐字同构） | `SparseBlockD.lean` |
+| `|S(x)∪S(y)| ≤ l·|S(x+y)|` 的 `d`-进版 | `support_block_le_d`（精确界；块分解 `blockI` 与计数框架直接复用） | `SparseBlockD.lean` |
+| 2-bounded 的 `d`-进解释 | `IsBoundedByD`（`dSupp` 表述）；`sparseBlockD_isBoundedBy : X_{d,l}` 的每个基是 `d`-进 2-bounded（`f(k) = l·k`） | `SparseBlockD.lean` |
+
+### 三、诚实标注
+
+1. **进制谓词不可互换**：`IsBoundedByD`（`dSupp` 表述）与 `IsBoundedBy`
+   （二进制 `binSupport` 表述）是**不同谓词**。把 `d`-进 2-bounded 连接到
+   Erdős–Turán 结论需要将 `TwoBounded*` 模块链的支撑概念参数化——后续工作
+   （二进制情形的完整连接已由第三十六轮 `SparseBlockET.lean` 机器核验）。
+2. `d`-进密度精确计数（`|X_{d,l} ∩ [0,d^k)| = d^{k−⌊(k−1)/l⌋}`）需要
+   支撑求和恒等式 `x = Σ_{i∈S_d(x)} d^i`，本轮未做，如实标注为后续。
+3. 这是**文献已知结果**（NS 原文一句 "easily extends"）的**形式化**，
+   **不构成新数学**；**不改变**主猜想的 `OPEN` 状态（唯一 `sorry` 仍在
+   `AdditiveBasis.lean:434`）。
