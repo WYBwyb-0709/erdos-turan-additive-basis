@@ -1,6 +1,6 @@
 # 最终报告：Erdős–Turán 加法基猜想
 
-日期：2027-01-01（第三十四轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
+日期：2027-01-01（第三十五轮更新）｜角色：自主数学研究 Agent｜定义域：ℕ₀（非负整数）
 
 ## 结论归类
 
@@ -321,9 +321,10 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
 
 ## 6. 诚实性声明与下一步建议
 
-- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 370 条辅助引理/定理（第三十二轮时点为 286 条；
+- **未证明、未证伪**。本工作中唯一经机器检验的数学陈述是 384 条辅助引理/定理（第三十二轮时点为 286 条；
   第三十三轮新增 72 条：10 个 `TwoBounded*`/`BinaryCarry`/`FiniteRamseyGeneral` 模块 + `CheckTwoBoundedMain`；
   第三十四轮新增 12 条：`TwoBoundedTagged` / `TwoBoundedPartition` / `CheckTwoBoundedPartition`；
+  第三十五轮新增 14 条：`TwoBoundedPairs` / `TwoBoundedCube` / `CheckTwoBoundedCube`（另 `TwoBoundedTagged` 薄层化后净减 1 条重复）；
   13 条 `AdditiveBasis.lean`、
   6 条 `Koenig.lean`、11 条 `Rho.lean`、9 条 `MixRadix.lean`、12 条 `Theorem57.lean`、8 条 `Tau.lean`、
   22 条 `AlphaBounds.lean`、9 条 `LimitEquiv.lean`、8 条 `NativeRho70.lean`、5 条 `Theorem69.lean`、
@@ -690,6 +691,39 @@ Cor 3.4、Theorem 6.9 均为文献已知结果，本工作为独立形式化，�
      机器检验 Moser 1962 定理 `∀ n, ∃! (x,y) ∈ A², n = x + 2y`（四进制 0/1 数字集），
      精确刻画非对称线性形式允许唯一表示基而对称 `x+y` 不允许的分界线；
      `CheckMoser.lean` 独立核验。另形式化 `MomentObstruction.lean`（矩方法常数障碍，2 条真证）。全库现为 **266 条 `theorem`/`lemma` 真证 + 1 个 sorry（仅主定理）**。
+
+- **第三十五轮（NS 2008 Theorem 4.1 / Corollary 4.2 的完整形式化，零 sorry）**：
+  1. **本轮的结构性洞见（非新数学）**：第三十四轮骨架里的锚点对 `(anch false j, anch true j)`
+     **携带同一模式** `β.1.2 (idx j)` 却落在**两个不同窗口**——与 NS 2008 §4 的配对
+     `(a_{2i-1}, a_{2i})`（同模式、异窗口）**完全同构**。因此 **NS 2008 Theorem 4.1 的结论
+     可由已有的 NS 2004 机器骨架廉价推出**，不必重做 NS 2008 那套独立的超图 Ramsey 论证；
+  2. **`TwoBoundedPairs.lean`（新，676 行）**：「配对构造」骨架
+     `twoBounded_pairs_exists`——给出 `s` 对 `(u j, v j)`，满足 `u j < v j`（同模式异窗口，
+     新增合取项）、`S σ ∈ P t`、`S σ + S(¬σ) = m`、`σ ↦ S σ` 单射；
+     `TwoBoundedSetup.lean` 新增 `valPattern_lt`（同一非空模式在更大窗口读出的值严格更大）；
+  3. **`TwoBoundedCube.lean`（新）**：
+     - `selVec`（子集 `J ⊆ [0,s)` → 选择向量 `ℕ → Bool`）与 `selVec_eq_true_iff` / `selVec_inj`；
+     - `sum_filter_v` / `sum_filter_u` / `sum_selVec`（求和拆分）；
+     - **核心恒等式 `cubeElem_eq_sum_selVec`**：`cubeElem (∑_j u j) (fun j => v j - u j) J
+       = ∑_j (if selVec s J j then v j else u j)`；
+     - **`twoBounded_hilbertCube`（Nešetřil–Serra 2008 Theorem 4.1）**：若 `A` 以 `f` 为
+       2-bounded，则对每个 `N ≥ 2` 存在维数 `s`（`N ≤ 2 s`）的非退化 Hilbert 立方 `H_s ⊆ A`；
+     - **`twoBounded_hilbertCube_unbounded`（NS 2008 Corollary 4.2）**：2-bounded 加法基满足
+       Erdős–Turán 性质（`¬ IsBounded A`）——**不经无序对计数的第二条独立路线**，
+       末端直接复用 `HilbertCube.lean` 的 `repCount_ge_two_pow_pred_of_hilbertCube`；
+  4. **重构（`TwoBoundedTagged.lean` → 薄层）**：691 行 → 137 行，
+     `import ErdosTuran.TwoBoundedPairs`，只保留 NS 2004 Proof of Theorem 2 的最后一步
+     「由选取向量族计数」。**对外 API 一字未改**，`TwoBoundedMain.lean` /
+     `TwoBoundedPartition.lean` 无需改动即通过编译；
+  5. **具体实例**（`CheckTwoBoundedCube.lean`）：`univ_has_large_hilbertCube`（`Set.univ` 含
+     维数 ≥ 4 的非退化 Hilbert 立方）、`univ_hilbertCube_unbounded` 与 `univ_not_bounded_by_2004`
+     （两条路线结论一致）、`selVec` 的 4 项具体计算、`cubeElem_eq_sum_selVec` 的具体验证；
+  6. `#print axioms` 核查：16 条声明全部仅依赖 `propext` / `Classical.choice` / `Quot.sound`，
+     **零 `sorry`、零自定义 axiom**；全库 **84 源文件 / 384 条真证 / 唯一 `sorry` 仍是主猜想**；
+  7. **诚实标注**：这仍是 NS 2008 的**充分条件**（2-bounded ⇒ 含任意大 Hilbert 立方 ⇒ ET 性质），
+     **不是 Erdős–Turán 猜想本身**；主猜想仍 `OPEN`、分类仍 `PARTIAL`。
+     本轮的「第二条独立路线」是对**已有文献结果**的**形式化组织方式**的改进
+     （省去 NS 2008 那套独立的超图 Ramsey 论证），**不是新的数学定理**。
 
 - **第三十四轮（NS 2004 Theorem 3 划分版的完整形式化，零 sorry）**：
   1. **`TwoBoundedTagged.lean`**：把第三十三轮的证明主体**泛化为带标签版本**

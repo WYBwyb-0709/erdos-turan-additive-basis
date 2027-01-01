@@ -16,13 +16,13 @@
 | 路径 | 内容 |
 |---|---|
 | [`FINAL.md`](FINAL.md) | 最终报告与结论归类 |
-| [`DIRECTION.md`](DIRECTION.md) | 第三十一轮方向可行性判定（为何停止逐 M 数值前沿、转向结构性定理）+ 第三十二轮 M3 进展 + 第三十三轮 NS 2004 定理 2（2-bounded ⇒ ET 性质）完整形式化 + 第三十四轮 NS 2004 定理 3（划分版）完整形式化 |
+| [`DIRECTION.md`](DIRECTION.md) | 第三十一轮方向可行性判定（为何停止逐 M 数值前沿、转向结构性定理）+ 第三十二轮 M3 进展 + 第三十三轮 NS 2004 定理 2（2-bounded ⇒ ET 性质）完整形式化 + 第三十四轮 NS 2004 定理 3（划分版）完整形式化 + 第三十五轮 NS 2008 定理 4.1（2-bounded ⇒ 任意大 Hilbert 立方）与到 ET 结论的第二条独立路线完整形式化 |
 | [`env.md`](env.md) | 阶段 0 环境与权限探测、资源决策 |
 | [`status.md`](status.md) | 状态核查（OPEN + 依据） |
 | [`literature.md`](literature.md) | 已知结果地图与障碍清单（逐条带 DOI） |
 | [`proof_attempts.md`](proof_attempts.md) | 五条主攻方向的尝试、失败点与精确障碍 |
 | [`adversary.md`](adversary.md) | 独立对抗复核（0 致命 / 2 中等 / 3 轻微，均已修正） |
-| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（48 个形式化模块，含新增 BCCPrefix / Witness280 / Witness300 / Witness320 / Moser / MomentObstruction / HilbertCube / FiniteRamsey / BinaryCarry / FiniteRamseyGeneral / TwoBoundedSetup / TwoBoundedColor / TwoBoundedRamsey / TwoBoundedFill / TwoBoundedRead / TwoBoundedExtract / TwoBoundedSupport / TwoBoundedTagged / TwoBoundedMain / TwoBoundedPartition + 33 个验证文件，共 81 个源文件）。**370 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；全库已消除 `import Mathlib`（均改为精确最小导入）。文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`），第三十二轮结构性定理 `HilbertCube.lean`（非退化 Hilbert 立方 ⇒ ET 性质）与 `FiniteRamsey.lean`（有限 k-子集超图 Ramsey 的 k=1、k=2 完整真证），以及第三十三轮 **Nešetřil–Serra 2004 Theorem 2（d=2, h=2）的完整定量形式化**（`TwoBoundedMain.lean`：`twoBounded_repCount_lower`：2-bounded 渐近基 ⇒ `r_A(m) ≥ 2^{N/2-1}` 无界），第三十四轮 **NS 2004 Theorem 3（划分版，`d=2,h=2`）的完整形式化**（`TwoBoundedPartition.lean`：`twoBounded_partition_some_part_ET`：有限划分的某一块必具二阶 ET 性质）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一/三十二/三十三/三十四轮 |
+| [`lean/`](lean/) | Lean 4 形式化代码 + 编译日志（50 个形式化模块，含新增 BCCPrefix / Witness280 / Witness300 / Witness320 / Moser / MomentObstruction / HilbertCube / FiniteRamsey / BinaryCarry / FiniteRamseyGeneral / TwoBoundedSetup / TwoBoundedColor / TwoBoundedRamsey / TwoBoundedFill / TwoBoundedRead / TwoBoundedExtract / TwoBoundedSupport / TwoBoundedPairs / TwoBoundedTagged / TwoBoundedMain / TwoBoundedPartition / TwoBoundedCube + 34 个验证文件，共 84 个源文件）。**384 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）+ 零自定义数学 axiom**；全库已消除 `import Mathlib`（均改为精确最小导入）。文献地图清单 100% 形式化，新增 BCC Lemma 2.6/3.1 前缀剪枝骨架、GoodFinset 3 280/300/320 纯内核真证、精确阈值 N(3)=324、Moser 唯一表示基（`Moser.lean`：`∀ n, ∃! (x,y) ∈ A², n = x + 2y`），第三十二轮结构性定理 `HilbertCube.lean`（非退化 Hilbert 立方 ⇒ ET 性质）与 `FiniteRamsey.lean`（有限 k-子集超图 Ramsey 的 k=1、k=2 完整真证），第三十三轮 **Nešetřil–Serra 2004 Theorem 2（d=2, h=2）的完整定量形式化**（`TwoBoundedMain.lean`：`twoBounded_repCount_lower`：2-bounded 渐近基 ⇒ `r_A(m) ≥ 2^{N/2-1}` 无界），第三十四轮 **NS 2004 Theorem 3（划分版，`d=2,h=2`）的完整形式化**（`TwoBoundedPartition.lean`：`twoBounded_partition_some_part_ET`：有限划分的某一块必具二阶 ET 性质），第三十五轮 **Nešetřil–Serra 2008 Theorem 4.1 与 Corollary 4.2 的完整形式化**（`TwoBoundedCube.lean`：`twoBounded_hilbertCube`：2-bounded 基含任意大的非退化 Hilbert 立方；`twoBounded_hilbertCube_unbounded`：**不经无序对计数**的第二条 ET 路线）。加速方案见 [`lean/fastbuild.sh`](lean/fastbuild.sh) 与 `lean/BUILD_LOG.md` 第三十一/三十二/三十三/三十四/三十五轮 |
 | [`experiments/`](experiments/) | Rust 计算实验（代码、参数、日志、结果、复现命令） |
 
 ## 形式化（`lean/`）
@@ -238,6 +238,57 @@ n≤70 使 repCount≥3，故 M≤2 的基与唯一表示基不可能，零 sorr
 - **冗余假设清理**：`IsBoundedBy_isAsymptoticBasis`：2-bounded 分解蕴含二阶渐近基（此前 `twoBounded_basis_not_bounded` 的渐近基假设是冗余的）。
 - **具体实例（`CheckTwoBoundedPartition.lean`）**：`univ_partition_some_part_ET`——把 2-bounded 基 `Set.univ` 分成偶数集与奇数集，则至少有一块的表示函数无界。
 - `#print axioms` 核查：上述 10 条声明全部仅依赖 `propext` / `Classical.choice` / `Quot.sound`，**零 `sorry`、零自定义 axiom**。
+
+**第三十五轮新增 2 个模块（`TwoBoundedPairs` / `TwoBoundedCube`）+ `CheckTwoBoundedCube`，零 sorry——Nešetřil–Serra 2008 Theorem 4.1 / Corollary 4.2 的完整形式化，以及到 ET 结论的**第二条独立路线**：**
+
+- **本轮的结构性洞见（非新数学）**：NS 2004 骨架里的锚点对 `(anch false j, anch true j)` **携带同一模式** `β.1.2 (idx j)` 却落在**两个不同窗口**——这与 NS 2008 §4 的配对 `(a_{2i-1}, a_{2i})`（同模式、异窗口）**完全同构**。因此 **NS 2008 Theorem 4.1 的结论可由已有的 NS 2004 机器骨架廉价推出**，不必重做 NS 2008 那套独立的超图 Ramsey 论证。
+- **骨架增强（`TwoBoundedPairs.lean`，新）**：在 `twoBounded_pairs_exists` 的结论中新增合取项 `∀ j, u j < v j`；`TwoBoundedSetup.lean` 新增 `valPattern_lt`（同一非空模式在更大窗口读出的值严格更大）。
+
+  ```lean
+  theorem twoBounded_pairs_exists {A : Set ℕ} {f : ℕ → ℕ} {Tag : Type}
+      [Fintype Tag] [DecidableEq Tag] (h2f : IsBoundedBy A f) (N : ℕ) (hN : 2 ≤ N)
+      (P : Tag → Set ℕ) (tag : ℕ → Tag) (htag : ∀ a ∈ A, a ∈ P (tag a)) :
+      ∃ (t : Tag) (s : ℕ) (u v : Fin s → ℕ) (m : ℕ),
+        N ≤ 2 * s ∧
+        (∀ σ : ℕ → Bool, (∑ j : Fin s, if σ (j : ℕ) then v j else u j) ∈ P t) ∧
+        (∀ σ : ℕ → Bool, (∑ j : Fin s, if σ (j : ℕ) then v j else u j) +
+          (∑ j : Fin s, if !(σ (j : ℕ)) then v j else u j) = m) ∧
+        (∀ σ σ' : ℕ → Bool,
+          (∑ j : Fin s, if σ (j : ℕ) then v j else u j) =
+            (∑ j : Fin s, if σ' (j : ℕ) then v j else u j) →
+          ∀ j : Fin s, σ (j : ℕ) = σ' (j : ℕ)) ∧
+        (∀ j : Fin s, u j < v j)
+  ```
+
+- **重构（`TwoBoundedTagged.lean` → 薄层）**：691 行 → 137 行，`import ErdosTuran.TwoBoundedPairs`，只保留 NS 2004 Proof of Theorem 2 的最后一步「由选取向量族计数」。**对外 API 一字未改**，`TwoBoundedMain.lean` / `TwoBoundedPartition.lean` 无需改动即通过编译。
+- **主定理（`TwoBoundedCube.lean`，新）**：
+
+  ```lean
+  theorem twoBounded_hilbertCube {A : Set ℕ} {f : ℕ → ℕ} (h2f : IsBoundedBy A f)
+      (N : ℕ) (hN : 2 ≤ N) :
+      ∃ (s : ℕ) (h0 : ℕ) (h : Fin s → ℕ),
+        N ≤ 2 * s ∧ HilbertCube A s h0 h ∧ CubeNondegenerate h0 h
+
+  theorem twoBounded_hilbertCube_unbounded {A : Set ℕ} {f : ℕ → ℕ} (h2f : IsBoundedBy A f) :
+      ¬ IsBounded A
+  ```
+
+  前者即 **NS 2008 Theorem 4.1**（任何 2-bounded 基含任意大的 Hilbert 立方）；
+  后者即 **NS 2008 Corollary 4.2**（2-bounded 加法基满足 ET 猜想）。
+  构造：`h0 := ∑_j u j`、`h j := v j - u j`；核心恒等式
+
+  ```lean
+  lemma cubeElem_eq_sum_selVec {s : ℕ} (u v : Fin s → ℕ) (J : Finset (Fin s))
+      (huv : ∀ j : Fin s, u j ≤ v j) :
+      cubeElem (∑ j : Fin s, u j) (fun j => v j - u j) J
+        = ∑ j : Fin s, if selVec s J (j : ℕ) then v j else u j
+  ```
+
+  把子集 `J ⊆ [0,s)` 编码为选择向量 `selVec`，其和恰是骨架的元素族 `S σ`；
+  `HilbertCube A s h0 h` 由 `S (selVec s J) ∈ A` 得到，非退化性 `CubeNondegenerate` 由骨架单射性经 `selVec_inj` 得到。
+- **第二条独立路线**：R1（第三十三/三十四轮）走「2-bounded ⇒ 锚点对 ⇒ `2^(s-1)` 个无序对 ⇒ `repCount` 无界」（NS 2004 路线）；R2（本轮）走「2-bounded ⇒ 锚点对 ⇒ Hilbert 立方 ⇒ 立方值集合在 `v ↦ n−v` 下封闭 ⇒ `repCount` 无界」（NS 2008 路线），末端直接复用 `HilbertCube.lean` 的 `repCount_ge_two_pow_pred_of_hilbertCube`，**完全不经过无序对计数**。
+- **具体实例（`CheckTwoBoundedCube.lean`）**：`univ_has_large_hilbertCube`（`Set.univ` 含维数 ≥ 4 的非退化 Hilbert 立方）、`univ_hilbertCube_unbounded` 与 `univ_not_bounded_by_2004`（两条路线结论一致）、`selVec` 的 4 项具体计算、`cubeElem_eq_sum_selVec` 的具体验证。
+- `#print axioms` 核查：16 条声明全部仅依赖 `propext` / `Classical.choice` / `Quot.sound`，**零 `sorry`、零自定义 axiom**。全库 **84 源文件 / 384 条真证声明 / 唯一 `sorry` 仍是主猜想 `AdditiveBasis.lean:434` / 零自定义 axiom**。
 - **诚实标注**：这仍是 NS 2004 的**充分条件**（2-bounded + 有限划分 ⇒ 某块 ET），**不是 Erdős–Turán 猜想本身**；主猜想仍 `OPEN`、分类仍 `PARTIAL`。
 
 Lean 合计 **370 条 `theorem`/`lemma` 真证声明 + 1 个 sorry（仅主定理）、零自定义数学 axiom**。

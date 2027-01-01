@@ -792,3 +792,99 @@ R_W(16)=9（奇，k=8∈W）、R_W(17)=0（偶）、R_W(14)=8（偶，k=7∉W �
    在有限划分的语境下两者等价，且反证形式更便于机器核验。
 5. **定位不变**：Theorem 3 仍是 NS 2004 的**文献已知结果**（原文明证），本仓库工作是**独立形式化**，
    **不声称新数学**，**不改变** Erdős–Turán 猜想本身的 `OPEN` 状态。
+
+---
+
+## 第三十五轮文献补充（2027-01-01）：Nešetřil–Serra 2008 综述 §4 逐句核对与 Theorem 4.1 的形式化
+
+本轮下载并逐句核对 NS 2008 综述原文（作者 offprint：`https://kam.mff.cuni.cz/~kamserie/serie/clanky/2008/s891.pdf`），
+把 **Theorem 4.1 / Corollary 4.2** 完整形式化进仓库。
+
+### 一、文献条目
+
+- **J. Nešetřil, O. Serra, *On a conjecture of Erdős and Turán for additive basis*, J. Number Theory 122 (2008), 891–898.**
+  - 综述性质：作者自述「We survey some results related to this still wide open conjecture,
+    some of them suggesting a positive answer and some in the opposite direction.」
+  - 与 NS 2004（Acta Arith. 115(3)）的关系：§4 是 2004 结果的**综述与再包装**，
+    用 Hilbert 立方给出结构性解释，并推广到 `d`-进位。
+
+### 二、§4 原文逐句摘录与核对（本轮依据）
+
+> **Definition（(4.3)）**：An additive basis `A` is 2–bounded if there is a function `f : ℕ → ℕ`
+> such that, **for each n**, there are `x, y ∈ A` verifying
+> `n = x+y` and `|S(x) ∪ S(y)| ≤ f(|S(n)|)`.
+
+**核对结论**：与本仓库 `lean/ErdosTuran/TwoBoundedSetup.lean` 的
+
+```lean
+def IsBoundedBy (A : Set ℕ) (f : ℕ → ℕ) : Prop :=
+  ∀ n, ∃ x ∈ A, ∃ y ∈ A, n = x + y ∧ (binSupport x ∪ binSupport y).card ≤ f (binSupport n).card
+```
+
+**完全一致**（`S` 即 `binSupport`）。
+
+> **Theorem 4.1.** Any 2–bounded base contains arbitrarily large Hilbert cubes.
+
+> **Corollary 4.2 ([22]).** A 2–bounded additive basis verifies the ET conjecture.
+
+> Proof（Theorem 4.1）：`l = f(k)`；取等差数列 `P`（首项 `l`、公差 `l`、长度 `r = r(k, 2k, k^{2l+1})`）；
+> 对每个 `k`-子集 `U ⊂ P` 着色：由 `|S(x) ∪ S(y)| ≤ l` 得 `S(x) ∪ S(y) ⊂ ⋃_{u∈U} [u−l+1, u]`；
+> 记 `x_i = (x_{i1}, …, x_{il})` 为窗口位向量，`x_U = (x_1, …, x_k)`；
+> 由于 `P` 的元素互距 `l`，`x_U` 或 `y_U` 中至少一半的 `l`-元组非全零；
+> 故 `k`-子集至多 `k^{2l+1}` 色；Ramsey 得齐次集 `Z ⊂ P`，`|Z| = 2k`，公共颜色
+> `α = ((α_{1,1}, …, α_{1,l}), …, (α_{k,1}, …, α_{k,l}))`。
+> 令 `z₁ < … < z_{2k}` 为 `Z` 的元素，`a_i = Σ_{j=1}^{l} α_{⌈i/2⌉,j} 2^{z_i−l+j}`（`1 ≤ i ≤ 2k`）。
+> 因 `Z` 的元素互距至少 `l`，`S(a_1), …, S(a_{2k})` 两两不交。
+> 令 `A' = {a_1,a_2} + {a_3,a_4} + ⋯ + {a_{2k−1},a_{2k}}`。
+> 则 `A' ⊆ A`；且由着色定义，至少 `k/2` 个 `{a_{2i−1}, a_{2i}}` 不同于 `{0}`。
+> 故 `A'` 是 Hilbert 立方（`h_0 = a_1 + a_3 + ⋯ + a_{2k−1}`，`h_i = a_{2i} − a_{2i−1}`，`i > 0`），
+> 其基数 `|A'| = 2^{k/2}`。
+
+> **Corollary 4.3.** For every `ε > 0` there is a set `X ⊂ ℕ` with `X(n) > n^{1−ε}`
+> such that every additive basis `A ⊂ X` is 2–bounded. In particular `A` verifies the ET–Conjecture.
+> Proof. 令 `l` 为正整数，`X` 为满足 `x_{lm} = 0`（`m ≥ 1`）的整数 `x = Σ_{i≥0} x_i 2^i` 的集合。
+> 对 `x, x' ∈ X` 与每个区间 `I_m = [lm+1, l(m+1)]`，若 `(S(x) ∩ S(y)) ∩ I_m` 非空，
+> 则 `S(x+y) ∩ I_m` 亦非空。因此 `|S(x) ∪ S(x')| ≤ l|S(x + x')|`，
+> 故每个基 `A ⊂ X` 是 `d`-bounded。取 `l > ⌈1/ε⌉` 则
+> `X(n) ≥ 2^{x−x/l} > 2^{x(1−ε)} = n^{1−ε}`，其中 `x = log₂ n`。
+
+> （§4 末）「The proof of Theorem 4.1 easily extends to `d`-adic expansions with `d ≥ 2`.
+> In this case the support `S_d(x)` of an element `x = Σ_{i≥0} x_i d^i` is the set of indices
+> for which `x_i` is nonzero, and the ET conjecture holds `d`-bounded basis
+> (verifying (4.3) with `S_d` in the place of `S`).」
+
+### 三、原文证明机制 → 本仓库 Lean 的逐项对应
+
+| NS 2008 §4 原文 | 本仓库 Lean（`TwoBoundedCube.lean` / `TwoBoundedPairs.lean`） |
+|---|---|
+| `l = f(k)`，等差数列 `P`，`k`-子集按窗口位向量着色 | `TwoBoundedColor` / `twoBoundedColor`（NS 2004 骨架里**同一个**着色机制） |
+| 公共颜色 `α = ((α_{1,1},…),(α_{k,l}))` | `β.1.2 i = patternAt B (apF B L i) a`（非空窗口模式集） |
+| `a_i = Σ_j α_{⌈i/2⌉,j} 2^{z_i−l+j}` | `u j = valPattern B (apF B L (anch false j)) (β.1.2 (idx j))`、`v j = valPattern B (apF B L (anch true j)) (β.1.2 (idx j))` |
+| 锚点对 `{a_{2i−1}, a_{2i}}`（同模式、异窗口） | `(anch false j, anch true j)` 携带**同一模式** `β.1.2 (idx j)` 却落在**两个不同窗口**；`u j < v j` 由 `valPattern_lt` + `apF_strictMono` 给出 |
+| `A' = {a_1,a_2} + {a_3,a_4} + ⋯` | `h0 := ∑_j u j`，`h j := v j − u j` |
+| `h_0 = a_1 + a_3 + ⋯ + a_{2k−1}` | `h0 = ∑_j u j` |
+| `h_i = a_{2i} − a_{2i−1}` | `h j = v j − u j` |
+| `A' ⊆ A` | `HilbertCube A s h0 h`；`selVec` 把子集 `J ⊆ [0,s)` 编码成选择向量，`S (selVec s J) ∈ A` |
+| `\|A'\| = 2^{k/2}`（非退化） | `CubeNondegenerate h0 h`（由骨架单射性 `σ ↦ S σ` 经 `selVec_inj` 得到） |
+
+### 四、三个定理的本仓库对应物
+
+| 原文 | 本仓库声明 | 文件 |
+|---|---|---|
+| **Theorem 4.1** | `twoBounded_hilbertCube : IsBoundedBy A f → N ≥ 2 → ∃ s h0 h, N ≤ 2*s ∧ HilbertCube A s h0 h ∧ CubeNondegenerate h0 h` | `TwoBoundedCube.lean` |
+| **Corollary 4.2** | `twoBounded_hilbertCube_unbounded : IsBoundedBy A f → ¬ IsBounded A` | `TwoBoundedCube.lean` |
+| Corollary 4.3 | *（未形式化；列为下一轮候选 D‑F）* | — |
+
+### 五、需要诚实标注的细节
+
+1. **定义域差异**：NS 2004 原文的 bounded 定义只要求对 `n ∈ A + A` 成立；
+   NS 2008 的 (4.3) 与本仓库 `IsBoundedBy` 都要求对**每个** `n` 成立。
+   本仓库采用**更强**的假设，故结论仍正确；两者不冲突。
+2. **计数口径**：NS 2008 的 `r_A(n)` 统计**无序**对（`a ≤ a'`），与本仓库 `repCount` **一致**；
+   而 NS 2004 的 `r_A` 是有序计数。两篇原文的计数口径不同，本仓库已在相应文件中分别标注。
+3. **本轮的关键发现（结构性洞见，非新数学）**：NS 2008 §4 的配对构造与本仓库
+   NS 2004 骨架里的锚点对**同构**，因此 Theorem 4.1 的结论可由已有骨架**廉价推出**，
+   无需重做 NS 2008 那套独立的超图 Ramsey 论证。这是对**已有文献结果**的形式化组织方式的改进，
+   **不构成新的数学定理**，**不改变** Erdős–Turán 猜想本身的 `OPEN` 状态。
+4. **位置**：NS 2008 是**综述**，其 Theorem 4.1 的证明内容即 NS 2004 [22] 的论证
+   （Corollary 4.2 明确标注「([22])」）。本仓库形式化的是该论证的 Hilbert 立方版本。

@@ -237,3 +237,98 @@ theorem twoBounded_repCount_lower {A : Set ℕ} {f : ℕ → ℕ} (h2f : IsBound
 - 计数口径：原文 `r_A` 为有序对计数，本仓库 `repCount` 为无序对计数；原文的「different expressions」
   即无序对，故本仓库形式化的是原文结论的无序版本（更细粒度），与原文相容。
 - 划分版定理的**互不相交性未被使用**（只需覆盖），这比原文假设更弱，属精确性改进而非差异。
+
+# 第三十五轮（2027-01-01）：NS 2008 定理 4.1 的完整形式化——D‑B 收官，并开出第二条独立路线
+
+## 结论先行
+
+**第三十四轮推荐的 D‑B 与 D‑D 已在同一轮内完成（零 sorry、零自定义 axiom）。**
+主猜想本身仍为 `OPEN`，整体分类仍为 `PARTIAL`；本轮**没有**证明或证伪 Erdős–Turán 猜想。
+
+## 一、本轮交付
+
+| 模块 | 内容 |
+|---|---|
+| `TwoBoundedPairs.lean`（新） | 「配对构造」骨架 `twoBounded_pairs_exists`：给出 `s` 对 `(u j, v j)`，满足 `u j < v j`（同模式异窗口）、`S σ ∈ P t`、`S σ + S(¬σ) = m`、`σ ↦ S σ` 单射 |
+| `TwoBoundedTagged.lean`（**改写为薄层**） | 691 行 → 137 行，`import ErdosTuran.TwoBoundedPairs`，只保留 NS 2004 Proof of Theorem 2 的最后一步「由选取向量族计数」。**对外 API 一字未改** |
+| `TwoBoundedCube.lean`（新） | `selVec` 编码 + `cubeElem_eq_sum_selVec` 核心恒等式 + **`twoBounded_hilbertCube`（NS 2008 Theorem 4.1）** + **`twoBounded_hilbertCube_unbounded`（NS 2008 Corollary 4.2）** |
+| `TwoBoundedSetup.lean`（增补） | 新增 `valPattern_lt`：同一非空模式在更大窗口读出的值严格更大（NS 2008 §4「同一模式放两个窗口」的严格单调性） |
+| `CheckTwoBoundedCube.lean`（新） | 16 条 `#print axioms` 核查 + 具体实例（`Set.univ` 含大维 Hilbert 立方、两条路线结论一致、`selVec` 具体计算） |
+
+## 二、D‑B 的技术实现：本轮的核心洞见
+
+第三十四轮的骨架里，锚点对 `(anch false j, anch true j)` **携带同一模式** `β.1.2 (idx j)`
+却落在**两个不同窗口**。这与 NS 2008 §4 的配对 `(a_{2i-1}, a_{2i})`（同模式、异窗口）
+**完全同构**。因此：
+
+> **NS 2008 Theorem 4.1 的结论可以由已有的 NS 2004 机器骨架廉价推出，
+> 不必重做 NS 2008 那套独立的超图 Ramsey 论证。**
+
+具体对应关系：
+
+| NS 2008 §4 原文 | 本仓库 Lean |
+|---|---|
+| `a_i = Σ_j α_{⌈i/2⌉,j} 2^{z_i-l+j}` | `v j = valPattern B (apF B L (anch true j)) (β.1.2 (idx j))` |
+| `A' = {a_1,a_2} + {a_3,a_4} + ⋯` | `h0 := ∑_j u j`，`h j := v j - u j` |
+| `h_0 = a_1 + a_3 + ⋯ + a_{2k-1}` | `h0 = ∑_j u j` |
+| `h_i = a_{2i} - a_{2i-1}` | `h j = v j - u j`（`u j < v j` 由 `valPattern_lt` + `apF_strictMono` 保证） |
+| `A' ⊆ A` | `HilbertCube A s h0 h`（`selVec` 把子集 `J` 编码为选择向量，`S (selVec s J) ∈ A`） |
+| `\|A'\| = 2^{k/2}`（非退化） | `CubeNondegenerate h0 h`（骨架单射性 `σ ↦ S σ`） |
+
+关键恒等式：
+
+```lean
+lemma cubeElem_eq_sum_selVec {s : ℕ} (u v : Fin s → ℕ) (J : Finset (Fin s))
+    (huv : ∀ j : Fin s, u j ≤ v j) :
+    cubeElem (∑ j : Fin s, u j) (fun j => v j - u j) J
+      = ∑ j : Fin s, if selVec s J (j : ℕ) then v j else u j
+```
+
+## 三、第二条独立路线（本轮的新增结构价值）
+
+到 ET 结论现在有**两条完全独立**的证明链：
+
+| 路线 | 链条 | 用到的 NS 结果 |
+|---|---|---|
+| **R1（第三十三/三十四轮）** | 2-bounded ⇒ 锚点对 ⇒ `S σ + S(¬σ) = m` ⇒ `2^(s-1)` 个无序对 ⇒ `repCount` 无界 | NS 2004 Thm 2 / Thm 3 |
+| **R2（第三十五轮）** | 2-bounded ⇒ 锚点对 ⇒ Hilbert 立方 ⇒ 立方值集合在 `v ↦ n-v` 下封闭 ⇒ `repCount` 无界 | NS 2008 Thm 4.1 / Cor 4.2 |
+
+R2 的末端直接复用第三十二轮 `HilbertCube.lean` 的
+`repCount_ge_two_pow_pred_of_hilbertCube`，**完全不经过无序对计数**。
+两条路线共享的是**前半段**（骨架），而非结论推导机制，因此称「独立路线」是准确的。
+
+## 四、文献核对（D‑D 完成）
+
+NS 2008 综述 §4 原文逐句核对结果（详见 `literature.md` 第三十五轮节）：
+
+- **Definition (4.3)**：2-bounded 指存在 `f : ℕ → ℕ` 使**对每个 n** 有 `x, y ∈ A`，
+  `n = x+y` 且 `|S(x) ∪ S(y)| ≤ f(|S(n)|)`——与本仓库 `IsBoundedBy A f` **完全一致**。
+- **Theorem 4.1**：Any 2-bounded base contains arbitrarily large Hilbert cubes.
+- **Corollary 4.2 ([22])**：A 2-bounded additive basis verifies the ET conjecture.
+- **Corollary 4.3**：对任意 `ε > 0` 存在 `X ⊂ ℕ` 使 `X(n) > n^{1-ε}` 且 `X` 的每个加法基都 2-bounded。
+- **§4 末尾**：「The proof of Theorem 4.1 easily extends to `d`-adic expansions with `d ≥ 2`」。
+
+同时核对了 NS 2004 原文 Acta Arith. 115(3) 的编号结构：
+**Theorem 1** 是「bounded asymptotic basis of order 2 ⇒ `lim sup r_A(n) = ∞`」，
+Theorem 2/3 是 `(d,h)` 参数化版本（Theorem 3 为划分版）。本仓库形式化的
+`TwoBoundedMain` / `TwoBoundedPartition` 对应 Theorem 2/3 的 `d = h = 2` 特例。
+
+## 五、下一步的三条候选（按「能否挣到底」排序）
+
+| 候选 | 内容 | 挣到底性评估 |
+|---|---|---|
+| **D‑E（推荐）** | **NS 2008 §4 的 `d`-进推广**：「The proof of Theorem 4.1 easily extends to `d`-adic expansions with `d ≥ 2`」——把 `binSupport` 换成 `d`-进支撑 `S_d`，得到「`d`-bounded 基 ⇒ ET 性质」的独立定理 | **能到底**（结构与二进制版完全同构，只需把「位」换成「`d`-进位」，不引入新的组合论难点）；但需要把 `binSupport` / `valPattern` / `apInterval` 参数化改写，工作量约为本轮的 2 倍 |
+| **D‑F（推荐）** | **NS 2008 Corollary 4.3 的形式化**：构造 `X = {x : 二进制展开中位置 lm 处为 0}`，证明 `X` 的每个加法基都 2-bounded，且 `X(n) > n^{1-ε}` | **能到底**（构造性 + 计数函数下界）；数学价值高：给出「存在大密度子集，其上的每个基都满足 ET 性质」——这是文献中少见的**正面构造** |
+| **D‑C** | 弱化到「表示函数有界 ⇒ 2-bounded 或其它已证类」 | **不能确定**（实质等价于猜想的困难部分，属高风险） |
+| ~~D‑A 一般化~~ | NS 2004 一般 `(d,h)` | 技术可行但边际收益低，仍不做 |
+
+## 六、诚实边界
+
+- **未证明、未证伪** Erdős–Turán 猜想；`erdos_turan_additive_basis` 仍是全库唯一 `sorry`。
+- NS 2008 Theorem 4.1 / Corollary 4.2 是**文献已知结果**（原文明证），本仓库工作是
+  **独立形式化**，**不声称新数学**。
+- 本轮的「第二条独立路线」是对**已有文献结果**的形式化组织方式的改进
+  （省去 NS 2008 那套独立的超图 Ramsey 论证），**不是新的数学定理**。
+- NS 2004 原文的 2-bounded 定义是对 `n ∈ A + A` 成立；NS 2008 Definition (4.3)
+  与本仓库 `IsBoundedBy` 都是对**每个 n** 成立。本仓库采用后者（更强假设 ⇒ 更弱结论），
+  结论仍然正确。

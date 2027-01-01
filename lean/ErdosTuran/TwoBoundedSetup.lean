@@ -100,6 +100,22 @@ lemma binSupport_sum_two_pow_image {R : ℕ} (P : Fin R → ℕ) (hP : Function.
 def valPattern (B k : ℕ) (p : Finset (Fin (B + 1))) : ℕ :=
   p.sum (fun j => 2 ^ (k - B + (j : ℕ)))
 
+/-- 同一非空模式在更大的窗口位置读出的值严格更大。
+
+    这是 NS 2008 §4「同一模式放在两个不同窗口」构造的关键单调性：
+    窗口右移，读出的整数严格变大。 -/
+lemma valPattern_lt {B k1 k2 : ℕ} (hk1 : B ≤ k1) (hk2 : k1 < k2)
+    {p : Finset (Fin (B + 1))} (hp : p ≠ ∅) :
+    valPattern B k1 p < valPattern B k2 p := by
+  classical
+  unfold valPattern
+  apply Finset.sum_lt_sum_of_nonempty
+  · exact Finset.nonempty_iff_ne_empty.mpr hp
+  · intro j _
+    have h1 : k1 - B + (j : ℕ) < k2 - B + (j : ℕ) := by
+      omega
+    exact Nat.pow_lt_pow_right (by omega) h1
+
 /-- 提取 `x` 在窗口 `[k-B, k]` 内的位模式。 -/
 def patternAt (B k : ℕ) (x : ℕ) : Finset (Fin (B + 1)) :=
   (Finset.univ : Finset (Fin (B + 1))).filter (fun (j : Fin (B + 1)) => k - B + (j : ℕ) ∈ binSupport x)

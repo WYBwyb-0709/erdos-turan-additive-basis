@@ -1070,3 +1070,120 @@ theorem twoBounded_tagged_repCount_lower {A : Set ℕ} {f : ℕ → ℕ} {Tag : 
   原文用「无穷多个 `N` 取同一 `α(N)`」的抽屉原理，本仓库用等价的反证形式（统一上界 vs `2^(N/2-1) → ∞`）。
 - 计数口径：原文 `r_A` 为有序对计数，本仓库 `repCount` 为无序对计数；原文「different expressions」
   即无序对，故本仓库形式化的是原文结论的无序版本（更细粒度），与原文相容。
+
+---
+
+## 第三十五轮（2027-01-01）：NS 2008 Theorem 4.1 / Corollary 4.2 完整形式化（零 sorry）
+
+### 一、成果
+
+新增 3 个 Lean 模块（2 个主体 + 1 个 Check），把
+
+> Nešetřil–Serra, *On a conjecture of Erdős and Turán for additive basis*,
+> J. Number Theory **122** (2008), 891–898，**Theorem 4.1** 与 **Corollary 4.2**
+
+的完整形式搬进 Lean 核：
+
+```lean
+theorem twoBounded_hilbertCube {A : Set ℕ} {f : ℕ → ℕ} (h2f : IsBoundedBy A f)
+    (N : ℕ) (hN : 2 ≤ N) :
+    ∃ (s : ℕ) (h0 : ℕ) (h : Fin s → ℕ),
+      N ≤ 2 * s ∧ HilbertCube A s h0 h ∧ CubeNondegenerate h0 h
+
+theorem twoBounded_hilbertCube_unbounded {A : Set ℕ} {f : ℕ → ℕ} (h2f : IsBoundedBy A f) :
+    ¬ IsBounded A
+```
+
+前者即 **Theorem 4.1**（任何 2-bounded 基含任意大的 Hilbert 立方），
+后者即 **Corollary 4.2**（2-bounded 加法基满足 ET 猜想）。
+
+### 二、本轮的结构性洞见
+
+第三十四轮骨架里的**锚点对** `(anch false j, anch true j)`：
+
+* 携带**同一模式** `β.1.2 (idx j)`（`anch` 只改行号、不改模式）；
+* 却落在**两个不同窗口**（`anch false j < anch true j` ⇒ `apF B L (anch false j) < apF B L (anch true j)`）。
+
+这与 NS 2008 §4 的配对 `(a_{2i-1}, a_{2i})`（同模式、异窗口）**完全同构**。
+因此 **Theorem 4.1 的结论可由已有骨架廉价推出**，无需重做 NS 2008 那套独立的超图 Ramsey 论证。
+
+### 三、模块清单（均零 sorry、公理仅标准三条）
+
+| 模块 | 行数 | 内容 |
+|---|---|---|
+| `TwoBoundedPairs.lean`（新） | 676 | 「配对构造」骨架 `twoBounded_pairs_exists`（含新增合取项 `∀ j, u j < v j`）、`card_filter_lt_image`、`pair_min_determines` |
+| `TwoBoundedTagged.lean`（**改写为薄层**） | 691 → 137 | `import ErdosTuran.TwoBoundedPairs`；只保留 NS 2004 Proof of Theorem 2 的最后一步「由选取向量族计数」。**对外 API 一字未改** |
+| `TwoBoundedCube.lean`（新） | 249 | `selVec` / `selVec_eq_true_iff` / `selVec_inj`、`sum_filter_v` / `sum_filter_u` / `sum_selVec`、**`cubeElem_eq_sum_selVec`**、**`twoBounded_hilbertCube`（Thm 4.1）**、**`twoBounded_hilbertCube_unbounded`（Cor 4.2）** |
+| `TwoBoundedSetup.lean`（增补） | +13 | `valPattern_lt`：同一非空模式在更大窗口读出的值严格更大 |
+| `CheckTwoBoundedCube.lean`（新） | 121 | 16 条 `#print axioms` 核查 + 具体实例 |
+
+公理核查（`#print axioms`，全部仅 `propext` / `Classical.choice` / `Quot.sound`）：
+
+```
+'ErdosTuran.selVec_eq_true_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.selVec_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.sum_filter_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.sum_filter_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.sum_selVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.cubeElem_eq_sum_selVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_hilbertCube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_hilbertCube_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_pairs_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_tagged_repCount_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_repCount_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.twoBounded_partition_some_part_ET' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.valPattern_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.univ_has_large_hilbertCube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.univ_hilbertCube_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ErdosTuran.univ_not_bounded_by_2004' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+### 四、证明结构
+
+1. **骨架增强**：`twoBounded_pairs_exists` 新增合取项 `∀ j, u j < v j`。
+   证明链：`anch false j < anch true j`（`zemb.lt_iff_lt` + `Fin.lt_def`）
+   ⇒ `apF B L (anch false j) < apF B L (anch true j)`（`apF_strictMono`）
+   ⇒ `valPattern B (apF …(anch false j)) p < valPattern B (apF …(anch true j)) p`（`valPattern_lt`，
+   需 `p ≠ ∅`，由 `hmemJ (idx j)` 给）。
+2. **选择向量编码**：`selVec s J n = decide (n < s ∧ (∃ j : Fin s, j.val = n ∧ j ∈ J))`；
+   `selVec_eq_true_iff` 给出 `selVec s J (j:ℕ) = true ↔ j ∈ J`；`selVec_inj` 给出单射性。
+3. **求和拆分**：`sum_filter_v` / `sum_filter_u` 用 `Finset.sum_filter` 处理
+   `∑ (if j ∈ J then v j else 0)` 与 `∑ (if j ∈ J then 0 else u j)`；
+   `sum_selVec` 合并为 `J.sum v + (univ \ J).sum u`。
+4. **核心恒等式** `cubeElem_eq_sum_selVec`：
+   `∑_j u j = J.sum u + (univ\J).sum u`（`Finset.sum_union` + `Disjoint`）；
+   `J.sum u + J.sum (fun j => v j - u j) = J.sum v`（逐点 `Nat.add_sub_of_le`）。
+5. **HilbertCube**：`HilbertCube A s h0 h` 由 `S (selVec s J) ∈ A` 得到（`hmem`）。
+6. **CubeNondegenerate**：由骨架单射性 `hinj` + `selVec_inj` 得到。
+7. **ET 结论**：`repCount_ge_two_pow_pred_of_hilbertCube` + `hM (cubeCenter h0 h)` + `M < 2^(s-1)` 矛盾。
+
+### 五、本轮踩过的 Lean 陷阱（可复用的经验）
+
+1. **`Bool` 条件下的 `if` 与 Prop 条件下的 `if` 是两套语法**：`if σ (j:ℕ) then v j else u j` 中
+   `σ (j:ℕ) : Bool`，展开后的条件是 `if σ ↑j = true then …`，
+   故 `simp only [if_true]` **不适用**（报「simp made no progress」）；
+   必须 `cases hσ : σ (j:ℕ) with | false => simp [hσ] | true => simp [hσ]`。
+2. **`rw` 对 `∀`-形式的引理只重写第一个匹配实例**：`hXv : ∀ σ, Xv σ = …`，
+   `rw [hXv]` 只改第一个；要同时改两个必须显式实例化：`rw [hXv σ, hXv (fun j => !(σ j))] at h1`。
+3. **`decide_eq_true_eq` 是等式不是等价**：`decide_eq_true_eq : (decide p = true) = p`，
+   用 `rw`（而非 `exact`）把 `decide p = true` 化简为 `p`。
+4. **`Finset.sum_congr` 的第二个参数形状**：`∀ x ∈ s₂, f x = g x`，
+   需写成 `fun j _ => hpoint j`，不能直接传 `∀ j, …`。
+5. **`Finset.sum_filter` 的方向**：`∑ a ∈ s with p a, f a = ∑ a ∈ s, if p a then f a else 0`，
+   要把左边换成右边需 `rw [← Finset.sum_filter p f]`。
+6. **`Finset.sum_union` 的方向与直觉相反**：`∑ x ∈ s₁ ∪ s₂, f x = ∑ x ∈ s₁, f x + ∑ x ∈ s₂, f x`。
+7. **`Bool.false_toNat` / `Bool.true_toNat` 不存在**：正确名字是 `Bool.toNat_false` / `Bool.toNat_true`。
+8. **`Finset.sum_subset` 的前两个参数是隐式的**：`s₁ ⊆ s₂ → (∀ x ∈ s₂, x ∉ s₁ → f x = 0) → s₁.sum f = s₂.sum f`，
+   写成 `Finset.sum_subset s₁ s₂ h f` 会报类型不匹配，应写 `Finset.sum_subset h f`。
+9. **`Nat.pow_le_pow_right` 的假设是 `n > 0`**（不是 `1 ≤ n`，虽等价）；
+   `Nat.pow_le_pow_left` 是**底数**比较（`n ≤ m → n^i ≤ m^i`），与直觉相反，易误用。
+
+### 六、构建与核查
+
+```
+FASTBUILD OK: compiled 84 modules in 187s
+source files: 84
+theorem/lemma: 384
+sorry:  lean/ErdosTuran/AdditiveBasis.lean:434  (唯一，仍是主猜想)
+axiom: NONE
+```

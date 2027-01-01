@@ -3,6 +3,13 @@
 核查对象：设 $A\subseteq\mathbb N_0$，$r_A(n)=\#\{(a,a'):a,a'\in A,\ a\le a',\ a+a'=n\}$。若存在 $N_0$ 使 $n\ge N_0$ 时 $r_A(n)\ge 1$，则 $A$ 为二阶渐近加法基。猜想：$\limsup_n r_A(n)=\infty$。
 
 核查日期：2026-12-05（外部复核：2026-12-30，第三十一轮再核，状态未变；
+2027-01-01 第三十五轮仅推进本仓库形式化增量：新增 2 个模块（`TwoBoundedPairs` /
+`TwoBoundedCube`）+ `CheckTwoBoundedCube.lean`，把
+**Nešetřil–Serra 2008 Theorem 4.1 与 Corollary 4.2 的完整形式**形式化
+（`twoBounded_hilbertCube`：任何 2-bounded 基含任意大的非退化 Hilbert 立方；
+`twoBounded_hilbertCube_unbounded`：2-bounded 加法基满足 ET 猜想——**不经无序对计数的第二条独立路线**），
+并把 `TwoBoundedTagged.lean` 重构为薄层（691 → 137 行，API 不变）；
+零 sorry、公理仅标准三条；这是**文献已知结果的独立形式化**，**不改变**本猜想 `OPEN` 的判定；
 2027-01-01 第三十四轮仅推进本仓库形式化增量：新增 2 个模块（`TwoBoundedTagged` /
 `TwoBoundedPartition`）+ `CheckTwoBoundedPartition.lean`，把
 **Nešetřil–Serra 2004 Theorem 3（划分版，`d = 2, h = 2`）的完整形式**形式化

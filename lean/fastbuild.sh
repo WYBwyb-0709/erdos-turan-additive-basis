@@ -35,7 +35,8 @@ MAIN_ORDER=(
   BinaryCarry FiniteRamseyGeneral
   TwoBoundedSetup TwoBoundedColor TwoBoundedRamsey TwoBoundedFill
   TwoBoundedRead TwoBoundedExtract TwoBoundedSupport
-  TwoBoundedTagged TwoBoundedMain TwoBoundedPartition
+  TwoBoundedPairs TwoBoundedTagged TwoBoundedMain TwoBoundedPartition
+  TwoBoundedCube
 )
 build_one() {
   local b="$1"
